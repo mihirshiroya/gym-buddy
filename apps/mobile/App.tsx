@@ -1,3 +1,4 @@
+import { Safety } from "./Safety";
 import React, { useState, useEffect } from "react";
 import {
   SafeAreaView,
@@ -146,7 +147,26 @@ export default function App() {
                 Gym Buddy
               </Text>
             </View>
-            <Text style={s.small}>LOCAL DEMO</Text>
+            {["Move", "Details", "Feedback", "Pain", "Blocked"].includes(
+              screen,
+            ) ? (
+              <Pressable
+                accessibilityRole="button"
+                style={{
+                  padding: 14,
+                  backgroundColor: "#ffbe9d",
+                  borderRadius: 24,
+                }}
+                onPress={() => {
+                  run(false);
+                  go("Emergency");
+                }}
+              >
+                <Text style={s.bold}>Urgent help</Text>
+              </Pressable>
+            ) : (
+              <Text style={s.small}>LOCAL DEMO</Text>
+            )}
           </View>
           {error && <Text accessibilityRole="alert">{error}</Text>}
           {screen === "Today" ? (
@@ -313,21 +333,10 @@ export default function App() {
                     </View>
                   ))}
                 </>
-              ) : screen === "Safety" ? (
-                <>
-                  <Text style={s.h}>Before you move</Text>
-                  <Text style={s.detail}>
-                    Adult demo only. Skip if pregnant, recently postpartum,
-                    injured, in pain or unsure exercise is safe for you. Get
-                    professional guidance first.
-                  </Text>
-                  <Text style={s.bold}>
-                    Chest pressure, fainting, confusion or unusual
-                    breathlessness? Stop and seek urgent help. In India call
-                    112.
-                  </Text>
-                  {button("18+ and safe to exercise", () => open(0))}
-                </>
+              ) : ["Safety", "Emergency", "Blocked", "Pain"].includes(
+                  screen,
+                ) ? (
+                <Safety state={screen} change={go} begin={() => open(0)} />
               ) : screen === "Feedback" ? (
                 <>
                   <Text style={s.h}>How did it feel?</Text>
@@ -360,6 +369,10 @@ export default function App() {
                           {String(seconds % 60).padStart(2, "0")}
                         </Text>
                       </View>
+                      {button("Pain · stop", () => {
+                        run(false);
+                        go("Pain");
+                      })}
                       {seconds
                         ? button(running ? "Pause" : "Start timer", () =>
                             run(!running),

@@ -1,0 +1,109 @@
+import React from "react";
+import { Text, Pressable, View, Linking } from "react-native";
+import { screening } from "../../packages/safety";
+import { palette as c } from "./theme";
+export function Safety({
+  state,
+  change,
+  begin,
+}: {
+  state: string;
+  change: (s: string) => void;
+  begin: () => void;
+}) {
+  const option = (label: string, action: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      style={{ padding: 18, backgroundColor: c.ink, borderRadius: 24 }}
+      onPress={action}
+    >
+      <Text style={{ color: c.paper, fontWeight: "700", fontSize: 16 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+  const title = (t: string) => (
+    <Text
+      accessibilityRole="header"
+      style={{ color: c.ink, fontSize: 30, fontWeight: "900" }}
+    >
+      {t}
+    </Text>
+  );
+  if (state === "Emergency")
+    return (
+      <View
+        accessibilityRole="alert"
+        style={{
+          gap: 16,
+          padding: 20,
+          borderRadius: 24,
+          backgroundColor: "#ffbe9d",
+        }}
+      >
+        {title("Stop exercising now")}
+        <Text>
+          Seek emergency help now. Call 112 in India or your local emergency
+          number. Do not resume the session.
+        </Text>
+        {option("Call 112", () => {
+          Linking.openURL("tel:112").catch(() => change("Emergency"));
+        })}
+      </View>
+    );
+  if (state === "Blocked")
+    return (
+      <>
+        {title("Take a break")}
+        <Text>
+          End this session. Please seek professional assessment before
+          exercising. During pregnancy or recent postpartum the demo cannot
+          suggest a workout.
+        </Text>
+      </>
+    );
+  if (state === "Pain")
+    return (
+      <>
+        {title("End this session")}
+        <Text>
+          Stop if pain appears. Sudden pain, severe pain or inability to bear
+          weight needs professional assessment.
+        </Text>
+        {option("Get safety guidance", () => change("Blocked"))}
+      </>
+    );
+  return (
+    <>
+      {title("Before you move")}
+      <Text>
+        Do you have chest pain or pressure, fainting, confusion or severe or
+        unusual breathlessness?
+      </Text>
+      {option("Yes · urgent help", () => change("Emergency"))}
+      <Text>
+        Are you pregnant or recently postpartum, in pain, injured, medically
+        restricted or unsure about exercise?
+      </Text>
+      {option("Yes or unsure", () => change("Blocked"))}
+      <Text>
+        Adults only. This sample stores session history locally. Use sample data
+        only.
+      </Text>
+      {option("18+ and safe to exercise", () => {
+        if (
+          screening({
+            emergency: false,
+            positive: false,
+            pregnancy: false,
+            severity: 0,
+            sudden: false,
+            limited: false,
+            region: "",
+          }) === "clear"
+        )
+          begin();
+      })}
+    </>
+  );
+}
