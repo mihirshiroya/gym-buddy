@@ -27,26 +27,9 @@ import Storage from "@react-native-async-storage/async-storage";
 import Runner from "./Runner";
 import { palette as c } from "./theme";
 
-const moves = [
-  {
-    title: "Easy march",
-    cue: "March in place at a comfortable pace.",
-    icon: Footprints,
-    color: "#ffbe9d",
-  },
-  {
-    title: "Shoulder rolls",
-    cue: "Relax your arms and circle your shoulders slowly.",
-    icon: StretchHorizontal,
-    color: c.iris,
-  },
-  {
-    title: "Cool down",
-    cue: "Rest and breathe naturally.",
-    icon: Wind,
-    color: c.lime,
-  },
-];
+import { generate } from "../../packages/engine";
+import { samples } from "../../packages/contracts/catalogue";
+import { Plan, defaults } from "./Plan";
 const key = "gym-buddy.demo.v1";
 type Log = { date: string; minutes: number; effort: string };
 function date(d: Date) {
@@ -89,6 +72,21 @@ export default function App() {
     d.setDate(today.getDate() - ((today.getDay() + 6) % 7) + i);
     return d;
   });
+  const [profile, setProfile] = useState(defaults);
+  const plan = generate(profile, samples, {
+    positive: false,
+    pregnancy: false,
+    emergency: false,
+    severity: 0,
+    limited: false,
+    sudden: false,
+    region: "",
+  });
+  const moves = plan.moves.map((e, i) => ({
+    ...e,
+    icon: [Footprints, StretchHorizontal, Wind][i],
+    color: ["#ffbe9d", c.iris, c.lime][i],
+  }));
   const move = moves[index];
   function open(i: number) {
     run(false);
@@ -241,8 +239,14 @@ export default function App() {
                   <Timer size={18} color={c.ink} />
                   <Text style={s.bold}>{minutes} min</Text>
                 </View>
-                <Text style={{ color: c.ink }}>No equipment</Text>
-                {button("Start session", () => go("Safety"))}
+                <Text style={{ color: c.ink }}>
+                  {moves.some((e) => e.equipment === "band")
+                    ? "Resistance band"
+                    : "No equipment"}
+                </Text>
+                {button(moves.length ? "Start session" : "Edit plan", () =>
+                  go(moves.length ? "Safety" : "Plan"),
+                )}
               </View>
               <View style={s.row}>
                 <Text style={s.section}>Your session</Text>
@@ -285,6 +289,7 @@ export default function App() {
                   <ChevronRight />
                 </Pressable>
               ))}
+              {button("Your week", () => go("Plan"))}
               {button("Move library", () => go("Library"))}
             </>
           ) : screen === "Progress" ? (
@@ -315,7 +320,9 @@ export default function App() {
             </>
           ) : (
             <>
-              {screen === "Library" ? (
+              {screen === "Plan" ? (
+                <Plan profile={profile} set={setProfile} week={plan.week} />
+              ) : screen === "Library" ? (
                 <Library />
               ) : screen === "Delete" ? (
                 <>
@@ -391,10 +398,17 @@ export default function App() {
                   )}
                 </>
               )}
-              {button(screen === "Move" ? "Stop session" : "Cancel", () => {
-                run(false);
-                go(screen === "Delete" ? "Progress" : "Today");
-              })}
+              {button(
+                screen === "Move"
+                  ? "Stop session"
+                  : screen === "Plan"
+                    ? "Done"
+                    : "Cancel",
+                () => {
+                  run(false);
+                  go(screen === "Delete" ? "Progress" : "Today");
+                },
+              )}
             </>
           )}
         </ScrollView>

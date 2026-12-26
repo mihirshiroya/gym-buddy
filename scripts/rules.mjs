@@ -60,3 +60,27 @@ test("catalogue rejects incomplete metadata", () => {
       assert.ok(!valid({ ...e, [k]: undefined }));
   }
 });
+import { generate } from "../packages/engine/index.ts";
+test("5000 deterministic profiles respect hard exclusions", () => {
+  for (let i = 0; i < 5000; i++) {
+    const profile = {
+      goal: ["mobility", "strength", "cardio"][i % 3],
+      seated: !!(i % 2),
+      equipment: i % 5 ? ["none"] : ["band", "none"],
+      avoid: [String((i % 9) + 1)],
+      days: 2 + (i % 4),
+    };
+    const safety = { ...clear, severity: i % 11, region: "legs" };
+    const plan = generate(profile, samples, safety);
+    assert.deepEqual(plan, generate(profile, [...samples].reverse(), safety));
+    for (const e of plan.moves) {
+      assert.ok(
+        safety.severity < 7 &&
+          (!profile.seated || e.seated) &&
+          !profile.avoid.includes(e.id) &&
+          profile.equipment.includes(e.equipment),
+      );
+      if (safety.severity >= 4) assert.notEqual(e.region, "legs");
+    }
+  }
+});

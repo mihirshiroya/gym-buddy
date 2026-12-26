@@ -5,7 +5,7 @@ export default [
   {
     files: ["packages/{engine,safety}/**/*.{ts,tsx,js,mjs}"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: ["*", "**/*"] }],
+      "no-restricted-imports": ["error", { patterns: [{regex:"^(?!\\.\\./(?:contracts/catalogue|safety/index)\\.ts$).*"}] }],
       "no-restricted-globals": [
         "error",
         "fetch",
