@@ -5,10 +5,38 @@
     "plugins": [
       "expo-notifications",
       "expo-secure-store",
-      ["expo-sqlite", { "useSQLCipher": true }]
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "background": false,
+          "NSHealthUpdateUsageDescription": false,
+          "NSHealthShareUsageDescription": "Import your selected recent steps, weight, sleep or workouts into your Gym Buddy account."
+        }
+      ]
     ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "web": { "bundler": "metro" }
+    "web": {
+      "bundler": "metro"
+    },
+    "android": {
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_SLEEP"
+      ]
+    }
   }
 }

@@ -49,6 +49,16 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Get("integrations")
+    async importStatus(@Headers("authorization") auth: string) {
+      const subject = await identity(auth);
+      return (
+        await db.query(
+          `SELECT data->>'provider' AS provider, count(*)::int AS count,max(created) AS last FROM "Entry" JOIN "Member" ON "memberId"="Member".id WHERE subject=$1 AND kind='import' GROUP BY data->>'provider'`,
+          [subject],
+        )
+      ).rows;
+    }
     @Get("sync")
     async snapshot(@Headers("authorization") auth: string) {
       return state(db, await identity(auth));

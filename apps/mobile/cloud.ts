@@ -244,6 +244,11 @@ export class Cloud {
       throw e;
     }
   }
+  async markRevoked() {
+    await this.write((c) => {
+      c.consent = { ...c.consent, health: false };
+    });
+  }
   async changeConsent(next: Consent) {
     await api("consent", this.session, next);
     await this.write((cache) => {

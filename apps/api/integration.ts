@@ -101,6 +101,7 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
     const first = await sync();
     assert.equal(first.status, 201);
     assert.deepEqual(await first.json(), await (await sync()).json());
+    assert.equal((await (await request("integrations", a)).json())[0].count, 1);
     assert.equal((await request("integrations", a, "DELETE")).status, 200);
     assert.equal((await sync()).status, 403);
     assert.equal(

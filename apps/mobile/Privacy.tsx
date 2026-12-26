@@ -1,3 +1,4 @@
+import { Imports } from "./Imports";
 import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
@@ -86,6 +87,7 @@ export function Privacy({
             {cloud.plus ? "Plus" : "Free"} · {cloud.pending} pending changes
           </Text>
           <Subscription cloud={cloud} />
+          <Imports cloud={cloud} />
           {action(
             cloud.consent.training
               ? "Withdraw training consent"
