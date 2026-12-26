@@ -64,6 +64,11 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
     );
     const res = await join("1995-01-01");
     assert.equal(res.status, 201);
+    assert.equal(
+      (await request("webhooks/billing", a, "POST", { plus: true })).status,
+      401,
+    );
+    assert.equal((await (await request("entitlements", a)).json()).plus, false);
     const { id } = await res.json();
     assert.equal((await request("entries/" + id, b)).status, 404);
     assert.equal((await request("entries/" + id, a)).status, 200);

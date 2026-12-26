@@ -1,3 +1,5 @@
+import { reconcile, entitled } from "./billing";
+import { premium } from "../../packages/config";
 import { valid } from "../../packages/contracts/catalogue";
 import { ForbiddenException, BadRequestException } from "@nestjs/common";
 import "reflect-metadata";
@@ -32,6 +34,15 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Get("entitlements")
+    async access(@Headers("authorization") auth: string) {
+      const plus = await entitled(db, await identity(auth));
+      return { plus, capabilities: plus ? premium : [] };
+    }
+    @Post("webhooks/billing")
+    webhook(@Headers("authorization") auth: string, @Body() body: unknown) {
+      return reconcile(db, auth, body);
+    }
     @Post("workouts/:id/sets")
     async logSet(
       @Headers("authorization") auth: string,

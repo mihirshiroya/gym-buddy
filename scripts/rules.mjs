@@ -84,3 +84,9 @@ test("5000 deterministic profiles respect hard exclusions", () => {
     }
   }
 });
+import { hasPlus } from "../packages/config/index.ts";
+test("expiry and grace use server time", () => {
+  assert.ok(!hasPlus(undefined, 42));
+  assert.ok(!hasPlus({ expires: 42, grace: 0 }, 42));
+  assert.ok(hasPlus({ expires: 42, grace: 43 }, 42));
+});
