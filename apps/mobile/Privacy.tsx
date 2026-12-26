@@ -74,7 +74,7 @@ export function Privacy({
       <Text style={{ fontSize: 32, fontWeight: "900" }}>Your data</Text>
       <Text>
         {cloud
-          ? "Server exports contain account entries. Drafts stay on this device. The local cache is unencrypted."
+          ? "Server exports contain account entries. Drafts stay on this device. Native storage uses SQLCipher. Web changes must sync before closing this tab."
           : "Demo entries are stored on this device."}{" "}
         Keep your copy private.
       </Text>

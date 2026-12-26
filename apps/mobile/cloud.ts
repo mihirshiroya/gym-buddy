@@ -1,9 +1,13 @@
-import Storage from "@react-native-async-storage/async-storage";
+import Storage from "./cache";
 import * as Secure from "expo-secure-store";
 import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 
-export const base = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
+export const demo = process.env.EXPO_PUBLIC_DEMO === "1";
+export const base = demo
+  ? undefined
+  : process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") ||
+    (Platform.OS === "web" ? window.location.origin : undefined);
 export type Session = { member: string; token: string };
 export type Consent = {
   version: 1;

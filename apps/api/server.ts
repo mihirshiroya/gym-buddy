@@ -1,5 +1,7 @@
 import { state, apply } from "./sync";
 import { register, login, session, logout } from "./sessions";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { answer } from "../../packages/safety/coach";
 import { requirePlus } from "./billing";
@@ -350,7 +352,9 @@ export async function start(port: number, authenticate = verify) {
   @Module({ controllers: [Routes] })
   class Api {}
   await migrate(db);
-  const app = await NestFactory.create(Api, { logger: false });
+  const app = await NestFactory.create<NestExpressApplication>(Api, {
+    logger: false,
+  });
   if (process.env.WEB_ORIGIN)
     app.enableCors({
       origin: new URL(process.env.WEB_ORIGIN).origin,
@@ -406,6 +410,8 @@ export async function start(port: number, authenticate = verify) {
         });
     },
   });
+  if (process.env.SERVE_WEB === "1")
+    app.useStaticAssets(join(__dirname, "../mobile/dist"));
   SwaggerModule.setup(
     "docs",
     app,

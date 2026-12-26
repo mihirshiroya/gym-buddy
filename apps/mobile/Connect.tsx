@@ -12,6 +12,7 @@ import {
   api,
   ApiError,
   base,
+  demo,
   Cloud,
   recall,
   remember,
@@ -98,7 +99,15 @@ export function Connect() {
       wait(false);
     }
   }
-  if (!base) return <App />;
+  if (demo) return <App />;
+  if (!base)
+    return (
+      <SafeAreaView>
+        <Text>
+          Configure EXPO_PUBLIC_API_URL with the HTTPS API origin and rebuild.
+        </Text>
+      </SafeAreaView>
+    );
   if (cloud)
     return (
       <App

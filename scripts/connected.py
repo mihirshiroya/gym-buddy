@@ -1,4 +1,5 @@
 """Exercise a real API and a connected web export on loopback."""
+import os
 from secrets import token_hex
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -8,7 +9,8 @@ with sync_playwright() as runner:
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.set_default_timeout(12000)
     page.clock.install()
-    page.goto("http://127.0.0.1:3060")
+    port=int(os.environ.get("PORT", "3100"))
+    page.goto(f"http://127.0.0.1:{port}")
     handle, password = "test_"+token_hex(6), token_hex(16)
 
     def tap(label):
@@ -74,7 +76,7 @@ with sync_playwright() as runner:
     tap("Delete account")
     tap("Confirm permanent removal")
     page.get_by_text("Welcome back").wait_for()
-    assert not page.evaluate("Object.keys(localStorage).some(k=>k.startsWith('gym-buddy'))")
+    assert not page.evaluate("Object.keys(sessionStorage).some(k=>k.startsWith('gym-buddy'))")
     credentials()
     tap("Sign in")
     page.get_by_text("Check your username and password.").wait_for()

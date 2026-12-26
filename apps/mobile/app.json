@@ -2,7 +2,11 @@
   "expo": {
     "name": "Gym Buddy",
     "slug": "gym-buddy",
-    "plugins": ["expo-notifications", "expo-secure-store"],
+    "plugins": [
+      "expo-notifications",
+      "expo-secure-store",
+      ["expo-sqlite", { "useSQLCipher": true }]
+    ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "web": { "bundler": "metro" }
