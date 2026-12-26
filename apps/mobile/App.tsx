@@ -458,7 +458,12 @@ export default function App({
                   {logs.filter((l) => l.outcome !== "skipped").length} sessions
                 </Text>
               </View>
-              <Review logs={logs} dates={week.map(date)} goal={profile.days} />
+              <Review
+                end={cloud?.plus ? date(today) : undefined}
+                logs={logs}
+                dates={week.map(date)}
+                goal={profile.days}
+              />
               {!logs.length ? (
                 <Text style={s.detail}>
                   Completed sessions will appear here.

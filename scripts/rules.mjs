@@ -206,3 +206,39 @@ test("strength targets depend on completed exposures, readiness and calendar gap
     }
   }
 });
+
+import { trends } from "../packages/engine/recovery.ts";
+test("weekly trends include partial work, ignore skipped volume and handle year boundaries", () => {
+  const workout = {
+    date: "1 Jan 2026",
+    minutes: 8,
+    sets: [
+      { kg: 1.15, reps: 3 },
+      { kg: 0, reps: 5 },
+    ],
+  };
+  const [week, prior, , old] = trends(
+    [
+      workout,
+      { ...workout, outcome: "partial" },
+      { ...workout, outcome: "skipped" },
+      ...["25 Dec 2025", "5 Dec 2025", "4 Dec 2025", "2 Jan 2026", "bad"].map(
+        (date) => ({ ...workout, date }),
+      ),
+    ],
+    workout.date,
+  );
+  assert.deepEqual(week, {
+    minutes: 16,
+    days: 1,
+    sets: 4,
+    complete: 1,
+    partial: 1,
+    skipped: 1,
+    reps: 16,
+    volume: 6.9,
+    hard: 0,
+  });
+  assert.equal(prior.minutes, 8);
+  assert.equal(old.minutes, 8);
+});

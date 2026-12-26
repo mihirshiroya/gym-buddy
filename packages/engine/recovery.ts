@@ -138,3 +138,41 @@ export function nextTarget(
     ),
   };
 }
+
+export function trends(logs: Session[], today: string) {
+  const end = dayNumber(today);
+  const weeks = Array.from({ length: 4 }, () => ({
+    minutes: 0,
+    complete: 0,
+    partial: 0,
+    skipped: 0,
+    sets: 0,
+    reps: 0,
+    volume: 0,
+    hard: 0,
+    active: new Set<number>(),
+  }));
+  for (const log of logs) {
+    const day = dayNumber(log.date);
+    const w = weeks[Math.floor((end - day) / 7)];
+    if (!w) continue;
+    if (log.outcome === "skipped") {
+      w.skipped++;
+      continue;
+    }
+    w.active.add(day);
+    w[log.outcome === "partial" ? "partial" : "complete"]++;
+    w.minutes += log.minutes;
+    if (log.effort === "Hard") w.hard++;
+    for (const set of log.sets ?? []) {
+      w.sets++;
+      w.reps += set.reps;
+      w.volume += Math.round(set.kg * 100) * set.reps;
+    }
+  }
+  return weeks.map(({ active, volume, ...rest }) => ({
+    ...rest,
+    days: active.size,
+    volume: volume / 100,
+  }));
+}
