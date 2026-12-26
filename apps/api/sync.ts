@@ -1,3 +1,4 @@
+import { nutrition } from "./foods";
 import { catalogue, check, prescription } from "./plans";
 import { z } from "zod";
 import type { Pool } from "pg";
@@ -23,7 +24,14 @@ const workout = z.strictObject({
   effort: z.enum(["Easy", "Moderate", "Hard", "Partial", "Skipped"]),
   sets: z.array(set).max(250),
 });
-const food = z.strictObject({ day: text, name: text, portion: text });
+const food = z.strictObject({
+  day: text,
+  name: text,
+  portion: text,
+  label: z
+    .strictObject({ productId: text, source: text, nutrients: nutrition })
+    .optional(),
+});
 const profile = z.strictObject({
   travel: z.boolean().optional(),
   experience: z.enum(["new", "regular"]).optional(),

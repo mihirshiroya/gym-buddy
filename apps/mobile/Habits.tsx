@@ -1,12 +1,22 @@
+import type { Nutrition } from "../../packages/contracts/foods";
+import { totals } from "../../packages/engine/food";
 import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
 import { Text, View, Pressable, TextInput } from "react-native";
 import { uid, type Cloud } from "./cloud";
 import Local from "@react-native-async-storage/async-storage";
 import { palette as c } from "./theme";
-type Item = { id?: string; day: string; name: string; portion: string };
+type Item = {
+  label?: { source: string; productId: string; nutrients: Nutrition };
+  id?: string;
+  day: string;
+  name: string;
+  portion: string;
+};
 export const habitKey = "gym-buddy.habits";
 export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
+  const [label, select] = useState<Item["label"]>();
+  const [visible, reveal] = useState(false);
   const Storage = cloud ?? Local;
   const [items, show] = useState<Item[]>([]),
     [ready, enable] = useState(false),
@@ -35,6 +45,7 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
     }
   }
   const today = items.filter((i) => i.day === day);
+  const summary = totals(today);
   const button = (label: string, action: () => void, disabled = false) => (
     <Pressable
       accessibilityRole="button"
@@ -77,10 +88,46 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
         <FoodSearch
           cloud={cloud}
           choose={(p) => {
+            select(
+              p.nutrients
+                ? { source: p.source, productId: p.id, nutrients: p.nutrients }
+                : undefined,
+            );
             edit(p.name);
             size(p.portion);
           }}
         />
+      )}
+      {summary.count > 0 && (
+        <View
+          style={{
+            gap: 10,
+            backgroundColor: "white",
+            borderRadius: 20,
+            padding: 16,
+          }}
+        >
+          {button(
+            visible ? "Hide nutrients" : "Show nutrients for logged portions",
+            () => reveal(!visible),
+          )}
+          {visible && (
+            <>
+              <Text style={{ fontWeight: "800" }}>
+                Today · {summary.count} labelled portions only
+              </Text>
+              <Text>
+                {Math.round(summary.kcal)} kcal · {summary.proteinG.toFixed(1)}{" "}
+                g protein · {summary.carbsG.toFixed(1)} g carbs ·{" "}
+                {summary.fatG.toFixed(1)} g fat
+              </Text>
+              <Text>
+                Unlabelled and edited portions are excluded. These totals
+                describe logged portions.
+              </Text>
+            </>
+          )}
+        </View>
       )}
       {error && <Text accessibilityRole="alert">Storage unavailable</Text>}
       <View
@@ -116,7 +163,10 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           accessibilityLabel="Food"
           maxLength={60}
           value={name}
-          onChangeText={edit}
+          onChangeText={(v) => {
+            select(undefined);
+            edit(v);
+          }}
         />
         <TextInput
           style={field}
@@ -124,15 +174,25 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           accessibilityLabel="Portion"
           maxLength={40}
           value={portion}
-          onChangeText={size}
+          onChangeText={(v) => {
+            select(undefined);
+            size(v);
+          }}
         />
+        {label && (
+          <Text>
+            Label from {label.source} · Editing the food or portion removes its
+            nutrients.
+          </Text>
+        )}
         {button(
           "Log food",
           () => {
             save([
-              { day, name: name.trim(), portion: portion.trim() },
+              { day, name: name.trim(), portion: portion.trim(), label },
               ...items,
             ]);
+            select(undefined);
             edit("");
             size("");
           },

@@ -2,10 +2,18 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { allergens, diets } from "../../packages/contracts/foods";
 const text = z.string().trim().min(1).max(100);
+const amount = z.number().min(0).max(10000);
+export const nutrition = z.strictObject({
+  kcal: amount,
+  proteinG: amount,
+  carbsG: amount,
+  fatG: amount,
+});
 const product = z.strictObject({
   id: text,
   name: text.max(60),
   portion: text.max(40),
+  nutrients: nutrition.optional(),
   source: text,
   licence: text,
   verified: z.boolean(),

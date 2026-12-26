@@ -506,6 +506,15 @@ test("food review and provenance are mandatory; exclusions fail closed", () => {
     verified: true,
   };
   assert.equal(validateFoods([item]).length, 1);
+  const nutrients = { kcal: 120, proteinG: 10, carbsG: 11, fatG: 4 };
+  assert.deepEqual(
+    validateFoods([{ ...item, nutrients }])[0].nutrients,
+    nutrients,
+  );
+  assert.throws(() =>
+    validateFoods([{ ...item, nutrients: { ...nutrients, kcal: -1 } }]),
+  );
+  assert.throws(() => validateFoods([{ ...item, nutrients: { kcal: 150 } }]));
   assert.throws(() => validateFoods([{ ...item, licence: " " }]));
   assert.throws(() => validateFoods([{ ...item, source: "" }]));
   assert.throws(() => validateFoods([item, item]));

@@ -54,3 +54,15 @@ export function targets(p: {
     protein: [1.2 * p.kg, 1.6 * p.kg],
   };
 }
+
+type Label = { kcal: number; proteinG: number; carbsG: number; fatG: number };
+export function totals(entries: { label?: { nutrients: Label } }[]) {
+  const result = { count: 0, kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+  for (const { label } of entries) {
+    if (!label) continue;
+    result.count++;
+    for (const key of ["kcal", "proteinG", "carbsG", "fatG"] as const)
+      result[key] += label.nutrients[key];
+  }
+  return result;
+}

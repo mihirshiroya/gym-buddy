@@ -277,3 +277,16 @@ test("four-week templates keep exclusions and travel constraints across twelve w
           );
         }
 });
+
+import { totals } from "../packages/engine/food.ts";
+test("only labelled portions contribute to journal nutrient totals", () => {
+  const label = { nutrients: { kcal: 100, proteinG: 4, carbsG: 12, fatG: 4 } };
+  assert.deepEqual(totals([{ label }, {}, { label }]), {
+    count: 2,
+    kcal: 200,
+    proteinG: 8,
+    carbsG: 24,
+    fatG: 8,
+  });
+  assert.equal(totals([{}]).count, 0);
+});
