@@ -1,3 +1,4 @@
+import { Review } from "./Review";
 import { Sets, type SetLog } from "./Sets";
 import { Library } from "./Library";
 import { Safety } from "./Safety";
@@ -74,6 +75,13 @@ export default function App() {
     return d;
   });
   const [profile, setProfile] = useState(defaults);
+  useEffect(() => {
+    Storage.getItem(key + ".profile")
+      .then((v) => {
+        if (v) setProfile(JSON.parse(v));
+      })
+      .catch(() => warn("Preferences unavailable."));
+  }, []);
   const [sets, setSets] = useState<SetLog[]>([]);
   const [swaps, swap] = useState<Record<number, string>>({});
   const [resume, restore] = useState(false);
@@ -346,6 +354,7 @@ export default function App() {
                 </Text>
                 <Text style={s.bold}>{logs.length} sessions</Text>
               </View>
+              <Review logs={logs} dates={week.map(date)} goal={profile.days} />
               {!logs.length ? (
                 <Text style={s.detail}>
                   Completed sessions will appear here.
@@ -365,7 +374,16 @@ export default function App() {
           ) : (
             <>
               {screen === "Plan" ? (
-                <Plan profile={profile} set={setProfile} week={plan.week} />
+                <Plan
+                  profile={profile}
+                  set={(p) => {
+                    setProfile(p);
+                    Storage.setItem(key + ".profile", JSON.stringify(p)).catch(
+                      () => warn("Could not save preferences."),
+                    );
+                  }}
+                  week={plan.week}
+                />
               ) : screen === "Library" ? (
                 <Library />
               ) : screen === "Delete" ? (
