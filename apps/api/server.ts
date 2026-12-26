@@ -32,6 +32,33 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Post("workouts/:id/sets")
+    async logSet(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Param("id") id: string,
+      @Body() input: unknown,
+    ) {
+      const subject = await identity(auth);
+      const data = z
+        .strictObject({
+          move: z.string().trim().min(1).max(100),
+          reps: z.number().int().min(1).max(999),
+          kg: z.number().min(0).max(1000),
+        })
+        .parse(input);
+      return transaction(db, async (c) => {
+        const result = await c.query(
+          `SELECT data FROM "Entry" JOIN "Member" ON "Member".id="memberId" WHERE subject=$1 AND kind='consent' ORDER BY created DESC LIMIT 1 FOR UPDATE OF "Member"`,
+          [subject],
+        );
+        if (!result.rows[0]?.data.training) throw new ForbiddenException();
+        return record(c, subject, z.uuid().parse(key), "set", {
+          workout: z.uuid().parse(id),
+          ...data,
+        });
+      });
+    }
     @Get("exercises")
     async exercises() {
       return (

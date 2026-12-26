@@ -1,0 +1,77 @@
+import React, { useState } from "react";
+import { View, Text, TextInput, Pressable } from "react-native";
+import { palette as c } from "./theme";
+export type SetLog = { move: string; reps: number; kg: number };
+export function Sets({
+  name,
+  sets,
+  add,
+  previous,
+}: {
+  name: string;
+  sets: SetLog[];
+  add: (s: SetLog) => void;
+  previous?: SetLog;
+}) {
+  const [reps, count] = useState(""),
+    [kg, load] = useState("");
+  const valid =
+    /^[1-9]\d{0,2}$/.test(reps) && /^\d{1,3}(\.\d{1,2})?$/.test(kg || "0");
+  return (
+    <View
+      style={{
+        padding: 16,
+        gap: 10,
+        borderRadius: 20,
+        backgroundColor: "white",
+      }}
+    >
+      <Text style={{ fontWeight: "800" }}>Optional set log</Text>
+      {previous && (
+        <Text>
+          Last session · {previous.reps} reps × {previous.kg} kg
+        </Text>
+      )}
+      {sets
+        .filter((s) => s.move === name)
+        .map((s, i) => (
+          <Text key={i}>
+            Set {i + 1} · {s.reps} reps × {s.kg} kg
+          </Text>
+        ))}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {[reps, kg].map((v, i) => (
+          <TextInput
+            key={i}
+            style={{
+              flex: 1,
+              backgroundColor: c.paper,
+              borderRadius: 12,
+              padding: 12,
+            }}
+            accessibilityLabel={i ? "Kilograms" : "Reps"}
+            placeholder={i ? "kg" : "Reps"}
+            keyboardType="decimal-pad"
+            value={v}
+            onChangeText={i ? load : count}
+          />
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          disabled={!valid}
+          style={{
+            padding: 14,
+            backgroundColor: valid ? c.lime : c.paper,
+            borderRadius: 16,
+          }}
+          onPress={() => {
+            add({ move: name, reps: Number(reps), kg: Number(kg) });
+            count("");
+          }}
+        >
+          <Text>Log set</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}

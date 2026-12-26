@@ -1,3 +1,4 @@
+import { Sets, type SetLog } from "./Sets";
 import { Library } from "./Library";
 import { Safety } from "./Safety";
 import React, { useState, useEffect } from "react";
@@ -31,7 +32,7 @@ import { generate } from "../../packages/engine";
 import { samples } from "../../packages/contracts/catalogue";
 import { Plan, defaults } from "./Plan";
 const key = "gym-buddy.demo.v1";
-type Log = { date: string; minutes: number; effort: string };
+type Log = { sets?: SetLog[]; date: string; minutes: number; effort: string };
 function date(d: Date) {
   return d.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -73,6 +74,38 @@ export default function App() {
     return d;
   });
   const [profile, setProfile] = useState(defaults);
+  const [sets, setSets] = useState<SetLog[]>([]);
+  const [swaps, swap] = useState<Record<number, string>>({});
+  const [resume, restore] = useState(false);
+  const draftKey = key + ".draft";
+  useEffect(() => {
+    Storage.getItem(draftKey)
+      .then((raw) => {
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        setMinutes(d.minutes);
+        setIndex(d.index);
+        setSets(d.sets);
+        swap(d.swaps);
+        setProfile(d.profile);
+        time(d.seconds);
+        restore(true);
+      })
+      .catch(() => warn("Could not restore interrupted session."));
+  }, []);
+  useEffect(() => {
+    if (screen !== "Move" && screen !== "Feedback") return;
+    Storage.setItem(
+      draftKey,
+      JSON.stringify({ minutes, index, sets, swaps, profile, seconds }),
+    ).catch(() => warn("Could not save session draft."));
+  }, [screen, minutes, index, sets, swaps, profile, seconds]);
+  function clearDraft() {
+    restore(false);
+    setSets([]);
+    swap({});
+    Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
+  }
   const plan = generate(profile, samples, {
     positive: false,
     pregnancy: false,
@@ -83,11 +116,14 @@ export default function App() {
     region: "",
   });
   const moves = plan.moves.map((e, i) => ({
-    ...e,
+    ...(plan.eligible.find((x) => x.id === swaps[i]) ?? e),
     icon: [Footprints, StretchHorizontal, Wind][i],
     color: ["#ffbe9d", c.iris, c.lime][i],
   }));
   const move = moves[index];
+  const alternative = plan.eligible.find(
+    (e) => e.pattern !== "rest" && !moves.some((m) => m.id === e.id),
+  );
   function open(i: number) {
     run(false);
     time(minutes * 20);
@@ -99,6 +135,7 @@ export default function App() {
     try {
       await Storage.setItem(key, JSON.stringify(next));
       setLogs(next);
+      clearDraft();
       warn("");
       go("Progress");
     } catch {
@@ -158,6 +195,7 @@ export default function App() {
                 }}
                 onPress={() => {
                   run(false);
+                  clearDraft();
                   go("Emergency");
                 }}
               >
@@ -244,8 +282,13 @@ export default function App() {
                     ? "Resistance band"
                     : "No equipment"}
                 </Text>
-                {button(moves.length ? "Start session" : "Edit plan", () =>
-                  go(moves.length ? "Safety" : "Plan"),
+                {button(
+                  resume
+                    ? "Resume session"
+                    : moves.length
+                      ? "Start session"
+                      : "Edit plan",
+                  () => go(moves.length ? "Safety" : "Plan"),
                 )}
               </View>
               <View style={s.row}>
@@ -256,7 +299,7 @@ export default function App() {
                     s.inline,
                     { backgroundColor: c.lime, borderRadius: 24, padding: 12 },
                   ]}
-                  onPress={() => go("Adapt")}
+                  onPress={() => (resume ? go("Safety") : go("Adapt"))}
                 >
                   <SlidersHorizontal size={16} />
                   <Text style={s.bold}>Adapt</Text>
@@ -289,7 +332,8 @@ export default function App() {
                   <ChevronRight />
                 </Pressable>
               ))}
-              {button("Your week", () => go("Plan"))}
+              {resume && button("Discard interrupted session", clearDraft)}
+              {!resume && button("Your week", () => go("Plan"))}
               {button("Move library", () => go("Library"))}
             </>
           ) : screen === "Progress" ? (
@@ -347,7 +391,16 @@ export default function App() {
               ) : ["Safety", "Emergency", "Blocked", "Pain"].includes(
                   screen,
                 ) ? (
-                <Safety state={screen} change={go} begin={() => open(0)} />
+                <Safety
+                  state={screen}
+                  change={go}
+                  begin={() => {
+                    if (resume) {
+                      restore(false);
+                      go("Move");
+                    } else open(0);
+                  }}
+                />
               ) : screen === "Feedback" ? (
                 <>
                   <Text style={s.h}>How did it feel?</Text>
@@ -358,7 +411,7 @@ export default function App() {
                         e,
                         () =>
                           save([
-                            { date: date(today), minutes, effort: e },
+                            { date: date(today), minutes, effort: e, sets },
                             ...logs,
                           ]),
                         !ready,
@@ -380,8 +433,25 @@ export default function App() {
                           {String(seconds % 60).padStart(2, "0")}
                         </Text>
                       </View>
+                      {alternative &&
+                        index < 2 &&
+                        !sets.some((x) => x.move === move.title) &&
+                        button("Swap · " + alternative.title, () => {
+                          swap({ ...swaps, [index]: alternative.id });
+                          open(index);
+                        })}
+                      <Sets
+                        key={move.id}
+                        name={move.title}
+                        sets={sets}
+                        add={(item) => setSets([...sets, item])}
+                        previous={logs
+                          .flatMap((l) => l.sets ?? [])
+                          .find((x) => x.move === move.title)}
+                      />
                       {button("Pain · stop", () => {
                         run(false);
+                        clearDraft();
                         go("Pain");
                       })}
                       {seconds
@@ -406,6 +476,12 @@ export default function App() {
                     : "Cancel",
                 () => {
                   run(false);
+                  if (
+                    ["Move", "Feedback", "Blocked", "Emergency"].includes(
+                      screen,
+                    )
+                  )
+                    clearDraft();
                   go(screen === "Delete" ? "Progress" : "Today");
                 },
               )}
