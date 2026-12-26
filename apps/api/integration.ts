@@ -22,3 +22,61 @@ test("concurrent retry returns one record; changed payload conflicts", async () 
     await db.end();
   }
 });
+import { start } from "./server";
+import { adult } from "./auth";
+test("birthdays, ownership, withdrawal, and erasure", async () => {
+  assert.throws(() => adult("2008-02-29", new Date("2026-02-28")));
+  adult("2008-02-29", new Date("2026-03-01"));
+  const { app, db } = await start(0, async (token) => token);
+  const a = randomUUID(),
+    b = randomUUID();
+  const url = await app.getUrl();
+  const request = (
+    path: string,
+    user: string,
+    method = "GET",
+    data?: unknown,
+  ) =>
+    fetch(url + "/v1/" + path, {
+      method,
+      headers: {
+        authorization: "Bearer " + user,
+        "Content-Type": "application/json",
+        "idempotency-key": randomUUID(),
+      },
+      body: JSON.stringify(data),
+    });
+  try {
+    const consent = {
+      version: 1,
+      training: true,
+      nutrition: false,
+      health: false,
+      analytics: false,
+    };
+    const join = (dob: string) =>
+      request("onboarding/complete", a, "POST", { dob, consent });
+    assert.equal((await join("2020-01-01")).status, 403);
+    assert.equal(
+      (await db.query('SELECT id FROM "Member" WHERE subject=$1', [a]))
+        .rowCount,
+      0,
+    );
+    const res = await join("1995-01-01");
+    assert.equal(res.status, 201);
+    const { id } = await res.json();
+    assert.equal((await request("entries/" + id, b)).status, 404);
+    assert.equal((await request("entries/" + id, a)).status, 200);
+    assert.equal(
+      (await request("consent", a, "POST", { ...consent, training: false }))
+        .status,
+      201,
+    );
+    await request("account", a, "DELETE");
+    assert.deepEqual(await (await request("privacy/export", a)).json(), []);
+  } finally {
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [a]);
+    await app.close();
+    await db.end();
+  }
+});

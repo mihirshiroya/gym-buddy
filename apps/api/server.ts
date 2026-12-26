@@ -10,17 +10,104 @@ import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 import { ZodError } from "zod";
 import { connect, migrate } from "./db";
-const db = connect();
-@Controller("v1")
-class Routes {
-  @Get("health") async health() {
-    await db.query("SELECT 1");
-    return { ok: true };
+import {
+  Post,
+  Headers,
+  Body,
+  Param,
+  Delete,
+  UnauthorizedException,
+  NotFoundException,
+} from "@nestjs/common";
+import { z } from "zod";
+import { adult, consent, verify } from "./auth";
+import { transaction, record } from "./db";
+export async function start(port: number, authenticate = verify) {
+  const identity = (auth: string) => {
+    if (!auth?.startsWith("Bearer ")) throw new UnauthorizedException();
+    return authenticate(auth.slice(7));
+  };
+  const db = connect();
+  @Controller("v1")
+  class Routes {
+    @Post("onboarding/complete")
+    async join(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      const input = z.strictObject({ dob: z.iso.date(), consent }).parse(body);
+      adult(input.dob);
+      return transaction(db, async (c) => {
+        await c.query(
+          'INSERT INTO "Member"(subject) VALUES($1) ON CONFLICT DO NOTHING',
+          [subject],
+        );
+        return record(
+          c,
+          subject,
+          z.uuid().parse(key),
+          "consent",
+          input.consent,
+        );
+      });
+    }
+    @Post("consent")
+    async change(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      return transaction(db, (c) =>
+        record(c, subject, z.uuid().parse(key), "consent", consent.parse(body)),
+      );
+    }
+    @Get("privacy/export")
+    async history(@Headers("authorization") auth: string) {
+      const subject = await identity(auth);
+      return (
+        await db.query(
+          'SELECT e.id,e.kind,e.data,e.created FROM "Entry" e JOIN "Member" m ON m.id=e."memberId" WHERE m.subject=$1 ORDER BY e.created',
+          [subject],
+        )
+      ).rows;
+    }
+    @Get("entries/:id")
+    async entry(
+      @Headers("authorization") auth: string,
+      @Param("id") id: string,
+    ) {
+      const subject = await identity(auth);
+      const row = (
+        await db.query(
+          'SELECT e.kind,e.data,e.created FROM "Entry" e JOIN "Member" m ON m.id=e."memberId" WHERE m.subject=$1 AND e.id=$2',
+          [subject, z.uuid().parse(id)],
+        )
+      ).rows[0];
+      if (!row) throw new NotFoundException();
+      return row;
+    }
+    @Delete("account")
+    async remove(@Headers("authorization") auth: string) {
+      const subject = await identity(auth);
+      await transaction(db, async (c) => {
+        if (
+          (await c.query('DELETE FROM "Member" WHERE subject=$1', [subject]))
+            .rowCount
+        )
+          await c.query('INSERT INTO "Audit"(action) VALUES($1)', ["delete"]);
+      });
+      return { deleted: true };
+    }
+    @Get("health") async health() {
+      await db.query("SELECT 1");
+      return { ok: true };
+    }
   }
-}
-@Module({ controllers: [Routes] })
-class Api {}
-export async function start(port: number) {
+  @Module({ controllers: [Routes] })
+  class Api {}
   await migrate(db);
   const app = await NestFactory.create(Api, { logger: false });
   app.useGlobalFilters({
