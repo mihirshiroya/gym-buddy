@@ -11,7 +11,7 @@ export const base = demo
   ? undefined
   : process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") ||
     (Platform.OS === "web" ? window.location.origin : undefined);
-export type Session = { member: string; token: string };
+export type Session = { member: string; token: string; expiresAt: number };
 export type Consent = {
   version: 1;
   training: boolean;
@@ -53,7 +53,12 @@ export async function recall(): Promise<Session | null> {
     Platform.OS === "web"
       ? sessionStorage.getItem(authKey)
       : await Secure.getItemAsync(authKey);
-  return JSON.parse(value ?? "null");
+  const saved = JSON.parse(value ?? "null");
+  if (saved && !(saved.expiresAt > Date.now())) {
+    await remember();
+    return null;
+  }
+  return saved;
 }
 export class ApiError extends Error {
   constructor(public status: number) {
@@ -145,10 +150,27 @@ export class Cloud {
     const raw = await Storage.getItem(this.prefix);
     if (raw) this.cache = JSON.parse(raw);
     try {
-      if (this.cache?.queue.length) await this.flush();
-      const data = await api<Snapshot>("sync", this.session);
+      let data = await api<Snapshot>("sync", this.session);
       if (data.member !== this.session.member) throw new ApiError(401);
-      const draft = this.cache?.values[logs + ".draft"];
+      if (this.cache?.queue.length) {
+        await this.write((c) => {
+          c.consent = data.consent;
+          c.queue = c.queue.filter(
+            (e) =>
+              e.kind === "remove" ||
+              (e.kind === "food"
+                ? data.consent.nutrition
+                : data.consent.training),
+          );
+        });
+        if (this.pending) {
+          await this.flush();
+          data = await api<Snapshot>("sync", this.session);
+        }
+      }
+      if (data.member !== this.session.member) throw new ApiError(401);
+      const draft =
+        data.consent.training && this.cache?.values[logs + ".draft"];
       this.cache = {
         values: {
           [logs]: JSON.stringify(data.workouts),
@@ -201,6 +223,7 @@ export class Cloud {
           data: JSON.parse(value),
         });
       next.values[k] = value;
+      if (k === logs) delete next.values[logs + ".draft"];
     });
     if (this.pending) this.retry();
   }
@@ -233,14 +256,23 @@ export class Cloud {
         const response = await api<{
           adjustment?: { reduce: boolean; reason: string };
         }>("sync", this.session, { kind, data }, "POST", key);
-        if (response.adjustment) this.adjustments.set(key, response.adjustment);
+        if (response.adjustment) {
+          this.adjustments.clear();
+          this.adjustments.set(key, response.adjustment);
+        }
         await this.write((next) => {
           next.queue = next.queue.filter((e) => e.key !== key);
         });
       }
       this.status("Synced");
     } catch (e) {
-      this.status(e instanceof ApiError ? "Sync blocked" : "Offline");
+      this.status(
+        e instanceof ApiError
+          ? e.status === 401
+            ? "Sign in again"
+            : "Sync blocked"
+          : "Offline",
+      );
       throw e;
     }
   }
@@ -253,6 +285,7 @@ export class Cloud {
     await api("consent", this.session, next);
     await this.write((cache) => {
       cache.consent = next;
+      if (!next.training) delete cache.values[logs + ".draft"];
       cache.queue = cache.queue.filter(
         (e) =>
           e.kind === "remove" ||
@@ -261,16 +294,17 @@ export class Cloud {
     });
   }
   async close(remove = false) {
-    if (!remove) await this.flush();
-    await api(
-      remove ? "account" : "auth/logout",
-      this.session,
-      undefined,
-      remove ? "DELETE" : "POST",
-    );
+    if (!remove) {
+      try {
+        await this.flush();
+        await api("auth/logout", this.session, undefined, "POST");
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 401)) throw e;
+      }
+    } else await api("account", this.session, undefined, "DELETE");
     this.closed = true;
     await this.serial;
-    await Storage.removeItem(this.prefix);
     await remember();
+    if (remove || !this.pending) await Storage.removeItem(this.prefix);
   }
 }

@@ -55,6 +55,26 @@ export function Connect() {
     }, 20000);
     return () => clearInterval(timer);
   }, [cloud]);
+  useEffect(() => {
+    if (!cloud) return;
+    function expire() {
+      void remember().catch(() => {});
+      set(undefined);
+      join(false);
+      warn(
+        "Please sign in again. Unsynced entries are reserved for this account.",
+      );
+    }
+    if (status === "Sign in again") {
+      expire();
+      return;
+    }
+    const timer = setTimeout(
+      expire,
+      Math.max(0, cloud.session.expiresAt - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [cloud, status]);
   async function submit() {
     wait(true);
     warn("");
@@ -115,6 +135,9 @@ export function Connect() {
         status={status}
         exit={() => {
           set(undefined);
+          name("");
+          train(false);
+          food(false);
           join(false);
         }}
       />

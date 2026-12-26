@@ -105,6 +105,7 @@ export function Privacy({
             notify("Synced");
           })}
           {action("Sign out", async () => {
+            await reminder(null).catch(() => {});
             await cloud.close();
             exit?.();
           })}
@@ -142,7 +143,7 @@ export function Privacy({
             ask(true);
             return;
           }
-          await reminder(null);
+          await reminder(null).catch(() => {});
           if (cloud) {
             await cloud.close(true);
             exit?.();

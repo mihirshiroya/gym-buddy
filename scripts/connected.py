@@ -72,6 +72,8 @@ with sync_playwright() as runner:
     tap("Progress")
     tap("Data and reminders")
     tap("Sign out")
+    page.get_by_text("Welcome back").wait_for()
+    assert not page.evaluate("Object.keys(sessionStorage).some(k=>k.startsWith('gym-buddy'))")
     credentials()
     tap("Sign in")
     tap("Habits")

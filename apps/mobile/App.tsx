@@ -108,12 +108,20 @@ export default function App({
   const [sets, setSets] = useState<SetLog[]>([]);
   const [swaps, swap] = useState<Record<number, string>>({});
   const [resume, restore] = useState(false);
+  const [draftId, newDraft] = useState(uid);
+  const catalogue = cloud ? cloud.catalogue : samples;
+  const catalogueVersion = JSON.stringify(catalogue);
   const draftKey = key + ".draft";
   useEffect(() => {
     Storage.getItem(draftKey)
       .then((raw) => {
         if (!raw) return;
         const d = JSON.parse(raw);
+        if (!training || d.catalogueVersion !== catalogueVersion) {
+          warn("Session unavailable because permissions or exercises changed.");
+          return;
+        }
+        newDraft(d.draftId);
         setMinutes(d.minutes);
         setIndex(d.index);
         setSets(d.sets);
@@ -128,16 +136,26 @@ export default function App({
     if (screen !== "Move" && screen !== "Feedback") return;
     Storage.setItem(
       draftKey,
-      JSON.stringify({ minutes, index, sets, swaps, profile, seconds }),
+      JSON.stringify({
+        minutes,
+        index,
+        sets,
+        swaps,
+        profile,
+        seconds,
+        draftId,
+        catalogueVersion,
+      }),
     ).catch(() => warn("Could not save session draft."));
   }, [screen, minutes, index, sets, swaps, profile, seconds]);
   function clearDraft() {
     restore(false);
+    newDraft(uid());
     setSets([]);
     swap({});
     Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
   }
-  const catalogue = cloud ? cloud.catalogue : samples;
+
   const plan = generate(profile, training ? catalogue : [], {
     positive: false,
     pregnancy: false,
@@ -544,7 +562,7 @@ export default function App({
                         () =>
                           save([
                             {
-                              id: uid(),
+                              id: draftId,
                               date: date(today),
                               minutes,
                               effort: e,

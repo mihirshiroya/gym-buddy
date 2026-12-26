@@ -49,7 +49,7 @@ async function issue(c: PoolClient, member: string) {
     digest(token),
     member,
   ]);
-  return { token, member };
+  return { token, member, expiresAt: Date.now() + 7 * 86400000 };
 }
 export async function register(db: Pool, body: unknown) {
   const input = credentials.extend({ dob: z.iso.date(), consent }).parse(body);
