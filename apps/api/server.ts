@@ -1,3 +1,4 @@
+import { requirePlus } from "./billing";
 import { adjust } from "../../packages/engine/recovery";
 import { permission } from "./db";
 import { reconcile, entitled } from "./billing";
@@ -36,6 +37,73 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Post("integrations/sync")
+    async sync(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      const data = z
+        .strictObject({
+          provider: z.enum(["healthkit", "health-connect"]),
+          device: z.string().min(1).max(100),
+          externalId: z.string().min(1).max(128),
+          observedAt: z.iso.datetime(),
+          type: z.enum(["steps", "sleepMinutes", "weightKg", "workoutMinutes"]),
+          value: z.number().nonnegative(),
+          origin: z.enum(["gym-buddy", "external"]),
+        })
+        .parse(body);
+      z.uuid().parse(key);
+      return transaction(db, async (c) => {
+        await permission(c, subject, "health");
+        await requirePlus(c, subject);
+        if (data.origin === "gym-buddy") return { ignored: true };
+        return record(
+          c,
+          subject,
+          JSON.stringify([
+            data.provider,
+            data.device,
+            data.type,
+            data.externalId,
+          ]),
+          "import",
+          data,
+        );
+      });
+    }
+    @Delete("integrations")
+    async revoke(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+    ) {
+      const subject = await identity(auth);
+      return transaction(db, async (c) => {
+        const member = (
+          await c.query('SELECT id FROM "Member" WHERE subject=$1 FOR UPDATE', [
+            subject,
+          ])
+        ).rows[0];
+        if (!member) throw new NotFoundException();
+        const current = (
+          await c.query(
+            `SELECT data FROM "Entry" WHERE "memberId"=$1 AND kind='consent' ORDER BY created DESC LIMIT 1`,
+            [member.id],
+          )
+        ).rows[0];
+        await record(c, subject, z.uuid().parse(key), "consent", {
+          ...current.data,
+          health: false,
+        });
+        await c.query(
+          `DELETE FROM "Entry" WHERE "memberId"=$1 AND kind='import'`,
+          [member.id],
+        );
+        return { revoked: true };
+      });
+    }
     @Post("recovery/checkins")
     async recovery(
       @Headers("authorization") auth: string,

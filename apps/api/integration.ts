@@ -70,6 +70,36 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
     );
     assert.equal((await (await request("entitlements", a)).json()).plus, false);
     const { id } = await res.json();
+    const sync = () =>
+      request("integrations/sync", a, "POST", {
+        provider: "healthkit",
+        device: "sample",
+        externalId: "sample",
+        observedAt: "2026-01-01T00:00:00Z",
+        type: "steps",
+        value: 120,
+        origin: "external",
+      });
+    assert.equal((await sync()).status, 403);
+    await request("consent", a, "POST", { ...consent, health: true });
+    assert.equal((await sync()).status, 403);
+    await transaction(db, (c) =>
+      record(c, a, "fixture", "billing", {
+        expires: Date.now() + 60000,
+        grace: 0,
+      }),
+    );
+    const first = await sync();
+    assert.equal(first.status, 201);
+    assert.deepEqual(await first.json(), await (await sync()).json());
+    assert.equal((await request("integrations", a, "DELETE")).status, 200);
+    assert.equal((await sync()).status, 403);
+    assert.equal(
+      (await (await request("privacy/export", a)).json()).some(
+        (e: { kind: string }) => e.kind === "import",
+      ),
+      false,
+    );
     assert.equal((await request("entries/" + id, b)).status, 404);
     assert.equal((await request("entries/" + id, a)).status, 200);
     assert.equal(
