@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Gym Buddy",
+    "slug": "gym-buddy",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "web": { "bundler": "metro" }
+  }
+}

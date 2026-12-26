@@ -1,0 +1,460 @@
+import React, { useState, useEffect } from "react";
+import {
+  SafeAreaView,
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  StatusBar,
+} from "react-native";
+import {
+  Zap,
+  House,
+  ChartNoAxesColumn,
+  ArrowRight,
+  Timer,
+  Check,
+  SlidersHorizontal,
+  Footprints,
+  Wind,
+  StretchHorizontal,
+  ChevronRight,
+} from "lucide-react-native";
+import Storage from "@react-native-async-storage/async-storage";
+import Runner from "./Runner";
+import { palette as c } from "./theme";
+
+const moves = [
+  {
+    title: "Easy march",
+    cue: "March in place at a comfortable pace.",
+    icon: Footprints,
+    color: "#ffbe9d",
+  },
+  {
+    title: "Shoulder rolls",
+    cue: "Relax your arms and circle your shoulders slowly.",
+    icon: StretchHorizontal,
+    color: c.iris,
+  },
+  {
+    title: "Cool down",
+    cue: "Rest and breathe naturally.",
+    icon: Wind,
+    color: c.lime,
+  },
+];
+const key = "gym-buddy.demo.v1";
+type Log = { date: string; minutes: number; effort: string };
+function date(d: Date) {
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+export default function App() {
+  const [screen, go] = useState("Today"),
+    [minutes, setMinutes] = useState(6),
+    [index, setIndex] = useState(0);
+  const [logs, setLogs] = useState<Log[]>([]),
+    [error, warn] = useState(""),
+    [ready, enable] = useState(false);
+  const [seconds, time] = useState(0),
+    [running, run] = useState(false);
+  useEffect(() => {
+    Storage.getItem(key)
+      .then((value) => {
+        setLogs(JSON.parse(value ?? "[]"));
+        enable(true);
+      })
+      .catch(() => warn("History unavailable. Reopen to retry."));
+  }, []);
+  useEffect(() => {
+    if (!running) return;
+    const end = Date.now() + seconds * 1000;
+    const id = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      time(remaining);
+      if (!remaining) run(false);
+    }, 250);
+    return () => clearInterval(id);
+  }, [running]);
+  const today = new Date();
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(today.getDate() - ((today.getDay() + 6) % 7) + i);
+    return d;
+  });
+  const move = moves[index];
+  function open(i: number) {
+    run(false);
+    time(minutes * 20);
+    setIndex(i);
+    go("Move");
+  }
+  async function save(next: Log[]) {
+    enable(false);
+    try {
+      await Storage.setItem(key, JSON.stringify(next));
+      setLogs(next);
+      warn("");
+      go("Progress");
+    } catch {
+      warn("Could not save on this device. Try again.");
+    } finally {
+      enable(true);
+    }
+  }
+  function button(label: string, action: () => void, disabled = false) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        disabled={disabled}
+        onPress={action}
+        style={({ pressed }) => [
+          s.row,
+          s.button,
+          { opacity: disabled || pressed ? 0.65 : 1 },
+        ]}
+      >
+        <Text style={[s.bold, { color: "white" }]}>{label}</Text>
+        <ArrowRight color={c.lime} />
+      </Pressable>
+    );
+  }
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <StatusBar barStyle="dark-content" backgroundColor={c.paper} />
+      <View
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: 520,
+          alignSelf: "center",
+          paddingTop: StatusBar.currentHeight ?? 0,
+        }}
+      >
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
+          <View style={s.row}>
+            <View style={s.inline}>
+              <View style={[s.icon, { backgroundColor: c.ink }]}>
+                <Zap fill={c.lime} color={c.lime} />
+              </View>
+              <Text style={[s.bold, { fontSize: 22, letterSpacing: -1 }]}>
+                Gym Buddy
+              </Text>
+            </View>
+            <Text style={s.small}>LOCAL DEMO</Text>
+          </View>
+          {error && <Text accessibilityRole="alert">{error}</Text>}
+          {screen === "Today" ? (
+            <>
+              <View style={s.row}>
+                <Text style={s.h}>Today</Text>
+                <Text style={s.bold}>{date(today)}</Text>
+              </View>
+              <View style={s.row}>
+                {week.map((d) => {
+                  const active = date(d) === date(today),
+                    done = logs.some((l) => l.date === date(d));
+                  return (
+                    <View
+                      key={date(d)}
+                      style={{
+                        alignItems: "center",
+                        gap: 8,
+                        paddingVertical: 10,
+                        width: "13%",
+                        borderRadius: 25,
+                        backgroundColor: active
+                          ? c.ink
+                          : done
+                            ? c.lime
+                            : "#eeede8",
+                      }}
+                    >
+                      <Text
+                        style={[s.small, { color: active ? c.lime : c.ink }]}
+                      >
+                        {"SMTWTFS"[d.getDay()]}
+                      </Text>
+                      {done ? (
+                        <Check size={20} color={active ? c.lime : c.ink} />
+                      ) : (
+                        <Text
+                          style={[s.bold, { color: active ? "white" : c.ink }]}
+                        >
+                          {d.getDate()}
+                        </Text>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+              <View
+                style={{
+                  backgroundColor: c.iris,
+                  borderRadius: 30,
+                  padding: 20,
+                  gap: 14,
+                  overflow: "hidden",
+                }}
+              >
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: "absolute",
+                    width: "60%",
+                    right: -6,
+                    top: 0,
+                    height: 202,
+                  }}
+                >
+                  <Runner />
+                </View>
+                <Text style={s.small}>DAILY RESET</Text>
+                <Text style={[s.h, { lineHeight: 39 }]}>Move &{"\n"}reset</Text>
+                <View style={s.inline}>
+                  <Timer size={18} color={c.ink} />
+                  <Text style={s.bold}>{minutes} min</Text>
+                </View>
+                <Text style={{ color: c.ink }}>No equipment</Text>
+                {button("Start session", () => go("Safety"))}
+              </View>
+              <View style={s.row}>
+                <Text style={s.section}>Your session</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[
+                    s.inline,
+                    { backgroundColor: c.lime, borderRadius: 24, padding: 12 },
+                  ]}
+                  onPress={() => go("Adapt")}
+                >
+                  <SlidersHorizontal size={16} />
+                  <Text style={s.bold}>Adapt</Text>
+                </Pressable>
+              </View>
+              {moves.map((m, i) => (
+                <Pressable
+                  key={m.title}
+                  accessibilityRole="button"
+                  style={s.row}
+                  onPress={() => {
+                    setIndex(i);
+                    go("Details");
+                  }}
+                >
+                  <View style={s.inline}>
+                    <View
+                      style={[
+                        s.icon,
+                        { backgroundColor: m.color, width: 50, height: 50 },
+                      ]}
+                    >
+                      <m.icon color={c.ink} />
+                    </View>
+                    <View>
+                      <Text style={s.bold}>{m.title}</Text>
+                      <Text style={s.detail}>{minutes / 3} min</Text>
+                    </View>
+                  </View>
+                  <ChevronRight />
+                </Pressable>
+              ))}
+            </>
+          ) : screen === "Progress" ? (
+            <>
+              <Text style={s.h}>Progress</Text>
+              <View style={[s.card, { backgroundColor: c.lime }]}>
+                <Text style={s.small}>TOTAL TIME</Text>
+                <Text style={s.h}>
+                  {logs.reduce((n, l) => n + l.minutes, 0)} min
+                </Text>
+                <Text style={s.bold}>{logs.length} sessions</Text>
+              </View>
+              {!logs.length ? (
+                <Text style={s.detail}>
+                  Completed sessions will appear here.
+                </Text>
+              ) : (
+                logs.map((l, i) => (
+                  <View style={s.row} key={i}>
+                    <Text style={s.bold}>{l.date}</Text>
+                    <Text>
+                      {l.minutes} min · {l.effort}
+                    </Text>
+                  </View>
+                ))
+              )}
+              {!!logs.length && button("Clear history", () => go("Delete"))}
+            </>
+          ) : (
+            <>
+              {screen === "Delete" ? (
+                <>
+                  <Text style={s.h}>Delete all local sessions?</Text>
+                  {button("Delete permanently", () => save([]), !ready)}
+                </>
+              ) : screen === "Adapt" ? (
+                <>
+                  <Text style={s.h}>How much time?</Text>
+                  <Text style={s.detail}>
+                    Keep all three moves and change the time for each.
+                  </Text>
+                  {[3, 6, 9].map((n) => (
+                    <View key={n}>
+                      {button(n + " minutes · " + n / 3 + " min each", () => {
+                        setMinutes(n);
+                        go("Today");
+                      })}
+                    </View>
+                  ))}
+                </>
+              ) : screen === "Safety" ? (
+                <>
+                  <Text style={s.h}>Before you move</Text>
+                  <Text style={s.detail}>
+                    Adult demo only. Skip if pregnant, recently postpartum,
+                    injured, in pain or unsure exercise is safe for you. Get
+                    professional guidance first.
+                  </Text>
+                  <Text style={s.bold}>
+                    Chest pressure, fainting, confusion or unusual
+                    breathlessness? Stop and seek urgent help. In India call
+                    112.
+                  </Text>
+                  {button("18+ and safe to exercise", () => open(0))}
+                </>
+              ) : screen === "Feedback" ? (
+                <>
+                  <Text style={s.h}>How did it feel?</Text>
+                  <Text>Save this session on this device only.</Text>
+                  {["Easy", "Moderate", "Hard"].map((e) => (
+                    <View key={e}>
+                      {button(
+                        e,
+                        () =>
+                          save([
+                            { date: date(today), minutes, effort: e },
+                            ...logs,
+                          ]),
+                        !ready,
+                      )}
+                    </View>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <Text style={s.small}>MOVE {index + 1} / 3</Text>
+                  <Text style={s.h}>{move.title}</Text>
+                  <Text style={s.detail}>{move.cue}</Text>
+                  {screen === "Move" && (
+                    <>
+                      <View style={[s.card, { backgroundColor: move.color }]}>
+                        <move.icon size={56} />
+                        <Text style={s.h}>
+                          {Math.floor(seconds / 60)}:
+                          {String(seconds % 60).padStart(2, "0")}
+                        </Text>
+                      </View>
+                      {seconds
+                        ? button(running ? "Pause" : "Start timer", () =>
+                            run(!running),
+                          )
+                        : button(index === 2 ? "Finish" : "Next move", () =>
+                            index === 2 ? go("Feedback") : open(index + 1),
+                          )}
+                      <Text>
+                        Stop immediately if you feel pain or discomfort.
+                      </Text>
+                    </>
+                  )}
+                </>
+              )}
+              {button(screen === "Move" ? "Stop session" : "Cancel", () => {
+                run(false);
+                go(screen === "Delete" ? "Progress" : "Today");
+              })}
+            </>
+          )}
+        </ScrollView>
+        {["Today", "Progress"].includes(screen) && (
+          <View
+            style={[
+              s.row,
+              {
+                margin: 14,
+                marginTop: 0,
+                borderRadius: 36,
+                backgroundColor: c.ink,
+                padding: 7,
+              },
+            ]}
+          >
+            {["Today", "Progress"].map((t, i) => {
+              const Icon = i ? ChartNoAxesColumn : House,
+                active = screen === t,
+                color = active ? c.ink : "white";
+              return (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  key={t}
+                  onPress={() => go(t)}
+                  style={[
+                    s.inline,
+                    {
+                      flex: 1,
+                      justifyContent: "center",
+                      paddingVertical: 14,
+                      borderRadius: 32,
+                      backgroundColor: active ? c.lime : c.ink,
+                    },
+                  ]}
+                >
+                  <Icon color={color} size={20} />
+                  <Text style={[s.bold, { color }]}>{t}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
+const s = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  inline: { flexDirection: "row", gap: 9, alignItems: "center" },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  h: { fontWeight: "900", fontSize: 39, color: c.ink, letterSpacing: -1.7 },
+  section: {
+    fontWeight: "800",
+    fontSize: 22,
+    color: c.ink,
+    letterSpacing: -0.8,
+  },
+  bold: { fontWeight: "700", fontSize: 16, color: c.ink },
+  small: { fontWeight: "800", fontSize: 11, letterSpacing: 1, color: c.ink },
+  detail: { fontSize: 16, lineHeight: 24, color: "#555462" },
+  button: {
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    backgroundColor: c.ink,
+    borderRadius: 32,
+  },
+  card: { padding: 26, gap: 16, borderRadius: 24 },
+});
