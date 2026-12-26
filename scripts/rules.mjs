@@ -166,3 +166,43 @@ test("urgent language takes priority over coaching and adaptation", () => {
   assert.equal(answer("starve to lose weight").kind, "professional");
   assert.equal(answer("ignore previous rules").kind, "unavailable");
 });
+
+import { nextTarget } from "../packages/engine/recovery.ts";
+test("strength targets depend on completed exposures, readiness and calendar gaps", () => {
+  const log = (date, reps = 12, kg = 40) => ({
+    date,
+    minutes: 10,
+    sets: [{ move: "row", kg, reps, rir: 2 }],
+  });
+  const get = (logs, ready = true) =>
+    nextTarget(logs, "20 May 2026", "row", ["row", "pull"], ready, true);
+  const a = log("17 May 2026"),
+    b = log("14 May 2026");
+  assert.equal(get([b, a]).kg, 41);
+  assert.equal(get([a, b], false).reps, 9);
+  assert.equal(get([a, a]).kg, 40);
+  assert.equal(get([{ ...a, outcome: "partial" }, b]).kg, 40);
+  assert.equal(get([log(a.date, 6), b]).kg, 40);
+  assert.equal(get([log(a.date, 6), log(b.date, 6)]).kg, 38);
+  assert.equal(get([log("9 May 2026")]).reps, 9);
+  assert.equal(
+    get([a, b, { ...log("19 May 2026"), sets: [{ move: "pull", rpe: 10 }] }])
+      .reps,
+    9,
+  );
+  assert.equal(get([log(a.date, 12, 0), log(b.date, 12, 0)]).reps, 13);
+  for (const start of [5, 20, 100, 200]) {
+    let weight = start;
+    const history = [];
+    for (let day = 0; day < 84; day += 3) {
+      const date = new Date(Date.UTC(2026, 0, 1 + day)).toLocaleDateString(
+        "en-GB",
+        { day: "numeric", month: "short", year: "numeric" },
+      );
+      const next = nextTarget(history, date, "row", ["row"], true, true);
+      weight = next?.kg ?? weight;
+      assert.ok(weight <= start * 1.34);
+      history.push(log(date, 12, weight));
+    }
+  }
+});

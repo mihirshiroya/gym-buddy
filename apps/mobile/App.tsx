@@ -1,3 +1,4 @@
+import { nextTarget } from "../../packages/engine/recovery";
 import { CheckIn } from "./CheckIn";
 import { Privacy } from "./Privacy";
 import { Coach } from "./Coach";
@@ -92,6 +93,7 @@ export default function App({
     }, 250);
     return () => clearInterval(id);
   }, [running]);
+  const [recovered, setRecovered] = useState("");
   const today = new Date();
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -151,6 +153,7 @@ export default function App({
     ).catch(() => warn("Could not save session draft."));
   }, [screen, minutes, index, sets, swaps, profile, seconds]);
   function clearDraft() {
+    setRecovered("");
     restore(false);
     newDraft(uid());
     setSets([]);
@@ -507,6 +510,7 @@ export default function App({
                 <CheckIn
                   cloud={cloud}
                   pain={screen === "Pain"}
+                  onReadiness={(ok) => setRecovered(ok ? date(today) : "")}
                   shorten={() => {
                     setMinutes(3);
                     go("Today");
@@ -583,6 +587,7 @@ export default function App({
                       return;
                     }
                     if (resume) {
+                      setRecovered("");
                       restore(false);
                       go("Move");
                     } else open(0);
@@ -641,6 +646,20 @@ export default function App({
                       <Sets
                         pause={() => run(false)}
                         key={move.id}
+                        target={
+                          cloud?.plus && move.pattern === "strength"
+                            ? nextTarget(
+                                logs,
+                                date(today),
+                                move.title,
+                                catalogue
+                                  .filter((e) => e.region === move.region)
+                                  .map((e) => e.title),
+                                recovered === date(today),
+                                move.equipment === "weights",
+                              )
+                            : undefined
+                        }
                         name={move.title}
                         sets={sets}
                         add={(item) => setSets([...sets, item])}

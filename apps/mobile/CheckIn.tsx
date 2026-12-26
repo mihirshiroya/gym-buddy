@@ -7,9 +7,11 @@ export function CheckIn({
   cloud,
   pain,
   shorten,
+  onReadiness,
 }: {
   cloud: Cloud;
   pain: boolean;
+  onReadiness: (ok: boolean) => void;
   shorten: () => void;
 }) {
   const [region, locate] = useState(""),
@@ -45,6 +47,7 @@ export function CheckIn({
     </View>
   );
   async function save() {
+    onReadiness(false);
     wait(true);
     warn(false);
     try {
@@ -61,6 +64,7 @@ export function CheckIn({
           gap,
           recent,
         });
+        onReadiness(!fatigue && !gap && !recent);
         if (result?.reduce) suggest(result.reason);
       }
       done(true);

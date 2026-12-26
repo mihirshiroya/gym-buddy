@@ -8,12 +8,14 @@ export function Sets({
   sets,
   add,
   previous,
+  target,
   pause,
 }: {
   name: string;
   sets: SetLog[];
   add: (s: SetLog) => void;
   pause: () => void;
+  target?: { reason: string; kg: number; reps: number };
   previous?: SetLog;
 }) {
   const [reps, count] = useState(""),
@@ -33,6 +35,34 @@ export function Sets({
       }}
     >
       <Text style={{ fontWeight: "800" }}>Optional set log</Text>
+      {target && (
+        <View
+          style={{
+            backgroundColor: c.lime,
+            borderRadius: 14,
+            padding: 14,
+            gap: 8,
+          }}
+        >
+          <Text style={{ fontWeight: "800" }}>Plus · {target.reason}</Text>
+          <Text>
+            Optional target · {target.reps} reps
+            {target.kg ? " × " + target.kg + " kg" : ""}. Only use a comfortable
+            available load. Stop for pain.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            style={{ paddingVertical: 12 }}
+            onPress={() => {
+              pause();
+              count(String(target.reps));
+              load(String(target.kg));
+            }}
+          >
+            <Text>Fill target</Text>
+          </Pressable>
+        </View>
+      )}
       {previous && (
         <Text>
           Last session · {previous.reps} reps × {previous.kg} kg
