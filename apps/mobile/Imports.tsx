@@ -11,6 +11,7 @@ const labels: Record<Metric, string> = {
   workoutMinutes: "Workouts",
 };
 export function Imports({ cloud }: { cloud: Cloud }) {
+  const [week, select] = useState(0);
   const [summary, show] = useState<Summary[]>([]),
     [busy, wait] = useState(false),
     [status, notify] = useState("");
@@ -38,7 +39,7 @@ export function Imports({ cloud }: { cloud: Cloud }) {
         );
         return;
       }
-      const samples = await readHealth(metric);
+      const samples = await readHealth(metric, week);
       if (!samples.length) {
         notify(
           "No readable records. Check device permissions or try another metric.",
@@ -47,8 +48,12 @@ export function Imports({ cloud }: { cloud: Cloud }) {
       }
       if (!cloud.consent.health)
         await cloud.changeConsent({ ...cloud.consent, health: true });
-      for (const sample of samples)
-        await api("integrations/sync", cloud.session, sample);
+      for (let i = 0; i < samples.length; i += 100)
+        await api(
+          "integrations/sync",
+          cloud.session,
+          samples.slice(i, i + 100),
+        );
       await update();
       notify("Import complete. Repeated records are counted once.");
     } catch {
@@ -81,10 +86,23 @@ export function Imports({ cloud }: { cloud: Cloud }) {
     >
       <Text style={{ fontSize: 22, fontWeight: "800" }}>Health imports</Text>
       <Text>
-        Choose a metric to allow reading and uploading up to 20 recent samples
-        from the past week. Imported data is stored with your account. No
-        background sync.
+        Choose a metric to allow reading and uploading up to 1,000 records from
+        your selected seven-day window. Imported data is stored with your
+        account. No background sync.
       </Text>
+      {cloud.plus &&
+        Platform.OS !== "web" &&
+        button(
+          "Window · " +
+            [
+              "Last 7 days",
+              "7–14 days ago",
+              "14–21 days ago",
+              "21–28 days ago",
+            ][week] +
+            " · Change",
+          () => select((week + 1) % 4),
+        )}
       {summary.map((s) => (
         <Text key={s.provider}>
           {s.provider} · {s.count} records · Last sync{" "}

@@ -8,7 +8,9 @@ export type Sample = {
   value: number;
   origin: "external";
 };
-export function readHealth(metric: Metric): Promise<Sample[]> {
-  return Promise.reject(new Error(metric + " unavailable on web"));
+export function readHealth(metric: Metric, week = 0): Promise<Sample[]> {
+  return Promise.reject(
+    new Error(metric + " unavailable on web for week " + week),
+  );
 }
 export async function revokeHealth() {}

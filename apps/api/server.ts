@@ -118,34 +118,47 @@ export async function start(port: number, authenticate = verify) {
       @Body() body: unknown,
     ) {
       const subject = await identity(auth);
-      const data = z
-        .strictObject({
-          provider: z.enum(["healthkit", "health-connect"]),
-          device: z.string().min(1).max(100),
-          externalId: z.string().min(1).max(128),
-          observedAt: z.iso.datetime(),
-          type: z.enum(["steps", "sleepMinutes", "weightKg", "workoutMinutes"]),
-          value: z.number().nonnegative(),
-          origin: z.enum(["gym-buddy", "external"]),
-        })
-        .parse(body);
+      const sample = z.strictObject({
+        provider: z.enum(["healthkit", "health-connect"]),
+        device: z.string().min(1).max(100),
+        externalId: z.string().min(1).max(128),
+        observedAt: z.iso.datetime(),
+        type: z.enum(["steps", "sleepMinutes", "weightKg", "workoutMinutes"]),
+        value: z.number().nonnegative(),
+        origin: z.enum(["gym-buddy", "external"]),
+      });
+      const batch = Array.isArray(body);
+      const samples = z
+        .array(sample)
+        .min(1)
+        .max(100)
+        .parse(batch ? body : [body]);
       z.uuid().parse(key);
       return transaction(db, async (c) => {
         await permission(c, subject, "health");
         await requirePlus(c, subject);
-        if (data.origin === "gym-buddy") return { ignored: true };
-        return record(
-          c,
-          subject,
-          JSON.stringify([
-            data.provider,
-            data.device,
-            data.type,
-            data.externalId,
-          ]),
-          "import",
-          data,
-        );
+        const results = [];
+        for (const data of samples) {
+          if (data.origin === "gym-buddy") {
+            results.push({ ignored: true });
+            continue;
+          }
+          results.push(
+            await record(
+              c,
+              subject,
+              JSON.stringify([
+                data.provider,
+                data.device,
+                data.type,
+                data.externalId,
+              ]),
+              "import",
+              data,
+            ),
+          );
+        }
+        return batch ? results : results[0];
       });
     }
     @Delete("integrations")

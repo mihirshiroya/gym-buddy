@@ -102,6 +102,32 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
     assert.equal(first.status, 201);
     assert.deepEqual(await first.json(), await (await sync()).json());
     assert.equal((await (await request("integrations", a)).json())[0].count, 1);
+    const entry = {
+      provider: "healthkit",
+      device: "sample",
+      externalId: "paged",
+      observedAt: "2026-01-01T00:00:00Z",
+      type: "steps",
+      value: 12,
+      origin: "external",
+    };
+    const send = (batch: unknown[]) =>
+      request("integrations/sync", a, "POST", batch);
+    assert.equal(
+      (await send([entry, entry, { ...entry, origin: "gym-buddy" }])).status,
+      201,
+    );
+    assert.equal(
+      (
+        await send([
+          { ...entry, externalId: "other" },
+          { ...entry, value: 32 },
+        ])
+      ).status,
+      409,
+    );
+    assert.equal((await send(Array(101).fill(entry))).status, 400);
+    assert.equal((await (await request("integrations", a)).json())[0].count, 2);
     assert.equal((await request("integrations", a, "DELETE")).status, 200);
     assert.equal((await sync()).status, 403);
     assert.equal(
