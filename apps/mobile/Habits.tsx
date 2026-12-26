@@ -114,7 +114,8 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           {visible && (
             <>
               <Text style={{ fontWeight: "800" }}>
-                Today · {summary.count} labelled portions only
+                Today · {summary.count} labelled{" "}
+                {summary.count === 1 ? "portion" : "portions"} only
               </Text>
               <Text>
                 {Math.round(summary.kcal)} kcal · {summary.proteinG.toFixed(1)}{" "}

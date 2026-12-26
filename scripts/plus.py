@@ -54,5 +54,11 @@ with sync_playwright() as runner:
     tap("Fill target")
     assert page.get_by_label("Reps",exact=True).input_value() == "13"
     assert not page.get_by_text("Set 1 ·",exact=False).count()
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        for field in [page.get_by_label("Reps", exact=True), page.get_by_label("Kilograms"),
+                      page.get_by_role("button", name="Log set", exact=True)]:
+            box = field.bounding_box()
+            assert box and box["width"] >= 44 and 0 <= box["x"] <= width - box["width"]
     browser.close()
     print("Plus review and target confirmation passed")

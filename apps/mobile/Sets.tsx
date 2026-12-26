@@ -81,6 +81,8 @@ export function Sets({
             key={i}
             style={{
               flex: 1,
+              minWidth: 0,
+              width: 0,
               backgroundColor: c.paper,
               borderRadius: 12,
               padding: 12,
@@ -92,23 +94,23 @@ export function Sets({
             onChangeText={i ? load : count}
           />
         ))}
-        <Pressable
-          accessibilityRole="button"
-          disabled={!valid}
-          style={{
-            padding: 14,
-            backgroundColor: valid ? c.lime : c.paper,
-            borderRadius: 16,
-          }}
-          onPress={() => {
-            add({ ...extra, move: name, reps: Number(reps), kg: Number(kg) });
-            count("");
-            details({});
-          }}
-        >
-          <Text>Log set</Text>
-        </Pressable>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        disabled={!valid}
+        style={{
+          padding: 14,
+          backgroundColor: valid ? c.lime : c.paper,
+          borderRadius: 16,
+        }}
+        onPress={() => {
+          add({ ...extra, move: name, reps: Number(reps), kg: Number(kg) });
+          count("");
+          details({});
+        }}
+      >
+        <Text style={{ textAlign: "center", fontWeight: "700" }}>Log set</Text>
+      </Pressable>
       <Extras pause={pause} values={extra} change={details} />
     </View>
   );

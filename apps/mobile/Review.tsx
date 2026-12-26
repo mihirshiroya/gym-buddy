@@ -19,6 +19,7 @@ export function Review({
   const totals = dates.map((day) =>
     logs.filter((l) => l.date === day).reduce((n, l) => n + l.minutes, 0),
   );
+  const active = totals.filter(Boolean).length;
   const records = new Map<string, number>();
   for (const s of logs.flatMap((l) => l.sets ?? []))
     records.set(s.move, Math.max(records.get(s.move) ?? 0, s.reps));
@@ -30,7 +31,7 @@ export function Review({
         This week
       </Text>
       <Text style={{ color: c.lime }}>
-        {totals.filter(Boolean).length} active days · goal {goal}
+        {active} active {active === 1 ? "day" : "days"} · goal {goal}
       </Text>
       <View
         style={{
@@ -94,8 +95,9 @@ export function Review({
                 />
               </View>
               <Text style={{ color: c.paper }}>
-                {w.days} active days · {w.sets} sets · {w.reps} reps ·{" "}
-                {w.volume} kg
+                {w.days} active {w.days === 1 ? "day" : "days"} · {w.sets}{" "}
+                {w.sets === 1 ? "set" : "sets"} · {w.reps}{" "}
+                {w.reps === 1 ? "rep" : "reps"} · {w.volume} kg
               </Text>
             </View>
           ))}
