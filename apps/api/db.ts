@@ -79,7 +79,7 @@ import { ForbiddenException } from "@nestjs/common";
 export async function permission(
   c: PoolClient,
   subject: string,
-  purpose: "nutrition" | "training" | "health",
+  purpose: "nutrition" | "training" | "health" | "analytics",
 ) {
   await c.query('SELECT id FROM "Member" WHERE subject=$1 FOR UPDATE', [
     subject,

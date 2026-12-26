@@ -132,6 +132,8 @@ with sync_playwright() as runner:
     tap("Cancel")
     tap("Progress")
     tap("Data and reminders")
+    tap("Allow usage analytics")
+    tap("Withdraw analytics and delete events")
     tap("Withdraw journal consent")
     page.get_by_text("Allow journal", exact=True).wait_for()
     tap("Cancel")

@@ -2,7 +2,7 @@ import { Imports } from "./Imports";
 import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
-import { View, Text, Pressable, Platform, Share } from "react-native";
+import { View, Text, Pressable, Platform, Share, Linking } from "react-native";
 import Storage from "@react-native-async-storage/async-storage";
 import { habitKey } from "./Habits";
 import { reminder } from "./reminder";
@@ -21,6 +21,7 @@ export function Privacy({
   const [status, notify] = useState(""),
     [confirm, ask] = useState(false),
     [busy, disable] = useState(false);
+  const support = process.env.EXPO_PUBLIC_SUPPORT_URL;
   const keys = [prefix, prefix + ".draft", prefix + ".profile", habitKey];
   const action = (label: string, fn: () => Promise<void>) => (
     <Pressable
@@ -41,7 +42,7 @@ export function Privacy({
       <Text style={{ color: c.paper, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
-  async function toggle(purpose: "training" | "nutrition") {
+  async function toggle(purpose: "training" | "nutrition" | "analytics") {
     if (!cloud) return;
     const updated = { ...cloud.consent, [purpose]: !cloud.consent[purpose] };
     await cloud.changeConsent(updated);
@@ -100,6 +101,19 @@ export function Privacy({
               : "Allow journal",
             () => toggle("nutrition"),
           )}
+          <Text>
+            Optional usage analytics record when you open your plan, library or
+            settings. Events are linked to your account and contain no health
+            values or typed text. Withdrawal deletes these events.
+          </Text>
+          {action(
+            cloud.consent.analytics
+              ? "Withdraw analytics and delete events"
+              : "Allow usage analytics",
+            () => toggle("analytics"),
+          )}
+          {support?.startsWith("https://") &&
+            action("Contact support", () => Linking.openURL(support))}
           {action("Sync now", async () => {
             await cloud.flush();
             notify("Synced");

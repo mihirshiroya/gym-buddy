@@ -1,3 +1,4 @@
+import { api as sendUsage } from "./cloud";
 import { nextTarget } from "../../packages/engine/recovery";
 import { CheckIn } from "./CheckIn";
 import { Privacy } from "./Privacy";
@@ -70,6 +71,19 @@ export default function App({
   const [screen, go] = useState("Today"),
     [minutes, setMinutes] = useState(6),
     [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (!cloud?.consent.analytics) return;
+    const event =
+      screen === "Plan"
+        ? "plan_open"
+        : screen === "Library"
+          ? "library_open"
+          : screen === "Privacy"
+            ? "settings_open"
+            : null;
+    if (event)
+      void sendUsage("analytics", cloud.session, { event }).catch(() => {});
+  }, [screen, cloud]);
   const [logs, setLogs] = useState<Log[]>([]),
     [error, warn] = useState(""),
     [ready, enable] = useState(false);

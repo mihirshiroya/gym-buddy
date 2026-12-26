@@ -78,6 +78,32 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
       401,
     );
     assert.equal((await (await request("entitlements", a)).json()).plus, false);
+    const usage = () =>
+      request("analytics", a, "POST", { event: "library_open" });
+    assert.equal((await usage()).status, 403);
+    await request("consent", a, "POST", { ...consent, analytics: true });
+    assert.equal((await usage()).status, 201);
+    assert.equal(
+      (
+        await request("analytics", a, "POST", {
+          event: "library_open",
+          weight: 82,
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (await request("analytics", a, "POST", { event: "my text" })).status,
+      400,
+    );
+    await request("consent", a, "POST", consent);
+    assert.equal((await usage()).status, 403);
+    assert.equal(
+      (await (await request("privacy/export", a)).json()).some(
+        (r: { kind: string }) => r.kind === "analytics",
+      ),
+      false,
+    );
     const { id } = await res.json();
     const sync = () =>
       request("integrations/sync", a, "POST", {

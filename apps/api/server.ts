@@ -358,6 +358,23 @@ export async function start(port: number, authenticate = verify) {
         );
       });
     }
+    @Post("analytics")
+    async usage(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      const event = z
+        .strictObject({
+          event: z.enum(["plan_open", "library_open", "settings_open"]),
+        })
+        .parse(body);
+      return transaction(db, async (c) => {
+        await permission(c, subject, "analytics");
+        return record(c, subject, z.uuid().parse(key), "analytics", event);
+      });
+    }
     @Post("consent")
     async change(
       @Headers("authorization") auth: string,
@@ -365,9 +382,22 @@ export async function start(port: number, authenticate = verify) {
       @Body() body: unknown,
     ) {
       const subject = await identity(auth);
-      return transaction(db, (c) =>
-        record(c, subject, z.uuid().parse(key), "consent", consent.parse(body)),
-      );
+      const next = consent.parse(body);
+      return transaction(db, async (c) => {
+        const result = await record(
+          c,
+          subject,
+          z.uuid().parse(key),
+          "consent",
+          next,
+        );
+        if (!next.analytics)
+          await c.query(
+            `DELETE FROM "Entry" USING "Member" WHERE "memberId"="Member".id AND subject=$1 AND kind='analytics'`,
+            [subject],
+          );
+        return result;
+      });
     }
     @Get("privacy/export")
     async history(@Headers("authorization") auth: string) {
