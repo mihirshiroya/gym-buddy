@@ -2,6 +2,7 @@
   "expo": {
     "name": "Gym Buddy",
     "slug": "gym-buddy",
+    "plugins": ["expo-notifications"],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "web": { "bundler": "metro" }

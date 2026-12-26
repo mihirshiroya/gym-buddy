@@ -1,3 +1,4 @@
+import { Privacy } from "./Privacy";
 import { Coach } from "./Coach";
 import { Habits } from "./Habits";
 import { Review } from "./Review";
@@ -376,10 +377,25 @@ export default function App() {
                 ))
               )}
               {!!logs.length && button("Clear history", () => go("Delete"))}
+              {button("Data and reminders", () => go("Privacy"))}
             </>
           ) : (
             <>
-              {screen === "Coach" ? (
+              {screen === "Privacy" ? (
+                <Privacy
+                  prefix={key}
+                  done={() => {
+                    clearDraft();
+                    setLogs([]);
+                    setProfile(defaults);
+                    setMinutes(6);
+                    setIndex(0);
+                    warn("");
+                    enable(true);
+                    go("Today");
+                  }}
+                />
+              ) : screen === "Coach" ? (
                 <Coach help={() => go("Emergency")} />
               ) : screen === "Plan" ? (
                 <Plan
