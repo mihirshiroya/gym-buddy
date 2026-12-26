@@ -93,13 +93,17 @@ export async function apply(
         existing?.data.plan ??
         prescription(
           input.data.profile,
-          await catalogue(c),
+          (await holds(c, subject)).length ? [] : await catalogue(c),
           input.data.answers,
         );
       return record(c, subject, id, "screen", { ...input.data, plan });
     }
     const receipt = await record(c, subject, id, input.kind, input.data);
-    if (input.kind === "readiness" && (await entitled(c, subject))) {
+    if (
+      input.kind === "readiness" &&
+      !(await holds(c, subject)).length &&
+      (await entitled(c, subject))
+    ) {
       const { fatigue, gap, recent } = input.data;
       return {
         ...receipt,
@@ -141,6 +145,7 @@ export async function state(db: Pool, subject: string) {
       rows.filter((r) => r.kind === kind).map((r) => ({ ...r.data, id: r.id }));
     const consent = rows.find((r) => r.kind === "consent")?.data;
     return {
+      holds: await holds(c, subject),
       member: member.id,
       catalogue: await catalogue(c),
       lastPlan: rows.find((r) => r.kind === "screen")?.data.plan ?? null,
@@ -150,5 +155,59 @@ export async function state(db: Pool, subject: string) {
       foods: list("food"),
       profile: rows.find((r) => r.kind === "profile")?.data ?? null,
     };
+  });
+}
+
+import { ForbiddenException } from "@nestjs/common";
+import type { PoolClient } from "pg";
+export async function holds(c: PoolClient, subject: string): Promise<string[]> {
+  const rows = await c.query(
+    `SELECT e."requestId" FROM "Entry" e JOIN "Member" m ON m.id=e."memberId" WHERE m.subject=$1 AND
+ ((e.kind='pain' AND (e.data->'severity'>='4'::jsonb OR e.data->'sudden'='true' OR e.data->'limited'='true'))
+ OR (e.kind='screen' AND e.data->'plan'->>'reason'<>'clear'))
+ AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."memberId"=m.id AND r.kind='clearance' AND r.data->>'report'=e."requestId")`,
+    [subject],
+  );
+  return rows.rows.map((r) => r.requestId);
+}
+export async function clearReport(
+  db: Pool,
+  reviewer: string,
+  key: string,
+  input: unknown,
+) {
+  if (
+    !reviewer ||
+    reviewer.startsWith("local:") ||
+    reviewer !== process.env.CLEARANCE_REVIEWER_UID
+  )
+    throw new ForbiddenException();
+  const { member, report, reference } = z
+    .strictObject({ member: z.uuid(), report: z.uuid(), reference: z.uuid() })
+    .parse(input);
+  return transaction(db, async (c) => {
+    const subject = (
+      await c.query('SELECT subject FROM "Member" WHERE id=$1 FOR UPDATE', [
+        member,
+      ])
+    ).rows[0]?.subject;
+    if (!subject || subject === reviewer) throw new ForbiddenException();
+    await permission(c, subject, "training");
+    const request = z.uuid().parse(key);
+    if (
+      !(await holds(c, subject)).includes(report) &&
+      !(
+        await c.query(
+          'SELECT 1 FROM "Entry" WHERE "memberId"=$1 AND "requestId"=$2 AND kind=$3',
+          [member, request, "clearance"],
+        )
+      ).rowCount
+    )
+      throw new NotFoundException();
+    return record(c, subject, request, "clearance", {
+      report,
+      reference,
+      reviewer,
+    });
   });
 }

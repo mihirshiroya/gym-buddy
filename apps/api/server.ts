@@ -1,6 +1,6 @@
 import { readFoods } from "./foods";
 import { ConflictException } from "@nestjs/common";
-import { state, apply } from "./sync";
+import { state, apply, clearReport, holds } from "./sync";
 import { register, login, session, logout } from "./sessions";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { join } from "node:path";
@@ -64,6 +64,14 @@ export async function start(port: number, authenticate = verify) {
           [subject],
         )
       ).rows;
+    }
+    @Post("clearances")
+    async clear(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() input: unknown,
+    ) {
+      return clearReport(db, await identity(auth), key, input);
     }
     @Get("sync")
     async snapshot(@Headers("authorization") auth: string) {
@@ -200,8 +208,11 @@ export async function start(port: number, authenticate = verify) {
         );
         return {
           ...receipt,
-          adjustment:
-            input.pain || (await entitled(c, subject)) ? adjust(input) : null,
+          adjustment: (await holds(c, subject)).length
+            ? adjust({ ...input, pain: true })
+            : input.pain || (await entitled(c, subject))
+              ? adjust(input)
+              : null,
         };
       });
     }

@@ -456,3 +456,42 @@ test("coach guards, data minimisation, invalid provider replies, quota and kill 
     await db.end();
   }
 });
+
+import { clearReport } from "./sync";
+test("clearance is reviewer-only, audited, retryable and report-specific", async () => {
+  const db = connect(),
+    subject = randomUUID(),
+    reviewer = randomUUID(),
+    key = randomUUID(),
+    report = randomUUID();
+  const previous = process.env.CLEARANCE_REVIEWER_UID;
+  try {
+    process.env.CLEARANCE_REVIEWER_UID = reviewer;
+    const member = (
+      await db.query('INSERT INTO "Member"(subject) VALUES($1) RETURNING id', [
+        subject,
+      ])
+    ).rows[0].id;
+    await transaction(db, (c) =>
+      record(c, subject, randomUUID(), "consent", { training: true }),
+    );
+    const pain = {
+      kind: "pain",
+      data: { severity: 8, sudden: false, limited: false, region: "knee" },
+    };
+    await apply(db, subject, report, pain);
+    assert.deepEqual((await state(db, subject)).holds, [report]);
+    const input = { member, report, reference: randomUUID() };
+    await assert.rejects(clearReport(db, subject, key, input), /Forbidden/);
+    const again = randomUUID();
+    await apply(db, subject, again, pain);
+    const result = await clearReport(db, reviewer, key, input);
+    assert.deepEqual(await clearReport(db, reviewer, key, input), result);
+    assert.deepEqual((await state(db, subject)).holds, [again]);
+  } finally {
+    if (previous === undefined) delete process.env.CLEARANCE_REVIEWER_UID;
+    else process.env.CLEARANCE_REVIEWER_UID = previous;
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [subject]);
+    await db.end();
+  }
+});

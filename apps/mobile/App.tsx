@@ -161,15 +161,19 @@ export default function App({
     Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
   }
 
-  const plan = generate(profile, training ? catalogue : [], {
-    positive: false,
-    pregnancy: false,
-    emergency: false,
-    severity: 0,
-    limited: false,
-    sudden: false,
-    region: "",
-  });
+  const plan = generate(
+    profile,
+    training && !cloud?.holds.length ? catalogue : [],
+    {
+      positive: false,
+      pregnancy: false,
+      emergency: false,
+      severity: 0,
+      limited: false,
+      sudden: false,
+      region: "",
+    },
+  );
   const moves = plan.moves.map((e, i) => ({
     ...(plan.eligible.find((x) => x.id === swaps[i]) ?? e),
     icon: [Footprints, StretchHorizontal, Wind][i],
@@ -366,9 +370,17 @@ export default function App({
                     ? "Resistance band"
                     : "No equipment"}
                 </Text>
-                {training && !moves.length && (
-                  <Text>No compatible published session available.</Text>
-                )}
+                {training &&
+                  !moves.length &&
+                  (cloud?.holds.length ? (
+                    <Text accessibilityRole="alert" selectable>
+                      Training paused · Seek professional assessment. After
+                      review, reopen online. Report reference ·{" "}
+                      {cloud.holds.join(", ")}
+                    </Text>
+                  ) : (
+                    <Text>No compatible published session available.</Text>
+                  ))}
                 {button(
                   !training
                     ? "Training settings"

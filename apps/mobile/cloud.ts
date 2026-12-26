@@ -1,3 +1,4 @@
+import { screening } from "../../packages/safety";
 import type { Exercise } from "../../packages/contracts/catalogue";
 import type { Profile } from "../../packages/engine";
 import type { Screen } from "../../packages/safety";
@@ -21,6 +22,7 @@ export type Consent = {
 };
 type Event = { key: string; kind: string; data: unknown };
 type Snapshot = {
+  holds: string[];
   member: string;
   consent: Consent;
   plus: boolean;
@@ -30,6 +32,7 @@ type Snapshot = {
   profile: unknown;
 };
 type Cache = {
+  holds?: string[];
   values: Record<string, string>;
   queue: Event[];
   consent: Consent;
@@ -112,17 +115,22 @@ export class Cloud {
   get consent() {
     return this.cache.consent;
   }
+  get holds() {
+    return this.cache.holds ?? ["Refresh online to check training status"];
+  }
   get catalogue() {
     return this.cache.catalogue ?? [];
   }
   async screen(answers: Screen, profile: Profile) {
-    await this.write((next) =>
+    const key = uid();
+    await this.write((next) => {
+      if (screening(answers) !== "clear") next.holds = [...this.holds, key];
       next.queue.push({
         kind: "screen",
-        key: uid(),
+        key,
         data: { answers, profile },
-      }),
-    );
+      });
+    });
     this.retry();
   }
   get plus() {
@@ -180,6 +188,7 @@ export class Cloud {
         },
         queue: [],
         consent: data.consent,
+        holds: data.holds,
         plus: data.plus,
         catalogue: data.catalogue,
       };
@@ -230,7 +239,14 @@ export class Cloud {
   private adjustments = new Map<string, { reduce: boolean; reason: string }>();
   async report(kind: "pain" | "readiness", data: unknown) {
     const key = uid();
-    await this.write((c) => c.queue.push({ key, kind, data }));
+    await this.write((c) => {
+      if (kind === "pain") {
+        const p = data as Pick<Screen, "severity" | "sudden" | "limited">;
+        if (p.severity >= 4 || p.sudden || p.limited)
+          c.holds = [...this.holds, key];
+      }
+      c.queue.push({ key, kind, data });
+    });
     await this.flush().catch(() => {});
     const result = this.adjustments.get(key);
     this.adjustments.delete(key);
