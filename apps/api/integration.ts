@@ -195,3 +195,50 @@ test("real session lifecycle, adult gate, login, token expiry and cascade", asyn
     await db.end();
   }
 });
+import { apply, state } from "./sync";
+test("two accounts, offline retries, deletion replay and consent", async () => {
+  const db = connect(),
+    a = randomUUID(),
+    b = randomUUID(),
+    key = randomUUID();
+  const entry = {
+    kind: "workout",
+    data: {
+      date: "12 May 2026",
+      minutes: 6,
+      effort: "Easy",
+      sets: [{ move: "March", kg: 0, reps: 10 }],
+    },
+  };
+  try {
+    await migrate(db);
+    for (const subject of [a, b])
+      await transaction(db, async (c) => {
+        await c.query('INSERT INTO "Member"(subject) VALUES($1)', [subject]);
+        await record(c, subject, randomUUID(), "consent", {
+          training: true,
+          nutrition: false,
+        });
+      });
+    await Promise.all([apply(db, a, key, entry), apply(db, a, key, entry)]);
+    assert.equal((await state(db, a)).workouts.length, 1);
+    assert.deepEqual((await state(db, b)).workouts, []);
+    await assert.rejects(
+      apply(db, a, randomUUID(), {
+        kind: "food",
+        data: { name: "Dal", portion: "1", day: "today" },
+      }),
+      /Forbidden/,
+    );
+    const del = { kind: "remove", data: { kind: "workout", ids: [key] } };
+    await apply(db, b, randomUUID(), del);
+    assert.equal((await state(db, a)).workouts.length, 1);
+    await apply(db, a, randomUUID(), del);
+    await assert.rejects(apply(db, a, key, entry), /Conflict/);
+    assert.deepEqual((await state(db, a)).workouts, []);
+    await assert.rejects(apply(db, a, randomUUID(), { ...entry, plus: true }));
+  } finally {
+    await db.query('DELETE FROM "Member" WHERE subject=ANY($1)', [[a, b]]);
+    await db.end();
+  }
+});

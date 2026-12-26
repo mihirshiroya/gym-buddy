@@ -1,0 +1,93 @@
+import { z } from "zod";
+import type { Pool } from "pg";
+import { NotFoundException } from "@nestjs/common";
+import { record, permission, transaction } from "./db";
+import { entitled } from "./billing";
+const text = z.string().trim().min(1).max(100);
+const set = z.strictObject({
+  move: text,
+  reps: z.number().int().min(1).max(999),
+  kg: z.number().min(0).max(1000),
+});
+const workout = z.strictObject({
+  date: text,
+  minutes: z.number().int().min(1).max(360),
+  effort: z.enum(["Easy", "Moderate", "Hard"]),
+  sets: z.array(set).max(250),
+});
+const food = z.strictObject({ day: text, name: text, portion: text });
+const profile = z.strictObject({
+  goal: z.enum(["strength", "cardio", "mobility"]),
+  seated: z.boolean(),
+  equipment: z
+    .array(z.enum(["none", "band"]))
+    .min(1)
+    .max(2),
+  avoid: z.array(text).max(100),
+  days: z.number().int().min(2).max(5),
+});
+const change = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("workout"), data: workout }),
+  z.strictObject({ kind: z.literal("food"), data: food }),
+  z.strictObject({ kind: z.literal("profile"), data: profile }),
+  z.strictObject({
+    kind: z.literal("remove"),
+    data: z.strictObject({
+      kind: z.enum(["workout", "food"]),
+      ids: z.array(z.uuid()).min(1).max(500),
+    }),
+  }),
+]);
+export async function apply(
+  db: Pool,
+  subject: string,
+  key: string,
+  body: unknown,
+) {
+  const input = change.parse(body);
+  const id = z.uuid().parse(key);
+  return transaction(db, async (c) => {
+    if (input.kind !== "remove")
+      await permission(
+        c,
+        subject,
+        input.kind === "food" ? "nutrition" : "training",
+      );
+    const receipt = await record(c, subject, id, input.kind, input.data);
+    if (input.kind === "remove") {
+      // Retain the original request key as a tombstone so a late retry cannot resurrect data.
+      await c.query(
+        `UPDATE "Entry" SET data='{}',kind='removed' WHERE "memberId"=(SELECT id FROM "Member" WHERE subject=$1) AND kind=$2 AND "requestId"=ANY($3::text[])`,
+        [subject, input.data.kind, input.data.ids],
+      );
+    }
+    return receipt;
+  });
+}
+export async function state(db: Pool, subject: string) {
+  return transaction(db, async (c) => {
+    const member = (
+      await c.query('SELECT id FROM "Member" WHERE subject=$1 FOR SHARE', [
+        subject,
+      ])
+    ).rows[0];
+    if (!member) throw new NotFoundException();
+    const rows = (
+      await c.query(
+        `SELECT kind,data,"requestId" AS id FROM "Entry" WHERE "memberId"=$1 AND kind IN ('consent','workout','food','profile') ORDER BY created DESC,id DESC`,
+        [member.id],
+      )
+    ).rows;
+    const list = (kind: string) =>
+      rows.filter((r) => r.kind === kind).map((r) => ({ ...r.data, id: r.id }));
+    const consent = rows.find((r) => r.kind === "consent")?.data;
+    return {
+      member: member.id,
+      plus: await entitled(c, subject),
+      consent,
+      workouts: list("workout"),
+      foods: list("food"),
+      profile: rows.find((r) => r.kind === "profile")?.data ?? null,
+    };
+  });
+}

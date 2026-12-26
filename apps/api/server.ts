@@ -1,3 +1,4 @@
+import { state, apply } from "./sync";
 import { register, login, session, logout } from "./sessions";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { answer } from "../../packages/safety/coach";
@@ -45,6 +46,18 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Get("sync")
+    async snapshot(@Headers("authorization") auth: string) {
+      return state(db, await identity(auth));
+    }
+    @Post("sync")
+    async synchronize(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      return apply(db, await identity(auth), key, body);
+    }
     @Post("auth/register")
     register(@Body() input: unknown) {
       return register(db, input);
