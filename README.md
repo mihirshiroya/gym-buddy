@@ -50,5 +50,14 @@ FOOD_CATALOGUE_PATH can point to a separately licensed JSON array. Each item nee
 
 - FIREBASE_PROJECT_ID enables existing Firebase ID-token validation on the server. Native identity providers require additional setup and client implementation.
 - Configure RevenueCat with member UUIDs, the plus entitlement, monthly and annual offerings and the /v1/webhooks/billing route. REVENUECAT_WEBHOOK_AUTH is the full Authorization header. REVENUECAT_API_KEY is server-only. EXPO_PUBLIC_RC_APPLE and EXPO_PUBLIC_RC_GOOGLE are public SDK keys. Purchases are hidden without the corresponding key.
-- Health import is opt-in for Plus and reads up to 20 samples per selected metric from the last seven days. Remove imports in Progress. Manage HealthKit permission separately in Apple Health.
+- Health import is opt-in for Plus and reads up to 1,000 samples per selected metric in one of four seven-day windows. Uploads are atomic per batch of up to 100 records. Retry identical records safely. A changed sample with the same source ID conflicts and needs reconciliation. Remove imports in Progress. Manage HealthKit permission separately in Apple Health.
 - AI routing is off unless COACH_ENABLED=1 and COACH_URL, COACH_TOKEN, COACH_MODEL and COACH_MONTHLY_REQUESTS are configured. The endpoint must accept HTTPS chat-completions requests. Set a monetary cap with the provider and obtain privacy approval first. The app limits calls, sends only selected fitness words to the provider and displays fixed responses. It never stores chat text. This feature does not provide medical advice.
+
+
+### Recovery, privacy and journal settings
+
+In Data and reminders, enter the current local account password and choose Create recovery code. Store the code separately in a password manager. Generating a new one replaces the previous code. Use recovery code on the sign-in screen requires the username, one-time code and a new password. A successful reset revokes all server sessions and creates a new one. Previously offline devices can retain local data until they reconnect or expire. Recovery requires a code saved before losing the password.
+
+Optional usage analytics are off by default. Only plan_open, library_open and settings_open are accepted. Events are account-linked, exported with the account, and removed on withdrawal through consent settings. Set EXPO_PUBLIC_SUPPORT_URL to your HTTPS support page to enable the contact link. See docs/STATUS.md for reviewer access and safety limitations.
+
+A licensed food may include a nutrients object with numeric kcal, proteinG, carbsG and fatG values for the displayed portion. All four fields are required together. The journal stores the label and source for the selected portion and discards the label when editing the food or portion before logging. Totals are hidden by default and exclude unlabelled entries. Treat journal data as user-provided. No nutrition targets are prescribed.

@@ -4,21 +4,21 @@ The default app uses the API. The signed-off production release is still pending
 
 | Stage | Implemented and checked here | Still required |
 |---|---|---|
-| 01 | Locked install, TypeScript, lint, Jest, Compose, CI configuration | Confirm remote CI and owner gates |
+| 01 | Locked install, TypeScript, lint, Jest, Compose, hosted GitHub Actions run 51985796546 passed | Owner gates |
 | 02 | Transactional pg migrations, API, route documentation, retry checks, database recovery | Complete OpenAPI request and response contracts and deployment infrastructure. The SQL migrations are authoritative. The earlier Prisma sketch is incomplete |
-| 03 | Username registration, scrypt, expiring sessions, age gate, per-purpose consent and account isolation | Recovery and account verification, native Firebase OTP, Apple and Google sign-in, identity linking |
-| 04 | Offline emergency screen, screening, structured pain reports, server-side blocking and recorded plan snapshots | Professional review, full screening, audited clearance flow and longitudinal restrictions |
+| 03 | Username registration, scrypt, expiring sessions, single-use recovery codes with session revocation, age gate, per-purpose consent and account isolation | Account verification, native Firebase OTP, Apple and Google sign-in, identity linking |
+| 04 | Offline emergency screen, screening, structured pain reports, persistent training holds, report-specific clearance and plan snapshots | Professional review, expanded screening, reviewer operations and cross-device refresh |
 | 05 | Role-checked editor, version checks, search, published-only production catalogue | Licensed and captioned media, broader safety metadata, reviewed catalogue and approval process |
-| 06 | Deterministic sample planner, profile sync and 5,000 synthetic profile checks | Full program templates, experience and progression goals, richer multiweek plans |
+| 06 | Four-week selectable blocks, consistency and variety preferences, experience, travel, profile sync and 5,000 synthetic profiles | Reviewed program templates, automated scheduling and progression goals |
 | 07 | Set logging, optional metrics, rest timer, partial/skipped outcomes, swaps and retry queue. Browser tested offline and after reload | SQLCipher and device kill tests on signed native builds, multi-device conflict UX |
-| 08 | History, weekly minutes, active days, rep records and preferences | Travel profiles, device acceptance and accessibility testing |
-| 09 | Monthly and annual SDK controls, management links, verified webhook reconciliation, simulated expiry and duplicates | Products, keys, sandbox purchases, transfer/refund tests, restore and billing terms review |
-| 10 | Readiness logging, Plus suggestions, confirmation and provisional progression rules | Full progression integration, program simulations, advanced analytics and fitness lead review |
-| 11 | Reviewed JSON catalogue validation, diet and allergen matching, editable portions, food and water sync | Licensed data, expert validation of allergens, verified nutrient database and reviewed targets |
-| 12 | Native read adapters, generated permission configuration, server deduplication, revocation and deletion | Device testing, historical paging, source changes, platform policy declarations |
+| 08 | History, weekly minutes, active days, rep records and preferences | Device acceptance and accessibility testing |
+| 09 | Monthly and annual SDK controls, management links, verified webhook reconciliation, simulated expiry, replay, transfer and loss of access | Products, keys, sandbox purchases, live transfer/refund and restore testing and billing terms review |
+| 10 | Readiness, strength suggestions, optional target fill, quick adaptations, rolling volume and activity trends and 12-week simulations | Equipment-specific increments, richer movement history, persisted decision records and fitness lead review |
+| 11 | Reviewed JSON catalogue validation, diet and allergen matching, editable portions, opt-in journal nutrient summaries, food and water sync | Licensed data, expert validation of allergens, verified nutrient database and reviewed targets |
+| 12 | Four selectable historical windows, paged Android reads, bounded iOS queries, atomic batches, server deduplication, revocation and deletion | Device testing, dense histories above 1,000 records per window, source changes, platform policy declarations |
 | 13 | Fixed offline replies and optional AI topic routing with limits and simulated provider tests | Provider approval, monetary budget, independent safety evaluation and full tool-driven coaching |
-| 14 | Browser-tested export and deletion, account controls, optional reminders, editor | Physical notification delivery, processor deletion, retention and privacy review, support and analytics controls |
-| 15 | Dependency audit, rate limit, isolated restore drill, connected browser suite and three bundle exports | Independent security review, load tests, legal and clinical approval, store credentials, native builds, closed beta and staged release |
+| 14 | Browser-tested export and deletion, account controls, optional reminders, editor, configured support link, opt-in usage events with erasure | Physical notification delivery, processor deletion, retention and privacy review, staffed support |
+| 15 | Dependency audit, eight-user concurrency and rate-limit checks, isolated restore drill, connected browser suite and three bundle exports | Independent security review, production-scale load tests, legal and clinical approval, store credentials, native builds, closed beta and staged release |
 
 ## Test boundaries
 
