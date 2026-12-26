@@ -1,3 +1,5 @@
+import { adjust } from "../../packages/engine/recovery";
+import { permission } from "./db";
 import { reconcile, entitled } from "./billing";
 import { premium } from "../../packages/config";
 import { valid } from "../../packages/contracts/catalogue";
@@ -34,6 +36,41 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Post("recovery/checkins")
+    async recovery(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      const count = z.number().int().nonnegative();
+      const input = z
+        .strictObject({
+          pain: z.boolean(),
+          fatigue: z.boolean(),
+          misses: count,
+          top: count,
+          rir: count,
+          gap: count,
+          hours: count,
+        })
+        .parse(body);
+      return transaction(db, async (c) => {
+        await permission(c, subject, "training");
+        const receipt = await record(
+          c,
+          subject,
+          z.uuid().parse(key),
+          "recovery",
+          input,
+        );
+        return {
+          ...receipt,
+          adjustment:
+            input.pain || (await entitled(c, subject)) ? adjust(input) : null,
+        };
+      });
+    }
     @Get("entitlements")
     async access(@Headers("authorization") auth: string) {
       const plus = await entitled(db, await identity(auth));
@@ -59,11 +96,7 @@ export async function start(port: number, authenticate = verify) {
         })
         .parse(input);
       return transaction(db, async (c) => {
-        const result = await c.query(
-          `SELECT data FROM "Entry" JOIN "Member" ON "Member".id="memberId" WHERE subject=$1 AND kind='consent' ORDER BY created DESC LIMIT 1 FOR UPDATE OF "Member"`,
-          [subject],
-        );
-        if (!result.rows[0]?.data.training) throw new ForbiddenException();
+        await permission(c, subject, "training");
         return record(c, subject, z.uuid().parse(key), "set", {
           workout: z.uuid().parse(id),
           ...data,

@@ -90,3 +90,30 @@ test("expiry and grace use server time", () => {
   assert.ok(!hasPlus({ expires: 42, grace: 0 }, 42));
   assert.ok(hasPlus({ expires: 42, grace: 43 }, 42));
 });
+import { adjust } from "../packages/engine/recovery.ts";
+test("recovery never increases load during pain or fatigue", () => {
+  const base = {
+    pain: false,
+    fatigue: false,
+    misses: 0,
+    top: 2,
+    rir: 1,
+    gap: 0,
+    hours: 48,
+  };
+  assert.equal(adjust(base).load, 1.025);
+  for (const p of [
+    { pain: true },
+    { fatigue: true },
+    { gap: 10 },
+    { hours: 47 },
+    { misses: 1 },
+    { rir: 0 },
+  ])
+    assert.ok(adjust({ ...base, ...p }).load <= 1);
+  assert.equal(adjust({ ...base, misses: 2 }).load, 0.95);
+  assert.equal(adjust({ ...base, gap: 10 }).volume, 0.75);
+  assert.ok(
+    Array.from({ length: 12 }).reduce((n) => n * adjust(base).load, 1) < 1.35,
+  );
+});

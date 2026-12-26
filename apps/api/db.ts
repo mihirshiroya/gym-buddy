@@ -75,3 +75,18 @@ export async function record(
   if (!existing.rowCount) throw new ConflictException();
   return existing.rows[0];
 }
+import { ForbiddenException } from "@nestjs/common";
+export async function permission(
+  c: PoolClient,
+  subject: string,
+  purpose: "nutrition" | "training" | "health",
+) {
+  await c.query('SELECT id FROM "Member" WHERE subject=$1 FOR UPDATE', [
+    subject,
+  ]);
+  const result = await c.query(
+    `SELECT data FROM "Entry" JOIN "Member" ON "Member".id="memberId" WHERE subject=$1 AND kind='consent' ORDER BY created DESC LIMIT 1`,
+    [subject],
+  );
+  if (result.rows[0]?.data[purpose] !== true) throw new ForbiddenException();
+}
