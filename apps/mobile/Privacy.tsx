@@ -1,3 +1,4 @@
+import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
 import { View, Text, Pressable, Platform, Share } from "react-native";
 import Storage from "@react-native-async-storage/async-storage";
@@ -5,9 +6,13 @@ import { habitKey } from "./Habits";
 import { reminder } from "./reminder";
 import { palette as c } from "./theme";
 export function Privacy({
+  cloud,
+  exit,
   prefix,
   done,
 }: {
+  cloud?: Cloud;
+  exit?: () => void;
   prefix: string;
   done: () => void;
 }) {
@@ -34,14 +39,23 @@ export function Privacy({
       <Text style={{ color: c.paper, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
+  async function toggle(purpose: "training" | "nutrition") {
+    if (!cloud) return;
+    const updated = { ...cloud.consent, [purpose]: !cloud.consent[purpose] };
+    await cloud.changeConsent(updated);
+    notify("Updated");
+  }
   async function exportData() {
+    if (cloud) await cloud.flush();
     const message = JSON.stringify(
-      Object.fromEntries(
-        (await Storage.multiGet(keys)).map(([k, v]) => [
-          k,
-          JSON.parse(v ?? "null"),
-        ]),
-      ),
+      cloud
+        ? await api("privacy/export", cloud.session)
+        : Object.fromEntries(
+            (await Storage.multiGet(keys)).map(([k, v]) => [
+              k,
+              JSON.parse(v ?? "null"),
+            ]),
+          ),
       null,
       2,
     );
@@ -59,10 +73,39 @@ export function Privacy({
     <>
       <Text style={{ fontSize: 32, fontWeight: "900" }}>Your data</Text>
       <Text>
-        Demo history, preferences, draft and journal are stored unencrypted on
-        this device. Exports include all four. Keep your copy private.
+        {cloud
+          ? "Server exports contain account entries. Drafts stay on this device. The local cache is unencrypted."
+          : "Demo entries are stored on this device."}{" "}
+        Keep your copy private.
       </Text>
-      {action("Export local data", exportData)}
+      {action(cloud ? "Export account" : "Export local data", exportData)}
+      {cloud && (
+        <>
+          <Text>
+            {cloud.plus ? "Plus" : "Free"} · {cloud.pending} pending changes
+          </Text>
+          {action(
+            cloud.consent.training
+              ? "Withdraw training consent"
+              : "Allow training",
+            () => toggle("training"),
+          )}
+          {action(
+            cloud.consent.nutrition
+              ? "Withdraw journal consent"
+              : "Allow journal",
+            () => toggle("nutrition"),
+          )}
+          {action("Sync now", async () => {
+            await cloud.flush();
+            notify("Synced");
+          })}
+          {action("Sign out", async () => {
+            await cloud.close();
+            exit?.();
+          })}
+        </>
+      )}
       <View
         style={{
           padding: 18,
@@ -85,13 +128,22 @@ export function Privacy({
       </View>
       <Text accessibilityLiveRegion="polite">{status}</Text>
       {action(
-        confirm ? "Confirm permanent removal" : "Erase all local data",
+        confirm
+          ? "Confirm permanent removal"
+          : cloud
+            ? "Delete account"
+            : "Erase all local data",
         async () => {
           if (!confirm) {
             ask(true);
             return;
           }
           await reminder(null);
+          if (cloud) {
+            await cloud.close(true);
+            exit?.();
+            return;
+          }
           await Storage.multiRemove(keys);
           done();
         },

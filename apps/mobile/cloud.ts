@@ -1,0 +1,236 @@
+import Storage from "@react-native-async-storage/async-storage";
+import * as Secure from "expo-secure-store";
+import { randomUUID } from "expo-crypto";
+import { Platform } from "react-native";
+
+export const base = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
+export type Session = { member: string; token: string };
+export type Consent = {
+  version: 1;
+  training: boolean;
+  nutrition: boolean;
+  health: boolean;
+  analytics: boolean;
+};
+type Event = { key: string; kind: string; data: unknown };
+type Snapshot = {
+  member: string;
+  consent: Consent;
+  plus: boolean;
+  workouts: unknown[];
+  foods: unknown[];
+  profile: unknown;
+};
+type Cache = {
+  values: Record<string, string>;
+  queue: Event[];
+  consent: Consent;
+  plus: boolean;
+};
+const authKey = "gym-buddy.session";
+const logs = "gym-buddy.demo.v1",
+  food = "gym-buddy.habits";
+export const uid = randomUUID;
+export async function remember(session?: Session) {
+  if (Platform.OS === "web") {
+    if (session) sessionStorage.setItem(authKey, JSON.stringify(session));
+    else sessionStorage.removeItem(authKey);
+  } else if (session)
+    await Secure.setItemAsync(authKey, JSON.stringify(session));
+  else await Secure.deleteItemAsync(authKey);
+}
+export async function recall(): Promise<Session | null> {
+  const value =
+    Platform.OS === "web"
+      ? sessionStorage.getItem(authKey)
+      : await Secure.getItemAsync(authKey);
+  return JSON.parse(value ?? "null");
+}
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super("Request failed");
+  }
+}
+export async function api<T>(
+  path: string,
+  session?: Session,
+  body?: unknown,
+  method = body ? "POST" : "GET",
+  key = uid(),
+): Promise<T> {
+  if (
+    !base ||
+    (!/^https:\/\//.test(base) &&
+      !/^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/.test(base))
+  )
+    throw new Error("Use HTTPS");
+  const controller = new AbortController(),
+    timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(base + "/v1/" + path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+        ...(session ? { Authorization: "Bearer " + session.token } : {}),
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new ApiError(response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+export class Cloud {
+  private cache!: Cache;
+  private serial = Promise.resolve();
+  private flushing?: Promise<void>;
+  private closed = false;
+  constructor(
+    readonly session: Session,
+    readonly status: (message: string) => void,
+  ) {}
+  get prefix() {
+    return "gym-buddy.cache." + this.session.member;
+  }
+  get consent() {
+    return this.cache.consent;
+  }
+  get plus() {
+    return this.cache.plus;
+  }
+  get pending() {
+    return this.cache.queue.length;
+  }
+  private write(change: (next: Cache) => void) {
+    const task = this.serial.then(async () => {
+      if (this.closed) throw Error();
+      const next = {
+        ...this.cache,
+        values: { ...this.cache.values },
+        queue: [...this.cache.queue],
+      };
+      change(next);
+      await Storage.setItem(this.prefix, JSON.stringify(next));
+      this.cache = next;
+    });
+    this.serial = task.catch(() => {});
+    return task;
+  }
+  async init() {
+    const raw = await Storage.getItem(this.prefix);
+    if (raw) this.cache = JSON.parse(raw);
+    try {
+      if (this.cache?.queue.length) await this.flush();
+      const data = await api<Snapshot>("sync", this.session);
+      if (data.member !== this.session.member) throw new ApiError(401);
+      const draft = this.cache?.values[logs + ".draft"];
+      this.cache = {
+        values: {
+          [logs]: JSON.stringify(data.workouts),
+          [food]: JSON.stringify(data.foods),
+          [logs + ".profile"]: JSON.stringify(data.profile),
+          ...(draft ? { [logs + ".draft"]: draft } : {}),
+        },
+        queue: [],
+        consent: data.consent,
+        plus: data.plus,
+      };
+      await this.write(() => {});
+      this.status("Synced");
+    } catch (e) {
+      if (!raw || e instanceof ApiError) throw e;
+      this.status("Offline");
+    }
+  }
+  async getItem(k: string) {
+    await this.serial;
+    return this.cache.values[k] ?? null;
+  }
+  async removeItem(k: string) {
+    await this.write((next) => {
+      delete next.values[k];
+    });
+  }
+  async setItem(k: string, value: string) {
+    await this.write((next) => {
+      if (k === logs || k === food) {
+        const kind = k === logs ? "workout" : "food";
+        const before: { id: string }[] = JSON.parse(next.values[k] ?? "[]"),
+          after: { id: string }[] = JSON.parse(value);
+        const oldIds = new Set(before.map((i) => i.id)),
+          now = new Set(after.map((i) => i.id));
+        for (const { id, ...data } of after)
+          if (!oldIds.has(id)) next.queue.push({ key: id, kind, data });
+        const ids = before.filter((i) => !now.has(i.id)).map((i) => i.id);
+        while (ids.length)
+          next.queue.push({
+            kind: "remove",
+            key: uid(),
+            data: { kind, ids: ids.splice(0, 500) },
+          });
+      } else if (k === logs + ".profile")
+        next.queue.push({
+          kind: "profile",
+          key: uid(),
+          data: JSON.parse(value),
+        });
+      next.values[k] = value;
+    });
+    if (this.pending) this.retry();
+  }
+  retry() {
+    void this.flush().catch(() => {});
+  }
+  async flush() {
+    if (this.flushing) return this.flushing;
+    this.flushing = this.drain().finally(() => {
+      this.flushing = undefined;
+    });
+    return this.flushing;
+  }
+  private async drain() {
+    await this.serial;
+    if (!this.pending || this.closed) return;
+    this.status("Syncing");
+    try {
+      while (this.pending && !this.closed) {
+        const { kind, key, data } = this.cache.queue[0];
+        await api("sync", this.session, { kind, data }, "POST", key);
+        await this.write((next) => {
+          next.queue.shift();
+        });
+      }
+      this.status("Synced");
+    } catch (e) {
+      this.status(e instanceof ApiError ? "Sync blocked" : "Offline");
+      throw e;
+    }
+  }
+  async changeConsent(next: Consent) {
+    await api("consent", this.session, next);
+    await this.write((cache) => {
+      cache.consent = next;
+      cache.queue = cache.queue.filter(
+        (e) =>
+          e.kind === "remove" ||
+          (e.kind === "food" ? next.nutrition : next.training),
+      );
+    });
+  }
+  async close(remove = false) {
+    if (!remove) await this.flush();
+    await api(
+      remove ? "account" : "auth/logout",
+      this.session,
+      undefined,
+      remove ? "DELETE" : "POST",
+    );
+    this.closed = true;
+    await this.serial;
+    await Storage.removeItem(this.prefix);
+    await remember();
+  }
+}

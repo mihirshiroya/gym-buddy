@@ -29,7 +29,8 @@ import {
   StretchHorizontal,
   ChevronRight,
 } from "lucide-react-native";
-import Storage from "@react-native-async-storage/async-storage";
+import { uid, type Cloud } from "./cloud";
+import Local from "@react-native-async-storage/async-storage";
 import Runner from "./Runner";
 import { palette as c } from "./theme";
 
@@ -37,7 +38,13 @@ import { generate } from "../../packages/engine";
 import { samples } from "../../packages/contracts/catalogue";
 import { Plan, defaults } from "./Plan";
 const key = "gym-buddy.demo.v1";
-type Log = { sets?: SetLog[]; date: string; minutes: number; effort: string };
+type Log = {
+  id?: string;
+  sets?: SetLog[];
+  date: string;
+  minutes: number;
+  effort: string;
+};
 function date(d: Date) {
   return d.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -45,7 +52,18 @@ function date(d: Date) {
     year: "numeric",
   });
 }
-export default function App() {
+export default function App({
+  cloud,
+  status,
+  exit,
+}: {
+  cloud?: Cloud;
+  status?: string;
+  exit?: () => void;
+}) {
+  const Storage = cloud ?? Local;
+  const training = !cloud || cloud.consent.training;
+
   const [screen, go] = useState("Today"),
     [minutes, setMinutes] = useState(6),
     [index, setIndex] = useState(0);
@@ -82,7 +100,7 @@ export default function App() {
   useEffect(() => {
     Storage.getItem(key + ".profile")
       .then((v) => {
-        if (v) setProfile(JSON.parse(v));
+        if (v) setProfile(JSON.parse(v) ?? defaults);
       })
       .catch(() => warn("Preferences unavailable."));
   }, []);
@@ -214,7 +232,7 @@ export default function App() {
                 <Text style={s.bold}>Urgent help</Text>
               </Pressable>
             ) : (
-              <Text style={s.small}>LOCAL DEMO</Text>
+              <Text style={s.small}>{cloud ? status : "LOCAL DEMO"}</Text>
             )}
           </View>
           {error && <Text accessibilityRole="alert">{error}</Text>}
@@ -295,12 +313,18 @@ export default function App() {
                     : "No equipment"}
                 </Text>
                 {button(
-                  resume
-                    ? "Resume session"
-                    : moves.length
-                      ? "Start session"
-                      : "Edit plan",
-                  () => go(moves.length ? "Safety" : "Plan"),
+                  !training
+                    ? "Training settings"
+                    : resume
+                      ? "Resume session"
+                      : moves.length
+                        ? "Start session"
+                        : "Edit plan",
+                  () =>
+                    go(
+                      !training ? "Privacy" : moves.length ? "Safety" : "Plan",
+                    ),
+                  !ready,
                 )}
               </View>
               <View style={s.row}>
@@ -311,7 +335,13 @@ export default function App() {
                     s.inline,
                     { backgroundColor: c.lime, borderRadius: 24, padding: 12 },
                   ]}
-                  onPress={() => (resume ? go("Safety") : go("Adapt"))}
+                  onPress={() =>
+                    !training
+                      ? go("Privacy")
+                      : resume
+                        ? go("Safety")
+                        : go("Adapt")
+                  }
                 >
                   <SlidersHorizontal size={16} />
                   <Text style={s.bold}>Adapt</Text>
@@ -345,12 +375,16 @@ export default function App() {
                 </Pressable>
               ))}
               {resume && button("Discard interrupted session", clearDraft)}
-              {!resume && button("Your week", () => go("Plan"))}
+              {training && !resume && button("Your week", () => go("Plan"))}
               {button("Move library", () => go("Library"))}
               {button("Session guide", () => go("Coach"))}
             </>
           ) : screen === "Habits" ? (
-            <Habits day={date(today)} />
+            cloud && !cloud.consent.nutrition ? (
+              button("Enable journal in settings", () => go("Privacy"))
+            ) : (
+              <Habits day={date(today)} cloud={cloud} />
+            )
           ) : screen === "Progress" ? (
             <>
               <Text style={s.h}>Progress</Text>
@@ -383,6 +417,8 @@ export default function App() {
             <>
               {screen === "Privacy" ? (
                 <Privacy
+                  cloud={cloud}
+                  exit={exit}
                   prefix={key}
                   done={() => {
                     clearDraft();
@@ -446,14 +482,24 @@ export default function App() {
               ) : screen === "Feedback" ? (
                 <>
                   <Text style={s.h}>How did it feel?</Text>
-                  <Text>Save this session on this device only.</Text>
+                  <Text>
+                    {cloud
+                      ? "Save to your account. Offline entries sync when connected."
+                      : "Save this session on this device only."}
+                  </Text>
                   {["Easy", "Moderate", "Hard"].map((e) => (
                     <View key={e}>
                       {button(
                         e,
                         () =>
                           save([
-                            { date: date(today), minutes, effort: e, sets },
+                            {
+                              id: uid(),
+                              date: date(today),
+                              minutes,
+                              effort: e,
+                              sets,
+                            },
                             ...logs,
                           ]),
                         !ready,

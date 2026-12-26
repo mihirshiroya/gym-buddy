@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Text, View, Pressable, TextInput } from "react-native";
-import Storage from "@react-native-async-storage/async-storage";
+import { uid, type Cloud } from "./cloud";
+import Local from "@react-native-async-storage/async-storage";
 import { palette as c } from "./theme";
-type Item = { day: string; name: string; portion: string };
+type Item = { id?: string; day: string; name: string; portion: string };
 export const habitKey = "gym-buddy.habits";
-export function Habits({ day }: { day: string }) {
+export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
+  const Storage = cloud ?? Local;
   const [items, show] = useState<Item[]>([]),
     [ready, enable] = useState(false),
     [error, warn] = useState(false),
@@ -21,6 +23,7 @@ export function Habits({ day }: { day: string }) {
   async function save(next: Item[]) {
     enable(false);
     try {
+      next = next.map((i) => (i.id ? i : { ...i, id: uid() }));
       await Storage.setItem(habitKey, JSON.stringify(next));
       show(next);
       warn(false);
@@ -64,7 +67,11 @@ export function Habits({ day }: { day: string }) {
   return (
     <>
       <Text style={{ fontSize: 36, fontWeight: "900" }}>Daily habits</Text>
-      <Text>Sample entries only · Saved on this device</Text>
+      <Text>
+        {cloud
+          ? "Private journal · Account sync"
+          : "Sample entries only · Saved on this device"}
+      </Text>
       {error && <Text accessibilityRole="alert">Storage unavailable</Text>}
       <View
         style={{
