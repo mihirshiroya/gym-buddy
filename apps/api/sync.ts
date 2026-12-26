@@ -29,6 +29,23 @@ const profile = z.strictObject({
 });
 const change = z.discriminatedUnion("kind", [
   z.strictObject({
+    kind: z.literal("pain"),
+    data: z.strictObject({
+      severity: z.number().int().min(1).max(10),
+      region: text.max(60),
+      sudden: z.boolean(),
+      limited: z.boolean(),
+    }),
+  }),
+  z.strictObject({
+    kind: z.literal("readiness"),
+    data: z.strictObject({
+      fatigue: z.boolean(),
+      gap: z.boolean(),
+      recent: z.boolean(),
+    }),
+  }),
+  z.strictObject({
     kind: z.literal("screen"),
     data: z.strictObject({ answers: check, profile }),
   }),
@@ -75,6 +92,20 @@ export async function apply(
       return record(c, subject, id, "screen", { ...input.data, plan });
     }
     const receipt = await record(c, subject, id, input.kind, input.data);
+    if (input.kind === "readiness" && (await entitled(c, subject))) {
+      const { fatigue, gap, recent } = input.data;
+      return {
+        ...receipt,
+        adjustment: {
+          reduce: fatigue || gap || recent,
+          reason: fatigue
+            ? "high fatigue"
+            : gap
+              ? "a training break"
+              : "recent hard effort",
+        },
+      };
+    }
     if (input.kind === "remove") {
       // Retain the original request key as a tombstone so a late retry cannot resurrect data.
       await c.query(

@@ -204,6 +204,15 @@ export class Cloud {
     });
     if (this.pending) this.retry();
   }
+  private adjustments = new Map<string, { reduce: boolean; reason: string }>();
+  async report(kind: "pain" | "readiness", data: unknown) {
+    const key = uid();
+    await this.write((c) => c.queue.push({ key, kind, data }));
+    await this.flush().catch(() => {});
+    const result = this.adjustments.get(key);
+    this.adjustments.delete(key);
+    return result;
+  }
   retry() {
     void this.flush().catch(() => {});
   }
@@ -221,9 +230,12 @@ export class Cloud {
     try {
       while (this.pending && !this.closed) {
         const { kind, key, data } = this.cache.queue[0];
-        await api("sync", this.session, { kind, data }, "POST", key);
+        const response = await api<{
+          adjustment?: { reduce: boolean; reason: string };
+        }>("sync", this.session, { kind, data }, "POST", key);
+        if (response.adjustment) this.adjustments.set(key, response.adjustment);
         await this.write((next) => {
-          next.queue.shift();
+          next.queue = next.queue.filter((e) => e.key !== key);
         });
       }
       this.status("Synced");

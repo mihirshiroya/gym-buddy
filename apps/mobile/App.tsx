@@ -1,3 +1,4 @@
+import { CheckIn } from "./CheckIn";
 import { Privacy } from "./Privacy";
 import { Coach } from "./Coach";
 import { Habits } from "./Habits";
@@ -237,9 +238,14 @@ export default function App({
                 Gym Buddy
               </Text>
             </View>
-            {["Move", "Details", "Feedback", "Pain", "Blocked"].includes(
-              screen,
-            ) ? (
+            {[
+              "Move",
+              "Details",
+              "Feedback",
+              "Pain",
+              "Blocked",
+              "Recovery",
+            ].includes(screen) ? (
               <Pressable
                 accessibilityRole="button"
                 style={{
@@ -402,6 +408,10 @@ export default function App({
               ))}
               {resume && button("Discard interrupted session", clearDraft)}
               {training && !resume && button("Your week", () => go("Plan"))}
+              {cloud &&
+                training &&
+                !resume &&
+                button("Recovery check-in", () => go("Recovery"))}
               {button("Move library", () => go("Library"))}
               {button("Session guide", () => go("Coach"))}
             </>
@@ -441,7 +451,16 @@ export default function App({
             </>
           ) : (
             <>
-              {screen === "Privacy" ? (
+              {cloud && ["Pain", "Recovery"].includes(screen) ? (
+                <CheckIn
+                  cloud={cloud}
+                  pain={screen === "Pain"}
+                  shorten={() => {
+                    setMinutes(3);
+                    go("Today");
+                  }}
+                />
+              ) : screen === "Privacy" ? (
                 <Privacy
                   cloud={cloud}
                   exit={exit}
@@ -590,7 +609,9 @@ export default function App({
               {button(
                 screen === "Move"
                   ? "Stop session"
-                  : screen === "Plan"
+                  : screen === "Plan" ||
+                      screen === "Pain" ||
+                      screen === "Recovery"
                     ? "Done"
                     : "Cancel",
                 () => {
