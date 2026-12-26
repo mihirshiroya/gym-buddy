@@ -1,0 +1,35 @@
+generator client {
+ provider="prisma-client-js"
+}
+datasource db {
+ provider="postgresql"
+ url=env("DATABASE_URL")
+}
+model Member {
+ id String @id @default(uuid()) @db.Uuid
+ subject String @unique
+ joined DateTime @default(now()) @db.Timestamptz
+ records Entry[]
+}
+model Entry {
+ id String @id @default(uuid()) @db.Uuid
+ memberId String @db.Uuid
+ member Member @relation(fields:[memberId],references:[id],onDelete:Cascade)
+ kind String
+ data Json
+ requestId String
+ created DateTime @default(now()) @db.Timestamptz
+ @@unique([memberId,requestId])
+ @@index([memberId,kind,created])
+}
+model Exercise {
+ id String @id
+ version Int
+ metadata Json
+ published Boolean @default(false)
+}
+model Audit {
+ id String @id @default(uuid()) @db.Uuid
+ action String
+ created DateTime @default(now()) @db.Timestamptz
+}

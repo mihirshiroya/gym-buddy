@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "experimentalDecorators": true,
     "noEmit": true,
     "target": "ES2022",
     "module": "ESNext",
@@ -9,5 +10,5 @@
     "skipLibCheck": true,
     "allowJs": true
   },
-  "include": ["apps", "packages"]
+  "exclude":["**/dist","**/node_modules"],"include": ["apps", "packages"]
 }
