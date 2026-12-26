@@ -242,3 +242,38 @@ test("weekly trends include partial work, ignore skipped volume and handle year 
   assert.equal(prior.minutes, 8);
   assert.equal(old.minutes, 8);
 });
+
+test("four-week templates keep exclusions and travel constraints across twelve weeks", () => {
+  for (const goal of ["strength", "cardio", "mobility"])
+    for (const seated of [true, false])
+      for (const experience of ["new", "regular"])
+        for (let i = 0; i < 12; i++) {
+          const profile = {
+            goal,
+            seated,
+            experience,
+            priority: "variety",
+            cycle: 1 + (i % 4),
+            days: 3,
+            travel: true,
+            equipment: ["none", "band"],
+            avoid: [samples[0].id],
+          };
+          const result = generate(profile, samples, clear);
+          assert.deepEqual(result.moves, result.weeks[i % 4]);
+          assert.equal(result.moves.length, 3);
+          assert.equal(new Set(result.moves.map((m) => m.id)).size, 3);
+          assert.ok(
+            result.moves.every(
+              (m) =>
+                m.equipment === "none" &&
+                (!seated || m.seated) &&
+                !profile.avoid.includes(m.id),
+            ),
+          );
+          assert.deepEqual(
+            generate(profile, samples, { ...clear, positive: true }).weeks,
+            [[], [], [], []],
+          );
+        }
+});

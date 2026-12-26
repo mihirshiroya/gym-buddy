@@ -2,6 +2,10 @@ import { screening, type Screen } from "../safety/index.ts";
 import { valid, type Exercise } from "../contracts/catalogue.ts";
 export type Profile = {
   goal: string;
+  travel?: boolean;
+  experience?: "new" | "regular";
+  cycle?: number;
+  priority?: "consistent" | "variety";
   seated: boolean;
   equipment: string[];
   avoid: string[];
@@ -20,6 +24,7 @@ export function generate(p: Profile, list: Exercise[], s: Screen) {
           valid(e) &&
           e.published === true &&
           p.equipment.includes(e.equipment) &&
+          (!p.travel || e.equipment === "none") &&
           (!p.seated || e.seated) &&
           !p.avoid.includes(e.id) &&
           e.impact === "low" &&
@@ -33,9 +38,26 @@ export function generate(p: Profile, list: Exercise[], s: Screen) {
   );
   const active = eligible.filter((e) => e.pattern !== "rest"),
     rest = eligible.find((e) => e.pattern === "rest");
-  const moves = active.length >= 2 && rest ? [active[0], active[1], rest] : [];
+  const weeks = Array.from({ length: 4 }, (_, week) => {
+    const focus = active.filter((e) => e.pattern === p.goal);
+    const rotate = p.priority === "variety" && week !== 3;
+    const main =
+      focus[
+        rotate && p.experience === "regular"
+          ? week % Math.max(1, focus.length)
+          : 0
+      ] ?? active[0];
+    const remaining = active.filter((e) => e !== main);
+    const second =
+      week === 3
+        ? (remaining.find((e) => e.pattern === "mobility") ?? remaining[0])
+        : remaining[rotate ? week % Math.max(1, remaining.length) : 0];
+    return main && second && rest ? [main, second, rest] : [];
+  });
+  const moves = weeks[(p.cycle ?? 1) - 1] ?? [];
   return {
-    version: "sample-1",
+    version: "sample-2",
+    weeks,
     reason,
     moves,
     eligible,

@@ -13,10 +13,12 @@ export function Plan({
   profile: p,
   set,
   week,
+  weeks,
 }: {
   profile: Profile;
   set: (p: Profile) => void;
   week: number[];
+  weeks: { title: string }[][];
 }) {
   const choice = (label: string, on: boolean, change: Partial<Profile>) => (
     <Pressable
@@ -54,6 +56,38 @@ export function Plan({
           uses {p.seated ? "seated" : "seated or standing"} moves.
         </Text>
       </View>
+      <Text style={{ fontWeight: "800", fontSize: 20 }}>Four-week block</Text>
+      <Text>
+        Choose a week when ready. Variety rotates available moves. Regular
+        training also rotates the main exercise. Week 4 prioritises mobility for
+        the second move.
+      </Text>
+      {weeks.map((moves, i) =>
+        choice(
+          "Week " +
+            (i + 1) +
+            " · " +
+            (moves
+              .slice(0, 2)
+              .map((e) => e.title)
+              .join(" + ") || "No match"),
+          (p.cycle ?? 1) === i + 1,
+          { cycle: i + 1 },
+        ),
+      )}
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        {choice("New to training", p.experience !== "regular", {
+          experience: "new",
+        })}
+        {choice("Regular training", p.experience === "regular", {
+          experience: "regular",
+        })}
+        {choice("Consistency", p.priority !== "variety", {
+          priority: "consistent",
+        })}
+        {choice("Variety", p.priority === "variety", { priority: "variety" })}
+      </View>
+      {choice("Travel · no equipment", !!p.travel, { travel: !p.travel })}
       <Text>Focus</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {["cardio", "mobility", "strength"].map((goal) =>

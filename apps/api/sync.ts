@@ -25,6 +25,10 @@ const workout = z.strictObject({
 });
 const food = z.strictObject({ day: text, name: text, portion: text });
 const profile = z.strictObject({
+  travel: z.boolean().optional(),
+  experience: z.enum(["new", "regular"]).optional(),
+  cycle: z.number().int().min(1).max(4).optional(),
+  priority: z.enum(["consistent", "variety"]).optional(),
   goal: z.enum(["strength", "cardio", "mobility"]),
   seated: z.boolean(),
   equipment: z

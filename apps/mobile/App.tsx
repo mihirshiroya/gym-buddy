@@ -161,6 +161,13 @@ export default function App({
     Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
   }
 
+  function preferences(p: typeof defaults) {
+    swap({});
+    setProfile(p);
+    Storage.setItem(key + ".profile", JSON.stringify(p)).catch(() =>
+      warn("Could not save preferences."),
+    );
+  }
   const plan = generate(
     profile,
     training && !cloud?.holds.length ? catalogue : [],
@@ -437,7 +444,9 @@ export default function App({
                     </View>
                     <View>
                       <Text style={s.bold}>{m.title}</Text>
-                      <Text style={s.detail}>{minutes / 3} min</Text>
+                      <Text style={s.detail}>
+                        {minutes === 20 ? "6 min 40 sec" : minutes / 3 + " min"}
+                      </Text>
                     </View>
                   </View>
                   <ChevronRight />
@@ -561,12 +570,8 @@ export default function App({
               ) : screen === "Plan" ? (
                 <Plan
                   profile={profile}
-                  set={(p) => {
-                    setProfile(p);
-                    Storage.setItem(key + ".profile", JSON.stringify(p)).catch(
-                      () => warn("Could not save preferences."),
-                    );
-                  }}
+                  set={preferences}
+                  weeks={plan.weeks}
                   week={plan.week}
                 />
               ) : screen === "Library" ? (
@@ -582,12 +587,32 @@ export default function App({
                   <Text style={s.detail}>
                     Keep all three moves and change the time for each.
                   </Text>
-                  {[3, 6, 9].map((n) => (
+                  {button(
+                    profile.travel
+                      ? "Return to home equipment"
+                      : "Travel · no equipment",
+                    () => {
+                      preferences({ ...profile, travel: !profile.travel });
+                      go("Today");
+                    },
+                  )}
+                  {button("Low energy · 3 minutes", () => {
+                    setRecovered("");
+                    setMinutes(3);
+                    go("Today");
+                  })}
+                  {button("Too sore · stop and check pain", () => go("Pain"))}
+                  {[3, 6, 9, 20].map((n) => (
                     <View key={n}>
-                      {button(n + " minutes · " + n / 3 + " min each", () => {
-                        setMinutes(n);
-                        go("Today");
-                      })}
+                      {button(
+                        n === 20
+                          ? "20 minutes · 6 min 40 sec each"
+                          : n + " minutes · " + n / 3 + " min each",
+                        () => {
+                          setMinutes(n);
+                          go("Today");
+                        },
+                      )}
                     </View>
                   ))}
                 </>
