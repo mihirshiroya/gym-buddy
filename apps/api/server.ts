@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { answer } from "../../packages/safety/coach";
 import { requirePlus } from "./billing";
 import { adjust } from "../../packages/engine/recovery";
@@ -318,6 +319,35 @@ export async function start(port: number, authenticate = verify) {
   class Api {}
   await migrate(db);
   const app = await NestFactory.create(Api, { logger: false });
+  // This development API uses a single process on loopback.
+  let windowStart = Date.now();
+  const requests = new Map<string, number>();
+  app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (Date.now() - windowStart >= 60000) {
+      requests.clear();
+      windowStart = Date.now();
+    }
+    const ip = req.socket.remoteAddress ?? "unknown";
+    const count = (requests.get(ip) ?? 0) + 1;
+    requests.set(ip, count);
+    if (count > 120) {
+      res.writeHead(429, {
+        "Content-Type": "application/json",
+        "Retry-After": "60",
+      });
+      res.end(
+        JSON.stringify({
+          code: "HTTP_429",
+          message: "Retry later",
+          details: [],
+        }),
+      );
+      return;
+    }
+    next();
+  });
   app.useGlobalFilters({
     catch(error: unknown, host: ArgumentsHost) {
       const status =

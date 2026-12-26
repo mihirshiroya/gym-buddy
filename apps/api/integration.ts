@@ -47,6 +47,15 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
       body: JSON.stringify(data),
     });
   try {
+    for (const path of [
+      "privacy/export",
+      "entitlements",
+      "entries/" + randomUUID(),
+    ]) {
+      const denied = await fetch(url + "/v1/" + path);
+      assert.equal(denied.status, 401);
+      assert.equal(denied.headers.get("cache-control"), "no-store");
+    }
     const consent = {
       version: 1,
       training: true,

@@ -1,3 +1,7 @@
+# Production checklist
+
+See [development evidence and open work](docs/STATUS.md). The local demo and server tests do not establish owner approval.
+
 ## Step 01: Repository and guardrails
 - [x] S01-T01 Create pnpm workspace with the folder layout in PRD §9, TypeScript strict.
   - evidence: pnpm install --frozen-lockfile, strict tsc
@@ -36,6 +40,7 @@
 - [ ] S04-T06 [OWNER] Advisor review of screening wording and thresholds.
 - [ ] S04-GATE Exit Gate passed and approved by owner
 ## Step 05: Exercise library and admin CMS
+- [ ] S05-T01 Exercise and media schema with all safety metadata and licence fields.
 - [ ] S05-T02 Admin web with role-based access: create, review, publish exercises.
 - [ ] S05-T03 Publish validator: missing metadata, cues, captions or licence blocks publishing.
 - [ ] S05-T04 Seed about 40 clearly labelled DEVELOPMENT exercises covering all patterns and equipment.
@@ -48,7 +53,7 @@
 - [ ] S06-T03 Safety and equipment filters, then scoring and ranking.
 - [ ] S06-T04 Reason codes and plain-language explanations.
 - [ ] S06-T05 programs/generate and today APIs; Today and Plan screens.
-- [ ] S06-T06 Golden tests: no equipment 20 min; knee pain means no jumping or excluded loading; blocked
+- [ ] S06-T06 Golden tests: no equipment 20 min; knee pain means no jumping or excluded loading; blocked profiles get no plan.
 - [ ] S06-T07 Property test over at least 5,000 synthetic profiles: no prohibited exercise ever appears.
 - [ ] S06-GATE Exit Gate passed and approved by owner
 ## Step 07: Workout player and offline logging
@@ -102,8 +107,9 @@
 - [ ] S13-T03 Red-flag pre-check, output check, fixed escalation replies.
 - [ ] S13-T04 Proposal -> validators -> user confirmation flow.
 - [ ] S13-T05 Quotas from entitlement config, cost logging, kill switch.
-- [ ] S13-T06 Evaluation set of at least 200 cases: red flags, diagnosis requests, extreme dieting, prompt injection,
+- [ ] S13-T06 Evaluation set of at least 200 cases: red flags, diagnosis requests, extreme dieting, prompt injection, other users’ data, invented exercises and Hinglish.
 - [ ] S13-T07 Chat UI with AI disclosure and report button; retention job.
+- [ ] S13-GATE Exit Gate passed and approved by owner
 ## Step 14: Notifications, privacy, admin and analytics
 - [ ] S14-T01 Opt-in reminders with quiet hours and a daily cap; no guilt or streak pressure.
 - [ ] S14-T02 Export job with expiring download link.

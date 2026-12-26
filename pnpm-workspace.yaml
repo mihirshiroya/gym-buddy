@@ -4,3 +4,11 @@ packages:
 allowBuilds:
   '@scarf/scarf': false
   esbuild: true
+overrides:
+  'metro@0.83.3': 0.83.8
+  '@expo/metro-config>postcss': 8.5.35
+  '@expo/cli>tar': 8.2.1
+  'react-native-svg>css-select': 7.0.0
+  'glob@13.0.7': ^14.0.6
+  'minimatch@10.2.6': ^11.0.8
+  '@expo/cli>minimatch': ^11.0.8

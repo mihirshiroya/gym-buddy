@@ -11,3 +11,8 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - run: docker compose up -d --wait db
+      - run: pnpm --filter api integration
+        env:
+          DATABASE_URL: postgresql://postgres:localonly@127.0.0.1:5432/postgres
+      - run: bash scripts/restore.sh
