@@ -228,7 +228,36 @@ test("real session lifecycle, adult gate, login, token expiry and cascade", asyn
       (await send("privacy/export", undefined, second, "GET")).status,
       401,
     );
-    const third = await signIn();
+    const old = await signIn();
+    const backup = async () =>
+      (
+        await (
+          await send("auth/backup", { password: account.password }, old)
+        ).json()
+      ).code;
+    const firstCode = await backup(),
+      code = await backup();
+    const reset = { handle: account.handle, password: randomUUID(), code };
+    assert.equal(
+      (await send("auth/recover", { ...reset, code: firstCode })).status,
+      401,
+    );
+    const responses = await Promise.all([
+      send("auth/recover", reset),
+      send("auth/recover", reset),
+    ]);
+    assert.deepEqual(responses.map((r) => r.status).sort(), [201, 401]);
+    const third = (await responses.find((r) => r.ok)!.json()).token;
+    assert.equal(
+      (await send("privacy/export", undefined, old, "GET")).status,
+      401,
+    );
+    assert.equal((await send("auth/login", account)).status, 401);
+    assert.equal(
+      (await send("auth/login", { ...account, password: reset.password }))
+        .status,
+      201,
+    );
     assert.equal(
       (await send("account", undefined, third, "DELETE")).status,
       200,

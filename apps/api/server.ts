@@ -1,7 +1,14 @@
 import { readFoods } from "./foods";
 import { ConflictException } from "@nestjs/common";
 import { state, apply, clearReport, holds } from "./sync";
-import { register, login, session, logout } from "./sessions";
+import {
+  register,
+  login,
+  session,
+  logout,
+  makeBackup,
+  recover,
+} from "./sessions";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -84,6 +91,17 @@ export async function start(port: number, authenticate = verify) {
       @Body() body: unknown,
     ) {
       return apply(db, await identity(auth), key, body);
+    }
+    @Post("auth/backup")
+    async backup(
+      @Headers("authorization") auth: string,
+      @Body() input: unknown,
+    ) {
+      return makeBackup(db, await identity(auth), input);
+    }
+    @Post("auth/recover")
+    recoverAccount(@Body() input: unknown) {
+      return recover(db, input);
     }
     @Post("auth/register")
     register(@Body() input: unknown) {

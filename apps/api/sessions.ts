@@ -64,7 +64,7 @@ export async function register(db: Pool, body: unknown) {
       ])
     ).rows[0].id;
     const result = await c.query(
-      "INSERT INTO credentials VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+      "INSERT INTO credentials(member_id, handle, salt, verifier) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
       [member, input.handle, salt, hash],
     );
     if (!result.rowCount) throw new ConflictException();
@@ -80,7 +80,14 @@ export async function login(db: Pool, body: unknown) {
   const hash = await derive(password, user?.salt ?? randomBytes(16));
   if (!user || !timingSafeEqual(user.verifier, hash))
     throw new UnauthorizedException();
-  return transaction(db, (c) => issue(c, user.member_id));
+  return transaction(db, async (c) => {
+    const current = await c.query(
+      "SELECT 1 FROM credentials WHERE member_id=$1 AND verifier=$2 FOR UPDATE",
+      [user.member_id, hash],
+    );
+    if (!current.rowCount) throw new UnauthorizedException();
+    return issue(c, user.member_id);
+  });
 }
 export async function session(db: Pool, token: string) {
   const row = (
@@ -95,4 +102,44 @@ export async function session(db: Pool, token: string) {
 export async function logout(db: Pool, token: string) {
   await db.query("DELETE FROM sessions WHERE digest=$1", [digest(token)]);
   return { signedOut: true };
+}
+
+export async function makeBackup(db: Pool, subject: string, body: unknown) {
+  const { password } = credentials.pick({ password: true }).parse(body);
+  const user = (
+    await db.query(
+      'SELECT c.* FROM credentials c JOIN "Member" m ON m.id=c.member_id WHERE m.subject=$1',
+      [subject],
+    )
+  ).rows[0];
+  if (
+    !user ||
+    !timingSafeEqual(user.verifier, await derive(password, user.salt))
+  )
+    throw new UnauthorizedException();
+  const code = randomBytes(32).toString("base64url");
+  const updated = await db.query(
+    "UPDATE credentials SET recovery_digest=$1 WHERE member_id=$2 AND verifier=$3",
+    [digest(code), user.member_id, user.verifier],
+  );
+  if (!updated.rowCount) throw new UnauthorizedException();
+  return { code };
+}
+export async function recover(db: Pool, body: unknown) {
+  const { handle, password, code } = credentials
+    .extend({ code: z.string().regex(/^[a-zA-Z0-9_-]{43}$/) })
+    .parse(body);
+  const salt = randomBytes(16),
+    verifier = await derive(password, salt);
+  return transaction(db, async (c) => {
+    const user = (
+      await c.query(
+        "UPDATE credentials SET recovery_digest=NULL, salt=$1,verifier=$2 WHERE handle=$3 AND recovery_digest=$4 RETURNING member_id",
+        [salt, verifier, handle, digest(code)],
+      )
+    ).rows[0];
+    if (!user) throw new UnauthorizedException();
+    await c.query("DELETE FROM sessions WHERE member_id=$1", [user.member_id]);
+    return issue(c, user.member_id);
+  });
 }

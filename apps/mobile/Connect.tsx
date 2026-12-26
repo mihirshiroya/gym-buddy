@@ -26,6 +26,8 @@ export function Connect() {
     [status, notify] = useState(""),
     [busy, wait] = useState(true),
     [error, warn] = useState("");
+  const [reset, recover] = useState(false),
+    [code, setCode] = useState("");
   const [joining, join] = useState(false),
     [handle, name] = useState(""),
     [password, secret] = useState(""),
@@ -37,6 +39,8 @@ export function Connect() {
     await client.init();
     await remember(session);
     set(client);
+    setCode("");
+    recover(false);
     secret("");
     birth("");
     warn("");
@@ -97,9 +101,9 @@ export function Connect() {
       };
       await enter(
         await api<Session>(
-          joining ? "auth/register" : "auth/login",
+          reset ? "auth/recover" : joining ? "auth/register" : "auth/login",
           undefined,
-          body,
+          reset ? { handle, password, code: code.trim() } : body,
         ),
       );
     } catch (e) {
@@ -110,7 +114,9 @@ export function Connect() {
           : code === 409
             ? "Choose another username."
             : code === 401
-              ? "Check your username and password."
+              ? reset
+                ? "Check your username and recovery code."
+                : "Check your username and password."
               : code === 400
                 ? "Check the required format for each field."
                 : "Connection failed. Try again.",
@@ -180,7 +186,11 @@ export function Connect() {
           </View>
         </View>
         <Text style={{ fontSize: 26, fontWeight: "800" }}>
-          {joining ? "Create account" : "Welcome back"}
+          {reset
+            ? "Reset password"
+            : joining
+              ? "Create account"
+              : "Welcome back"}
         </Text>
         <TextInput
           accessibilityLabel="Username"
@@ -193,13 +203,31 @@ export function Connect() {
         />
         <TextInput
           accessibilityLabel="Password"
-          placeholder="Password"
+          placeholder={reset ? "New password" : "Password"}
           autoCapitalize="none"
           secureTextEntry
           style={field}
           value={password}
           onChangeText={secret}
         />
+        {reset && (
+          <>
+            <Text>
+              Use your saved one-time code and a new password of 15–128
+              characters. This signs out all other sessions.
+            </Text>
+            <TextInput
+              style={field}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel="Recovery code"
+              placeholder="Recovery code"
+              value={code}
+              onChangeText={setCode}
+            />
+          </>
+        )}
         {joining && (
           <>
             <Text>
@@ -254,22 +282,45 @@ export function Connect() {
               fontSize: 17,
             }}
           >
-            {busy ? "Connecting…" : joining ? "Register" : "Sign in"}
+            {busy
+              ? "Connecting…"
+              : reset
+                ? "Reset and sign in"
+                : joining
+                  ? "Register"
+                  : "Sign in"}
           </Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           disabled={busy}
           onPress={() => {
-            join(!joining);
+            secret("");
+            setCode("");
+            if (reset) recover(false);
+            else join(!joining);
             warn("");
           }}
           style={{ padding: 14 }}
         >
           <Text style={{ textAlign: "center", fontWeight: "700" }}>
-            {joining ? "Back to sign in" : "Create account"}
+            {joining || reset ? "Back to sign in" : "Create account"}
           </Text>
         </Pressable>
+        {!reset && !joining && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            style={{ padding: 14 }}
+            onPress={() => {
+              secret("");
+              warn("");
+              recover(true);
+            }}
+          >
+            <Text style={{ textAlign: "center" }}>Use recovery code</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

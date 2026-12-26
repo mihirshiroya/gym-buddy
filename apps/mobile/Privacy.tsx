@@ -2,7 +2,15 @@ import { Imports } from "./Imports";
 import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
-import { View, Text, Pressable, Platform, Share, Linking } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  Platform,
+  Share,
+  Linking,
+  TextInput,
+} from "react-native";
 import Storage from "@react-native-async-storage/async-storage";
 import { habitKey } from "./Habits";
 import { reminder } from "./reminder";
@@ -21,6 +29,8 @@ export function Privacy({
   const [status, notify] = useState(""),
     [confirm, ask] = useState(false),
     [busy, disable] = useState(false);
+  const [password, secret] = useState(""),
+    [code, showCode] = useState("");
   const support = process.env.EXPO_PUBLIC_SUPPORT_URL;
   const keys = [prefix, prefix + ".draft", prefix + ".profile", habitKey];
   const action = (label: string, fn: () => Promise<void>) => (
@@ -118,6 +128,37 @@ export function Privacy({
             await cloud.flush();
             notify("Synced");
           })}
+          <Text style={{ fontWeight: "800" }}>Account recovery</Text>
+          <Text>
+            Enter your current password to replace any previous code. Save the
+            new code privately. It works once.
+          </Text>
+          <TextInput
+            secureTextEntry
+            accessibilityLabel="Current password"
+            placeholder="Current password"
+            value={password}
+            onChangeText={secret}
+            style={{ padding: 16, backgroundColor: c.paper, borderRadius: 14 }}
+          />
+          {action("Create recovery code", async () => {
+            showCode("");
+            secret("");
+            const data = await api<{ code: string }>(
+              "auth/backup",
+              cloud.session,
+              { password },
+            );
+            showCode(data.code);
+          })}
+          {!!code && (
+            <>
+              <Text selectable accessibilityLabel="One-time code">
+                {code}
+              </Text>
+              {action("Hide code", async () => showCode(""))}
+            </>
+          )}
           {action("Sign out", async () => {
             await reminder(null).catch(() => {});
             await cloud.close();
