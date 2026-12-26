@@ -5,7 +5,10 @@
   "scripts": {
     "verify": "eslint apps packages && tsc && node --test scripts/rules.mjs && jest --runInBand && node scripts/check-progress.mjs",
     "format": "prettier --write apps packages scripts",
-    "start": "pnpm --filter mobile start"
+    "start": "pnpm --filter mobile start",
+    "bundles": "cd apps/mobile && EXPO_OFFLINE=1 CI=1 node_modules/.bin/expo export -p web -p ios -p android --max-workers 3",
+    "connected": "bash scripts/connected.sh",
+    "dev:connected": "bash scripts/dev.sh"
   },
   "devDependencies": {
     "typescript": "5.9.3",
