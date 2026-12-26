@@ -371,3 +371,29 @@ test("store reconciliation uses member ID and provider state, including replay a
     await db.end();
   }
 });
+import { validateFoods } from "./foods";
+import { allowedFood } from "../../packages/engine/food";
+test("food review and provenance are mandatory; exclusions fail closed", () => {
+  const item = {
+    id: "sample",
+    name: "Test",
+    portion: "1 katori",
+    source: "fixture",
+    licence: "test only",
+    ingredients: ["milk"],
+    allergens: ["milk"],
+    diets: ["vegetarian"],
+    verified: true,
+  };
+  assert.equal(validateFoods([item]).length, 1);
+  assert.throws(() => validateFoods([{ ...item, licence: " " }]));
+  assert.throws(() => validateFoods([{ ...item, source: "" }]));
+  assert.throws(() => validateFoods([item, item]));
+  assert.deepEqual(validateFoods([{ ...item, verified: false }]), []);
+  for (const allergens of [["milk"], null])
+    assert.equal(
+      allowedFood({ ...item, allergens }, "vegetarian", ["milk"], []),
+      false,
+    );
+  assert.equal(allowedFood(item, "vegan", [], []), false);
+});

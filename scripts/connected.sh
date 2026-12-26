@@ -3,6 +3,7 @@
 set -euo pipefail
 export TEST_DATABASE="buddy_test_$(date +%s)_$$" PORT="${TEST_PORT:-3120}"
 export DATABASE_URL="postgresql://postgres:${POSTGRES_PASSWORD:-localonly}@127.0.0.1:5432/$TEST_DATABASE"
+unset FOOD_CATALOGUE_PATH
 export SERVE_WEB=1 GYM_SAMPLE_CATALOGUE=1 CATALOGUE_EDITOR_UID=local:editor-fixture NODE_ENV=test
 db() { docker compose exec -T db "$@"; }
 test -s apps/mobile/dist/index.html

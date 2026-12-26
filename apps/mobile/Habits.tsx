@@ -1,3 +1,4 @@
+import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
 import { Text, View, Pressable, TextInput } from "react-native";
 import { uid, type Cloud } from "./cloud";
@@ -72,6 +73,15 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           ? "Private journal · Account sync"
           : "Sample entries only · Saved on this device"}
       </Text>
+      {cloud && (
+        <FoodSearch
+          cloud={cloud}
+          choose={(p) => {
+            edit(p.name);
+            size(p.portion);
+          }}
+        />
+      )}
       {error && <Text accessibilityRole="alert">Storage unavailable</Text>}
       <View
         style={{

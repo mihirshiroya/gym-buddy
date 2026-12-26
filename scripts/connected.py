@@ -71,6 +71,8 @@ with sync_playwright() as runner:
     page.get_by_text("Synced", exact=True).first.wait_for()
     tap("Cancel")
     tap("Habits")
+    tap("Search reviewed foods")
+    page.get_by_text("No reviewed foods available yet.",exact=False).wait_for()
     tap("Add a glass · 250 ml")
     page.get_by_text("250 ml", exact=True).wait_for()
     tap("Progress")
