@@ -5,7 +5,7 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as runner:
-    browser = runner.chromium.launch(executable_path=which("chromium"))
+    browser = runner.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.set_default_timeout(12000)
     page.clock.install()

@@ -9,7 +9,7 @@ url = 'http://127.0.0.1:' + environ['PORT']
 handle = "editor_" + token_hex(6)
 password = token_hex(16)
 with sync_playwright() as runner:
-    browser = runner.chromium.launch(executable_path=which('chromium'))
+    browser = runner.chromium.launch(executable_path=which('google-chrome') or which('chromium'))
     page = browser.new_page()
     page.set_default_timeout(10000)
     response = page.request.post(url+'/v1/auth/register', data={
