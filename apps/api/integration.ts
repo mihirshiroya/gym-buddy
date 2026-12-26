@@ -271,3 +271,52 @@ test("blocked or urgent check-ins never create prescriptions", () => {
     assert.deepEqual(prescription(p, samples, { ...s, ...override }).moves, []);
   assert.deepEqual(prescription(p, [], s).moves, []);
 });
+test("editor access, publication guard, version conflicts and unpublish", async () => {
+  const editor = randomUUID(),
+    id = randomUUID(),
+    old = process.env.CATALOGUE_EDITOR_UID;
+  process.env.CATALOGUE_EDITOR_UID = editor;
+  const { app, db } = await start(0, async (s) => s);
+  const url = (await app.getUrl()) + "/v1/";
+  const update = (
+    version: number,
+    published: boolean,
+    licence = "original",
+    subject = editor,
+  ) =>
+    fetch(url + "admin/exercises", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + subject,
+        "Content-Type": "application/json",
+        "Idempotency-Key": randomUUID(),
+      },
+      body: JSON.stringify({
+        version,
+        exercise: { ...samples[0], id, published, licence },
+      }),
+    });
+  const visible = async () =>
+    (await (await fetch(url + "exercises")).json()).some(
+      (e: { id: string }) => e.id === id,
+    );
+  try {
+    await db.query('INSERT INTO "Member"(subject) VALUES($1)', [editor]);
+    assert.equal((await update(1, true, "original", randomUUID())).status, 403);
+    assert.equal((await update(1, true, "")).status, 400);
+    assert.equal((await update(1, false)).status, 201);
+    assert.equal(await visible(), false);
+    assert.equal((await update(2, true)).status, 201);
+    assert.equal(await visible(), true);
+    assert.equal((await update(2, false)).status, 409);
+    assert.equal((await update(3, false)).status, 201);
+    assert.equal(await visible(), false);
+  } finally {
+    if (old) process.env.CATALOGUE_EDITOR_UID = old;
+    else delete process.env.CATALOGUE_EDITOR_UID;
+    await db.query('DELETE FROM "Exercise" WHERE id=$1', [id]);
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [editor]);
+    await app.close();
+    await db.end();
+  }
+});

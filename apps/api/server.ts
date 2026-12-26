@@ -1,3 +1,4 @@
+import { ConflictException } from "@nestjs/common";
 import { state, apply } from "./sync";
 import { register, login, session, logout } from "./sessions";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -228,6 +229,18 @@ export async function start(port: number, authenticate = verify) {
         .map((r) => r.metadata)
         .filter((e) => valid(e) && e.published === true);
     }
+    @Get("admin/exercises")
+    async drafts(@Headers("authorization") auth: string) {
+      const subject = await identity(auth);
+      if (
+        !process.env.CATALOGUE_EDITOR_UID ||
+        subject !== process.env.CATALOGUE_EDITOR_UID
+      )
+        throw new ForbiddenException();
+      return (
+        await db.query('SELECT metadata,version FROM "Exercise" ORDER BY id')
+      ).rows;
+    }
     @Post("admin/exercises")
     async publish(
       @Headers("authorization") auth: string,
@@ -241,8 +254,8 @@ export async function start(port: number, authenticate = verify) {
         .strictObject({
           version: z.number().int().positive(),
           exercise: z.strictObject({
-            id: z.string().min(1),
-            title: z.string(),
+            id: z.string().trim().min(1).max(80),
+            title: z.string().max(100),
             cue: z.string(),
             caption: z.string(),
             licence: z.string(),
@@ -266,10 +279,17 @@ export async function start(port: number, authenticate = verify) {
           "catalogue",
           input,
         );
-        await c.query(
-          'INSERT INTO "Exercise"(id,version,metadata,published) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET version=excluded.version,metadata=excluded.metadata,published=excluded.published WHERE "Exercise".version<excluded.version',
+        const result = await c.query(
+          'INSERT INTO "Exercise"(id,version,metadata,published) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET version=excluded.version,metadata=excluded.metadata,published=excluded.published WHERE "Exercise".version+1=excluded.version',
           [e.id, input.version, e, e.published],
         );
+        if (!result.rowCount) {
+          const same = await c.query(
+            'SELECT 1 FROM "Exercise" WHERE id=$1 AND version=$2 AND metadata=$3::jsonb',
+            [e.id, input.version, e],
+          );
+          if (!same.rowCount) throw new ConflictException();
+        }
         return receipt;
       });
     }
@@ -410,6 +430,12 @@ export async function start(port: number, authenticate = verify) {
         });
     },
   });
+  if (process.env.CATALOGUE_EDITOR_UID)
+    app.useStaticAssets(join(__dirname, "../admin/public"), {
+      prefix: "/editor/",
+      index: "index.html",
+      extensions: ["html"],
+    });
   if (process.env.SERVE_WEB === "1")
     app.useStaticAssets(join(__dirname, "../mobile/dist"));
   SwaggerModule.setup(
