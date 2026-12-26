@@ -615,3 +615,70 @@ test("clearance is reviewer-only, audited, retryable and report-specific", async
     await db.end();
   }
 });
+
+test("loopback load smoke: concurrent member snapshots, isolated retries and rate limit", async () => {
+  const { app, db } = await start(0, async (token) => token);
+  const root = (await app.getUrl()) + "/v1/";
+  const users = Array.from({ length: 8 }, () => randomUUID());
+  try {
+    await Promise.all(
+      users.map((subject) =>
+        transaction(db, async (c) => {
+          await c.query('INSERT INTO "Member"(subject) VALUES($1)', [subject]);
+          await record(c, subject, randomUUID(), "consent", { training: true });
+        }),
+      ),
+    );
+    const timings: number[] = [];
+    const shared = Array.from({ length: 4 }, () => randomUUID());
+    await Promise.all(
+      users.map(async (subject) => {
+        for (let i = 0; i < 12; i++) {
+          const before = performance.now();
+          const write = i % 3 !== 2;
+          const res = await fetch(root + "sync", {
+            method: write ? "POST" : "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + subject,
+              "Idempotency-Key": shared[Math.floor(i / 3)],
+            },
+            body: write
+              ? JSON.stringify({
+                  kind: "workout",
+                  data: {
+                    date: "12 May 2026",
+                    minutes: 6,
+                    effort: "Easy",
+                    sets: [{ move: subject, reps: 10, kg: 0 }],
+                  },
+                })
+              : undefined,
+          });
+          assert.equal(res.status, write ? 201 : 200);
+          const body = await res.json();
+          if (!write) {
+            assert.equal(body.workouts.length, (i + 1) / 3);
+            for (const workout of body.workouts)
+              assert.equal(workout.sets[0].move, subject);
+          }
+          timings.push(performance.now() - before);
+        }
+      }),
+    );
+    timings.sort((a, b) => a - b);
+    console.log("96 local requests, 8 users, p95 ms", Math.round(timings[91]));
+    for (let i = 0; i < 24; i++) {
+      const response = await fetch(root + "health");
+      assert.equal(response.status, 200);
+      await response.text();
+    }
+    const limited = await fetch(root + "health");
+    assert.equal(limited.status, 429);
+    assert.ok(limited.headers.has("Retry-After"));
+  } finally {
+    await db.query('DELETE FROM "Member" WHERE subject=ANY($1)', [users]);
+    await app.close();
+    await db.end();
+  }
+});
