@@ -1,3 +1,4 @@
+import { Coach } from "./Coach";
 import { Habits } from "./Habits";
 import { Review } from "./Review";
 import { Sets, type SetLog } from "./Sets";
@@ -345,6 +346,7 @@ export default function App() {
               {resume && button("Discard interrupted session", clearDraft)}
               {!resume && button("Your week", () => go("Plan"))}
               {button("Move library", () => go("Library"))}
+              {button("Session guide", () => go("Coach"))}
             </>
           ) : screen === "Habits" ? (
             <Habits day={date(today)} />
@@ -377,7 +379,9 @@ export default function App() {
             </>
           ) : (
             <>
-              {screen === "Plan" ? (
+              {screen === "Coach" ? (
+                <Coach help={() => go("Emergency")} />
+              ) : screen === "Plan" ? (
                 <Plan
                   profile={profile}
                   set={(p) => {

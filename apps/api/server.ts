@@ -1,3 +1,4 @@
+import { answer } from "../../packages/safety/coach";
 import { requirePlus } from "./billing";
 import { adjust } from "../../packages/engine/recovery";
 import { permission } from "./db";
@@ -37,6 +38,17 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Post("coach/messages")
+    async guide(
+      @Headers("authorization") auth: string,
+      @Body() input: unknown,
+    ) {
+      await identity(auth);
+      const { message } = z
+        .strictObject({ message: z.string().min(1).max(500) })
+        .parse(input);
+      return { ...answer(message), source: "offline" };
+    }
     @Post("integrations/sync")
     async sync(
       @Headers("authorization") auth: string,
