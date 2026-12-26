@@ -397,3 +397,62 @@ test("food review and provenance are mandatory; exclusions fail closed", () => {
     );
   assert.equal(allowedFood(item, "vegan", [], []), false);
 });
+import { guide } from "./guide";
+test("coach guards, data minimisation, invalid provider replies, quota and kill switch", async () => {
+  const db = connect(),
+    subject = randomUUID();
+  const settings = {
+    COACH_ENABLED: "1",
+    COACH_TOKEN: randomUUID(),
+    COACH_URL: "https://example.invalid",
+    COACH_MODEL: "test",
+    COACH_MONTHLY_REQUESTS: "100000",
+  };
+  const old = new Map(Object.keys(settings).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, settings);
+  try {
+    await migrate(db);
+    await transaction(db, async (c) => {
+      await c.query('INSERT INTO "Member"(subject) VALUES($1)', [subject]);
+      await record(c, subject, randomUUID(), "consent", { training: true });
+    });
+    let calls = 0,
+      sent = "";
+    const ask = (message: string, content = "short") =>
+      guide(
+        db,
+        subject,
+        { message, allowAI: true },
+        randomUUID(),
+        async (_, opts) => {
+          calls++;
+          sent = String(opts?.body);
+          return Response.json({ choices: [{ message: { content } }] });
+        },
+      );
+    assert.equal((await ask("chest pressure short session")).kind, "urgent");
+    assert.equal(
+      (await ask("knee pain after my workout")).kind,
+      "professional",
+    );
+    assert.equal(calls, 0);
+    assert.equal((await ask("short workout for Rita 1234")).kind, "short");
+    assert.doesNotMatch(sent, /Rita|1234/);
+    assert.equal(
+      (await ask("workout today", "arbitrary output")).source,
+      "offline",
+    );
+    for (let i = 0; i < 6; i++) await ask("quick workout today");
+    assert.equal(calls, 5);
+    process.env.COACH_ENABLED = "0";
+    assert.equal((await ask("quick workout")).source, "offline");
+    assert.equal(calls, 5);
+  } finally {
+    for (const [k, v] of old) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [subject]);
+    await db.end();
+  }
+});

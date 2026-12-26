@@ -529,7 +529,14 @@ export default function App({
                   }}
                 />
               ) : screen === "Coach" ? (
-                <Coach help={() => go("Emergency")} />
+                <Coach
+                  cloud={cloud}
+                  help={() => checkIn("Emergency")}
+                  shorten={() => {
+                    if (!resume && training) setMinutes(3);
+                    go("Today");
+                  }}
+                />
               ) : screen === "Plan" ? (
                 <Plan
                   profile={profile}

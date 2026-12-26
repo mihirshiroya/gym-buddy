@@ -5,7 +5,7 @@ import { register, login, session, logout } from "./sessions";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { answer } from "../../packages/safety/coach";
+import { guide, coachEnabled } from "./guide";
 import { requirePlus } from "./billing";
 import { adjust } from "../../packages/engine/recovery";
 import { permission } from "./db";
@@ -90,16 +90,18 @@ export async function start(port: number, authenticate = verify) {
       await identity(auth);
       return logout(db, auth.slice(7));
     }
+    @Get("coach/status")
+    async coachStatus(@Headers("authorization") auth: string) {
+      await identity(auth);
+      return { enabled: coachEnabled() };
+    }
     @Post("coach/messages")
-    async guide(
+    async messages(
       @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
       @Body() input: unknown,
     ) {
-      await identity(auth);
-      const { message } = z
-        .strictObject({ message: z.string().min(1).max(500) })
-        .parse(input);
-      return { ...answer(message), source: "offline" };
+      return guide(db, await identity(auth), input, key);
     }
     @Post("integrations/sync")
     async sync(
