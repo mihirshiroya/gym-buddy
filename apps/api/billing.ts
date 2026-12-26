@@ -7,7 +7,7 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { Pool, PoolClient } from "pg";
 import { transaction, record } from "./db";
-import { hasPlus } from "../../packages/config";
+
 export async function reconcile(
   db: Pool,
   auth: string,
@@ -24,53 +24,78 @@ export async function reconcile(
     throw new UnauthorizedException();
   const { event } = z
     .object({
-      event: z.object({
-        id: z.string().min(1),
-        app_user_id: z.string().min(1),
-      }),
+      event: z.union([
+        z.object({
+          type: z.literal("TRANSFER"),
+          id: z.string().min(1).max(200),
+          transferred_from: z.array(z.string()).min(1).max(20),
+          transferred_to: z.array(z.string()).min(1).max(20),
+        }),
+        z
+          .object({
+            id: z.string().min(1).max(200),
+            app_user_id: z.string().min(1),
+            type: z.string().optional(),
+          })
+          .refine((e) => e.type !== "TRANSFER"),
+      ]),
     })
     .parse(body);
   const token = process.env.REVENUECAT_API_KEY;
   if (!token) throw new ServiceUnavailableException();
   return transaction(db, async (c) => {
-    const user = await c.query(
-      'SELECT id,subject FROM "Member" WHERE id::text=$1 FOR UPDATE',
-      [event.app_user_id],
+    const ids =
+      "app_user_id" in event
+        ? [event.app_user_id]
+        : [...event.transferred_from, ...event.transferred_to];
+    const users = await c.query(
+      'SELECT id,subject FROM "Member" WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+      [ids.filter((id) => z.uuid().safeParse(id).success)],
     );
-    if (!user.rowCount) return { ignored: true };
-    const key = "billing:" + event.id;
-    if (
-      (
-        await c.query(
-          'SELECT id FROM "Entry" WHERE "memberId"=$1 AND "requestId"=$2',
-          [user.rows[0].id, key],
-        )
-      ).rowCount
-    )
-      return { duplicate: true };
-    const res = await request(
-      "https://api.revenuecat.com/v1/subscribers/" +
-        encodeURIComponent(event.app_user_id),
-      {
-        headers: { Authorization: "Bearer " + token },
-        signal: AbortSignal.timeout(5000),
-        redirect: "error",
-      },
-    );
-    if (!res.ok) throw new ServiceUnavailableException();
-    const plus = (await res.json()).subscriber.entitlements.plus;
-    return record(c, user.rows[0].subject, key, "billing", {
-      expires: Date.parse(plus?.expires_date) || 0,
-      grace: Date.parse(plus?.grace_period_expires_date) || 0,
-    });
+    if (!users.rowCount) return { ignored: true };
+    const updated = [];
+    for (const user of users.rows) {
+      const key = "billing:" + event.id;
+      if (
+        (
+          await c.query(
+            'SELECT id FROM "Entry" WHERE "memberId"=$1 AND "requestId"=$2',
+            [user.id, key],
+          )
+        ).rowCount
+      )
+        continue;
+      const res = await request(
+        "https://api.revenuecat.com/v1/subscribers/" +
+          encodeURIComponent(user.id),
+        {
+          headers: { Authorization: "Bearer " + token },
+          signal: AbortSignal.timeout(5000),
+          redirect: "error",
+        },
+      );
+      if (!res.ok) throw new ServiceUnavailableException();
+      const plus = (await res.json()).subscriber.entitlements.plus;
+      updated.push(
+        await record(c, user.subject, key, "billing", {
+          expires: Date.parse(plus?.expires_date) || 0,
+          grace: Date.parse(plus?.grace_period_expires_date) || 0,
+        }),
+      );
+    }
+    return { updated: updated.length, duplicate: !updated.length };
   });
 }
 export async function entitled(c: Pool | PoolClient, subject: string) {
+  return (await expiration(c, subject)) > Date.now();
+}
+export async function expiration(c: Pool | PoolClient, subject: string) {
   const result = await c.query(
     `SELECT data FROM "Entry" JOIN "Member" ON "Member".id="memberId" WHERE subject=$1 AND kind='billing' ORDER BY created DESC LIMIT 1`,
     [subject],
   );
-  return hasPlus(result.rows[0]?.data, Date.now());
+  const row = result.rows[0]?.data;
+  return Math.max(row?.expires ?? 0, row?.grace ?? 0);
 }
 export async function requirePlus(c: Pool | PoolClient, subject: string) {
   if (!(await entitled(c, subject))) throw new ForbiddenException();

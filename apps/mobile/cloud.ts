@@ -26,6 +26,7 @@ type Snapshot = {
   member: string;
   consent: Consent;
   plus: boolean;
+  plusUntil: number;
   catalogue: Exercise[];
   workouts: unknown[];
   foods: unknown[];
@@ -37,6 +38,7 @@ type Cache = {
   queue: Event[];
   consent: Consent;
   plus: boolean;
+  plusUntil: number;
   catalogue: Exercise[];
 };
 const authKey = "gym-buddy.session";
@@ -134,7 +136,7 @@ export class Cloud {
     this.retry();
   }
   get plus() {
-    return this.cache.plus;
+    return this.cache.plus && this.cache.plusUntil > Date.now();
   }
   get pending() {
     return this.cache.queue.length;
@@ -190,6 +192,7 @@ export class Cloud {
         consent: data.consent,
         holds: data.holds,
         plus: data.plus,
+        plusUntil: data.plusUntil,
         catalogue: data.catalogue,
       };
       await this.write(() => {});

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Pool } from "pg";
 import { NotFoundException } from "@nestjs/common";
 import { record, permission, transaction } from "./db";
-import { entitled } from "./billing";
+import { entitled, expiration } from "./billing";
 const text = z.string().trim().min(1).max(100);
 const set = z.strictObject({
   move: text,
@@ -150,6 +150,7 @@ export async function state(db: Pool, subject: string) {
     const consent = rows.find((r) => r.kind === "consent")?.data;
     return {
       holds: await holds(c, subject),
+      plusUntil: await expiration(c, subject),
       member: member.id,
       catalogue: await catalogue(c),
       lastPlan: rows.find((r) => r.kind === "screen")?.data.plan ?? null,

@@ -325,7 +325,8 @@ import { reconcile, entitled } from "./billing";
 test("store reconciliation uses member ID and provider state, including replay and expiry", async () => {
   const db = connect(),
     subject = randomUUID(),
-    auth = randomUUID();
+    auth = randomUUID(),
+    receiver = randomUUID();
   const oldAuth = process.env.REVENUECAT_WEBHOOK_AUTH,
     oldKey = process.env.REVENUECAT_API_KEY;
   process.env.REVENUECAT_WEBHOOK_AUTH = auth;
@@ -358,6 +359,43 @@ test("store reconciliation uses member ID and provider state, including replay a
     assert.equal(await entitled(db, subject), true);
     await reconcile(db, auth, event, provider);
     assert.equal(calls, 1);
+    const destination = (
+      await db.query('INSERT INTO "Member"(subject) VALUES($1) RETURNING id', [
+        receiver,
+      ])
+    ).rows[0].id;
+    const transfer = {
+      event: {
+        type: "TRANSFER",
+        id: randomUUID(),
+        transferred_from: [member],
+        transferred_to: [destination, "$RCAnonymousID:example"],
+      },
+    };
+    const transferProvider = async (url: unknown) => {
+      active = String(url).endsWith(destination);
+      return provider();
+    };
+    await reconcile(db, auth, transfer, transferProvider);
+    assert.equal(await entitled(db, subject), false);
+    assert.equal(await entitled(db, receiver), true);
+    const before = calls;
+    await reconcile(db, auth, transfer, transferProvider);
+    assert.equal(calls, before);
+    active = false;
+    await reconcile(
+      db,
+      auth,
+      {
+        event: {
+          type: "CANCELLATION",
+          id: randomUUID(),
+          app_user_id: destination,
+        },
+      },
+      provider,
+    );
+    assert.equal(await entitled(db, receiver), false);
     active = false;
     event.event.id = randomUUID();
     await reconcile(db, auth, event, provider);
@@ -367,6 +405,7 @@ test("store reconciliation uses member ID and provider state, including replay a
     else delete process.env.REVENUECAT_WEBHOOK_AUTH;
     if (oldKey) process.env.REVENUECAT_API_KEY = oldKey;
     else delete process.env.REVENUECAT_API_KEY;
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [receiver]);
     await db.query('DELETE FROM "Member" WHERE subject=$1', [subject]);
     await db.end();
   }
