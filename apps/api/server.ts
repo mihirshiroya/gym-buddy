@@ -1,3 +1,4 @@
+import { register, login, session, logout } from "./sessions";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { answer } from "../../packages/safety/coach";
 import { requirePlus } from "./billing";
@@ -34,11 +35,29 @@ import { transaction, record } from "./db";
 export async function start(port: number, authenticate = verify) {
   const identity = (auth: string) => {
     if (!auth?.startsWith("Bearer ")) throw new UnauthorizedException();
-    return authenticate(auth.slice(7));
+    const token = auth.slice(7);
+    if (token.startsWith("gb_")) return session(db, token);
+    return authenticate(token).then((id) => {
+      if (id.startsWith("local:")) throw new UnauthorizedException();
+      return id;
+    });
   };
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Post("auth/register")
+    register(@Body() input: unknown) {
+      return register(db, input);
+    }
+    @Post("auth/login")
+    login(@Body() input: unknown) {
+      return login(db, input);
+    }
+    @Post("auth/logout")
+    async logout(@Headers("authorization") auth: string) {
+      await identity(auth);
+      return logout(db, auth.slice(7));
+    }
     @Post("coach/messages")
     async guide(
       @Headers("authorization") auth: string,
@@ -319,6 +338,12 @@ export async function start(port: number, authenticate = verify) {
   class Api {}
   await migrate(db);
   const app = await NestFactory.create(Api, { logger: false });
+  if (process.env.WEB_ORIGIN)
+    app.enableCors({
+      origin: new URL(process.env.WEB_ORIGIN).origin,
+      allowedHeaders: ["Authorization", "Content-Type", "Idempotency-Key"],
+      methods: ["GET", "POST", "DELETE"],
+    });
   // This development API uses a single process on loopback.
   let windowStart = Date.now();
   const requests = new Map<string, number>();

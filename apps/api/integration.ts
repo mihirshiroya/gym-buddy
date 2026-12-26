@@ -124,3 +124,74 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
     await db.end();
   }
 });
+test("real session lifecycle, adult gate, login, token expiry and cascade", async () => {
+  const { app, db } = await start(0);
+  const url = (await app.getUrl()) + "/v1/";
+  const account = {
+    handle: "a" + randomUUID().slice(0, 8),
+    password: randomUUID(),
+  };
+  const consent = {
+    version: 1,
+    training: true,
+    health: false,
+    nutrition: true,
+    analytics: false,
+  };
+  const send = (path: string, body: unknown, token = "", method = "POST") =>
+    fetch(url + path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+        "Idempotency-Key": randomUUID(),
+      },
+      body: JSON.stringify(body),
+    });
+  try {
+    const join = (dob: string) =>
+      send("auth/register", { ...account, consent, dob });
+    assert.equal((await join("2020-01-01")).status, 403);
+    const res = await join("1990-01-01");
+    assert.equal(res.status, 201);
+    const { token, member } = await res.json();
+    assert.equal((await join("1990-01-01")).status, 409);
+    assert.equal(
+      (await send("auth/login", { ...account, password: randomUUID() })).status,
+      401,
+    );
+    assert.equal((await send("auth/logout", {}, token)).status, 201);
+    assert.equal(
+      (await send("privacy/export", undefined, token, "GET")).status,
+      401,
+    );
+    const signIn = async () =>
+      (await (await send("auth/login", account)).json()).token;
+    const second = await signIn();
+    await db.query("UPDATE sessions SET expires=now() WHERE member_id=$1", [
+      member,
+    ]);
+    assert.equal(
+      (await send("privacy/export", undefined, second, "GET")).status,
+      401,
+    );
+    const third = await signIn();
+    assert.equal(
+      (await send("account", undefined, third, "DELETE")).status,
+      200,
+    );
+    for (const t of ["credentials", "sessions"])
+      assert.equal(
+        (await db.query("SELECT 1 FROM " + t + " WHERE member_id=$1", [member]))
+          .rowCount,
+        0,
+      );
+  } finally {
+    await db.query(
+      'DELETE FROM "Member" WHERE id IN (SELECT member_id FROM credentials WHERE handle=$1)',
+      [account.handle],
+    );
+    await app.close();
+    await db.end();
+  }
+});
