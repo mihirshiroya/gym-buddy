@@ -8,7 +8,12 @@ import { z } from "zod";
 import { Pool, PoolClient } from "pg";
 import { transaction, record } from "./db";
 import { hasPlus } from "../../packages/config";
-export async function reconcile(db: Pool, auth: string, body: unknown) {
+export async function reconcile(
+  db: Pool,
+  auth: string,
+  body: unknown,
+  request = fetch,
+) {
   const secret = process.env.REVENUECAT_WEBHOOK_AUTH;
   if (
     !secret ||
@@ -29,7 +34,7 @@ export async function reconcile(db: Pool, auth: string, body: unknown) {
   if (!token) throw new ServiceUnavailableException();
   return transaction(db, async (c) => {
     const user = await c.query(
-      'SELECT id FROM "Member" WHERE subject=$1 FOR UPDATE',
+      'SELECT id,subject FROM "Member" WHERE id::text=$1 FOR UPDATE',
       [event.app_user_id],
     );
     if (!user.rowCount) return { ignored: true };
@@ -43,7 +48,7 @@ export async function reconcile(db: Pool, auth: string, body: unknown) {
       ).rowCount
     )
       return { duplicate: true };
-    const res = await fetch(
+    const res = await request(
       "https://api.revenuecat.com/v1/subscribers/" +
         encodeURIComponent(event.app_user_id),
       {
@@ -54,7 +59,7 @@ export async function reconcile(db: Pool, auth: string, body: unknown) {
     );
     if (!res.ok) throw new ServiceUnavailableException();
     const plus = (await res.json()).subscriber.entitlements.plus;
-    return record(c, event.app_user_id, key, "billing", {
+    return record(c, user.rows[0].subject, key, "billing", {
       expires: Date.parse(plus?.expires_date) || 0,
       grace: Date.parse(plus?.grace_period_expires_date) || 0,
     });

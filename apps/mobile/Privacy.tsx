@@ -1,3 +1,4 @@
+import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
 import { View, Text, Pressable, Platform, Share } from "react-native";
@@ -84,6 +85,7 @@ export function Privacy({
           <Text>
             {cloud.plus ? "Plus" : "Free"} · {cloud.pending} pending changes
           </Text>
+          <Subscription cloud={cloud} />
           {action(
             cloud.consent.training
               ? "Withdraw training consent"
