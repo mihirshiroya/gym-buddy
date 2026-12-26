@@ -1,3 +1,4 @@
+import { Library } from "./Library";
 import { Safety } from "./Safety";
 import React, { useState, useEffect } from "react";
 import {
@@ -284,6 +285,7 @@ export default function App() {
                   <ChevronRight />
                 </Pressable>
               ))}
+              {button("Move library", () => go("Library"))}
             </>
           ) : screen === "Progress" ? (
             <>
@@ -313,7 +315,9 @@ export default function App() {
             </>
           ) : (
             <>
-              {screen === "Delete" ? (
+              {screen === "Library" ? (
+                <Library />
+              ) : screen === "Delete" ? (
                 <>
                   <Text style={s.h}>Delete all local sessions?</Text>
                   {button("Delete permanently", () => save([]), !ready)}

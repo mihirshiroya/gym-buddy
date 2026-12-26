@@ -1,3 +1,5 @@
+import { valid } from "../../packages/contracts/catalogue";
+import { ForbiddenException, BadRequestException } from "@nestjs/common";
 import "reflect-metadata";
 import {
   Controller,
@@ -30,6 +32,61 @@ export async function start(port: number, authenticate = verify) {
   const db = connect();
   @Controller("v1")
   class Routes {
+    @Get("exercises")
+    async exercises() {
+      return (
+        await db.query(
+          'SELECT metadata FROM "Exercise" WHERE published ORDER BY id',
+        )
+      ).rows
+        .map((r) => r.metadata)
+        .filter((e) => valid(e) && e.published === true);
+    }
+    @Post("admin/exercises")
+    async publish(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      const subject = await identity(auth);
+      if (subject !== process.env.CATALOGUE_EDITOR_UID)
+        throw new ForbiddenException();
+      const input = z
+        .strictObject({
+          version: z.number().int().positive(),
+          exercise: z.strictObject({
+            id: z.string().min(1),
+            title: z.string(),
+            cue: z.string(),
+            caption: z.string(),
+            licence: z.string(),
+            regression: z.string(),
+            region: z.string(),
+            equipment: z.string(),
+            seated: z.boolean(),
+            impact: z.enum(["low", "high"]),
+            pattern: z.string(),
+            published: z.boolean(),
+          }),
+        })
+        .parse(body);
+      const e = input.exercise;
+      if (e.published && !valid(e)) throw new BadRequestException();
+      return transaction(db, async (c) => {
+        const receipt = await record(
+          c,
+          subject,
+          z.uuid().parse(key),
+          "catalogue",
+          input,
+        );
+        await c.query(
+          'INSERT INTO "Exercise"(id,version,metadata,published) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET version=excluded.version,metadata=excluded.metadata,published=excluded.published WHERE "Exercise".version<excluded.version',
+          [e.id, input.version, e, e.published],
+        );
+        return receipt;
+      });
+    }
     @Post("onboarding/complete")
     async join(
       @Headers("authorization") auth: string,

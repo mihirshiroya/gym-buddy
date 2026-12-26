@@ -1,0 +1,66 @@
+import React, { useState } from "react";
+import { View, Text, TextInput, Pressable } from "react-native";
+import { samples, valid } from "../../packages/contracts/catalogue";
+import { palette as c } from "./theme";
+export function Library() {
+  const [query, search] = useState(""),
+    [seated, toggle] = useState(false);
+  const results = samples.filter(
+    (e) =>
+      valid(e) &&
+      e.published &&
+      (!seated || e.seated) &&
+      [e.title, e.region, e.equipment, e.pattern]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <Text style={{ fontSize: 32, fontWeight: "900" }}>Move library</Text>
+      <TextInput
+        style={{
+          backgroundColor: "white",
+          padding: 16,
+          borderRadius: 16,
+          fontSize: 16,
+        }}
+        accessibilityLabel="Search moves"
+        placeholder="Move, muscle or equipment"
+        value={query}
+        onChangeText={search}
+      />
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: seated }}
+        onPress={() => toggle(!seated)}
+        style={{
+          backgroundColor: seated ? c.lime : c.iris,
+          borderRadius: 20,
+          padding: 14,
+        }}
+      >
+        <Text>{seated ? "Seated only" : "All positions"}</Text>
+      </Pressable>
+      {results.length === 0 && <Text>No matching moves.</Text>}
+      {results.map((e) => (
+        <View
+          key={e.id}
+          style={{
+            padding: 18,
+            gap: 8,
+            borderRadius: 24,
+            backgroundColor: "white",
+          }}
+        >
+          <Text style={{ fontWeight: "800", fontSize: 18 }}>{e.title}</Text>
+          <Text>
+            {e.region} · {e.pattern} · {e.equipment}
+          </Text>
+          <Text>{e.cue}</Text>
+          <Text>{e.regression}</Text>
+        </View>
+      ))}
+    </>
+  );
+}

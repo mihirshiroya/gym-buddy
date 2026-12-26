@@ -43,3 +43,20 @@ test("screening boundaries and precedence", () => {
   );
   assert.equal(screening({}), "blocked");
 });
+import { samples, valid } from "../packages/contracts/catalogue.ts";
+test("catalogue rejects incomplete metadata", () => {
+  for (const e of samples) {
+    assert.ok(valid(e));
+    for (const k of [
+      "region",
+      "equipment",
+      "impact",
+      "licence",
+      "caption",
+      "cue",
+      "regression",
+      "seated",
+    ])
+      assert.ok(!valid({ ...e, [k]: undefined }));
+  }
+});
