@@ -117,3 +117,35 @@ test("recovery never increases load during pain or fatigue", () => {
     Array.from({ length: 12 }).reduce((n) => n * adjust(base).load, 1) < 1.35,
   );
 });
+import { allowedFood, targets } from "../packages/engine/food.ts";
+test("unknown allergens, diet conflicts and excluded ingredients fail closed", () => {
+  const food = {
+    verified: true,
+    diets: ["veg"],
+    ingredients: ["milk"],
+    allergens: ["milk"],
+  };
+  assert.ok(!allowedFood(food, "vegan", [], []));
+  assert.ok(!allowedFood(food, "veg", [], ["milk"]));
+  assert.ok(!allowedFood({ ...food, allergens: null }, "veg", ["milk"], []));
+  assert.ok(!allowedFood(food, "veg", ["milk"], []));
+  const input = {
+    sex: "female",
+    age: 30,
+    kg: 60,
+    cm: 160,
+    activity: 1.3,
+    pregnancy: false,
+    positive: false,
+    hidden: false,
+  };
+  for (const p of [
+    { hidden: true },
+    { pregnancy: true },
+    { positive: true },
+    { kg: 40 },
+    { sex: null },
+  ])
+    assert.equal(targets({ ...input, ...p }), null);
+  assert.ok(targets(input).energy >= targets(input).bmr);
+});

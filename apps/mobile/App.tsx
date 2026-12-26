@@ -1,3 +1,4 @@
+import { Habits } from "./Habits";
 import { Review } from "./Review";
 import { Sets, type SetLog } from "./Sets";
 import { Library } from "./Library";
@@ -15,6 +16,7 @@ import {
 import {
   Zap,
   House,
+  Droplet,
   ChartNoAxesColumn,
   ArrowRight,
   Timer,
@@ -344,6 +346,8 @@ export default function App() {
               {!resume && button("Your week", () => go("Plan"))}
               {button("Move library", () => go("Library"))}
             </>
+          ) : screen === "Habits" ? (
+            <Habits day={date(today)} />
           ) : screen === "Progress" ? (
             <>
               <Text style={s.h}>Progress</Text>
@@ -506,7 +510,7 @@ export default function App() {
             </>
           )}
         </ScrollView>
-        {["Today", "Progress"].includes(screen) && (
+        {["Today", "Habits", "Progress"].includes(screen) && (
           <View
             style={[
               s.row,
@@ -519,8 +523,8 @@ export default function App() {
               },
             ]}
           >
-            {["Today", "Progress"].map((t, i) => {
-              const Icon = i ? ChartNoAxesColumn : House,
+            {["Today", "Habits", "Progress"].map((t, i) => {
+              const Icon = i === 1 ? Droplet : i ? ChartNoAxesColumn : House,
                 active = screen === t,
                 color = active ? c.ink : "white";
               return (
@@ -540,7 +544,7 @@ export default function App() {
                     },
                   ]}
                 >
-                  <Icon color={color} size={20} />
+                  {active && <Icon color={color} size={18} />}
                   <Text style={[s.bold, { color }]}>{t}</Text>
                 </Pressable>
               );
