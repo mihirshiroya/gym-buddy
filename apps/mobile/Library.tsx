@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
-import { samples, valid } from "../../packages/contracts/catalogue";
+import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
-export function Library() {
+export function Library({ catalogue }: { catalogue: Exercise[] }) {
   const [query, search] = useState(""),
     [seated, toggle] = useState(false);
-  const results = samples.filter(
+  const results = catalogue.filter(
     (e) =>
       valid(e) &&
       e.published &&

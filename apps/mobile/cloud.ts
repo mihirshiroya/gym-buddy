@@ -1,3 +1,6 @@
+import type { Exercise } from "../../packages/contracts/catalogue";
+import type { Profile } from "../../packages/engine";
+import type { Screen } from "../../packages/safety";
 import Storage from "./cache";
 import * as Secure from "expo-secure-store";
 import { randomUUID } from "expo-crypto";
@@ -21,6 +24,7 @@ type Snapshot = {
   member: string;
   consent: Consent;
   plus: boolean;
+  catalogue: Exercise[];
   workouts: unknown[];
   foods: unknown[];
   profile: unknown;
@@ -30,6 +34,7 @@ type Cache = {
   queue: Event[];
   consent: Consent;
   plus: boolean;
+  catalogue: Exercise[];
 };
 const authKey = "gym-buddy.session";
 const logs = "gym-buddy.demo.v1",
@@ -102,6 +107,19 @@ export class Cloud {
   get consent() {
     return this.cache.consent;
   }
+  get catalogue() {
+    return this.cache.catalogue ?? [];
+  }
+  async screen(answers: Screen, profile: Profile) {
+    await this.write((next) =>
+      next.queue.push({
+        kind: "screen",
+        key: uid(),
+        data: { answers, profile },
+      }),
+    );
+    this.retry();
+  }
   get plus() {
     return this.cache.plus;
   }
@@ -141,6 +159,7 @@ export class Cloud {
         queue: [],
         consent: data.consent,
         plus: data.plus,
+        catalogue: data.catalogue,
       };
       await this.write(() => {});
       this.status("Synced");

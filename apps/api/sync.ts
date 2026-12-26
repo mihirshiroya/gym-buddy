@@ -1,3 +1,4 @@
+import { catalogue, check, prescription } from "./plans";
 import { z } from "zod";
 import type { Pool } from "pg";
 import { NotFoundException } from "@nestjs/common";
@@ -27,6 +28,10 @@ const profile = z.strictObject({
   days: z.number().int().min(2).max(5),
 });
 const change = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("screen"),
+    data: z.strictObject({ answers: check, profile }),
+  }),
   z.strictObject({ kind: z.literal("workout"), data: workout }),
   z.strictObject({ kind: z.literal("food"), data: food }),
   z.strictObject({ kind: z.literal("profile"), data: profile }),
@@ -53,6 +58,22 @@ export async function apply(
         subject,
         input.kind === "food" ? "nutrition" : "training",
       );
+    if (input.kind === "screen") {
+      const existing = (
+        await c.query(
+          'SELECT data FROM "Entry" JOIN "Member" ON "memberId"="Member".id WHERE subject=$1 AND "requestId"=$2 AND kind=$3',
+          [subject, id, "screen"],
+        )
+      ).rows[0];
+      const plan =
+        existing?.data.plan ??
+        prescription(
+          input.data.profile,
+          await catalogue(c),
+          input.data.answers,
+        );
+      return record(c, subject, id, "screen", { ...input.data, plan });
+    }
     const receipt = await record(c, subject, id, input.kind, input.data);
     if (input.kind === "remove") {
       // Retain the original request key as a tombstone so a late retry cannot resurrect data.
@@ -74,7 +95,7 @@ export async function state(db: Pool, subject: string) {
     if (!member) throw new NotFoundException();
     const rows = (
       await c.query(
-        `SELECT kind,data,"requestId" AS id FROM "Entry" WHERE "memberId"=$1 AND kind IN ('consent','workout','food','profile') ORDER BY created DESC,id DESC`,
+        `SELECT kind,data,"requestId" AS id FROM "Entry" WHERE "memberId"=$1 AND kind IN ('consent','workout','food','profile','screen') ORDER BY created DESC,id DESC`,
         [member.id],
       )
     ).rows;
@@ -83,6 +104,8 @@ export async function state(db: Pool, subject: string) {
     const consent = rows.find((r) => r.kind === "consent")?.data;
     return {
       member: member.id,
+      catalogue: await catalogue(c),
+      lastPlan: rows.find((r) => r.kind === "screen")?.data.plan ?? null,
       plus: await entitled(c, subject),
       consent,
       workouts: list("workout"),

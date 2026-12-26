@@ -136,7 +136,8 @@ export default function App({
     swap({});
     Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
   }
-  const plan = generate(profile, samples, {
+  const catalogue = cloud ? cloud.catalogue : samples;
+  const plan = generate(profile, training ? catalogue : [], {
     positive: false,
     pregnancy: false,
     emergency: false,
@@ -151,6 +152,29 @@ export default function App({
     color: ["#ffbe9d", c.iris, c.lime][i],
   }));
   const move = moves[index];
+  function checkIn(outcome: string) {
+    if (cloud && training)
+      cloud
+        .screen(
+          {
+            positive: outcome === "Blocked",
+            emergency: outcome === "Emergency",
+            pregnancy: outcome === "Pregnancy",
+            severity: 0,
+            sudden: false,
+            limited: false,
+            region: "",
+          },
+          profile,
+        )
+        .catch(() => warn("Check-in could not be saved."));
+    if (outcome !== "clear") {
+      clearDraft();
+      run(false);
+      go(outcome === "Pregnancy" ? "Blocked" : outcome);
+    }
+  }
+
   const alternative = plan.eligible.find(
     (e) => e.pattern !== "rest" && !moves.some((m) => m.id === e.id),
   );
@@ -225,8 +249,7 @@ export default function App({
                 }}
                 onPress={() => {
                   run(false);
-                  clearDraft();
-                  go("Emergency");
+                  checkIn("Emergency");
                 }}
               >
                 <Text style={s.bold}>Urgent help</Text>
@@ -312,10 +335,13 @@ export default function App({
                     ? "Resistance band"
                     : "No equipment"}
                 </Text>
+                {training && !moves.length && (
+                  <Text>No compatible published session available.</Text>
+                )}
                 {button(
                   !training
                     ? "Training settings"
-                    : resume
+                    : resume && moves.length
                       ? "Resume session"
                       : moves.length
                         ? "Start session"
@@ -445,7 +471,7 @@ export default function App({
                   week={plan.week}
                 />
               ) : screen === "Library" ? (
-                <Library />
+                <Library catalogue={catalogue} />
               ) : screen === "Delete" ? (
                 <>
                   <Text style={s.h}>Delete all local sessions?</Text>
@@ -471,8 +497,13 @@ export default function App({
                 ) ? (
                 <Safety
                   state={screen}
-                  change={go}
+                  change={checkIn}
                   begin={() => {
+                    checkIn("clear");
+                    if (!move) {
+                      go("Today");
+                      return;
+                    }
                     if (resume) {
                       restore(false);
                       go("Move");

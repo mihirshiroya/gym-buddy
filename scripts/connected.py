@@ -66,8 +66,11 @@ with sync_playwright() as runner:
     page.get_by_text("6 min · Easy").wait_for()
     assert page.get_by_text("6 min · Easy").count() == 1
     tap("Data and reminders")
-    with page.expect_download():
+    with page.expect_download() as download:
         tap("Export account")
+    import json
+    records = json.loads(download.value.path().read_text())
+    assert any(r["kind"]=="screen" and len(r["data"]["plan"]["moves"])==3 for r in records)
     tap("Withdraw journal consent")
     page.get_by_text("Allow journal", exact=True).wait_for()
     tap("Cancel")

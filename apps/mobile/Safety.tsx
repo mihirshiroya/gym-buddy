@@ -81,14 +81,15 @@ export function Safety({
         unusual breathlessness?
       </Text>
       {option("Yes · urgent help", () => change("Emergency"))}
+      <Text>Are you pregnant or recently postpartum?</Text>
+      {option("Yes · pregnancy or postpartum", () => change("Pregnancy"))}
       <Text>
-        Are you pregnant or recently postpartum, in pain, injured, medically
-        restricted or unsure about exercise?
+        Are you in pain, injured, medically restricted or unsure about exercise?
       </Text>
       {option("Yes or unsure", () => change("Blocked"))}
       <Text>
-        Adults only. This sample stores session history locally. Use sample data
-        only.
+        Adults only. Continue only if all answers above are no. This screening
+        cannot replace medical advice.
       </Text>
       {option("18+ and safe to exercise", () => {
         if (

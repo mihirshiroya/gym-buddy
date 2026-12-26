@@ -242,3 +242,32 @@ test("two accounts, offline retries, deletion replay and consent", async () => {
     await db.end();
   }
 });
+import { prescription } from "./plans";
+import { samples } from "../../packages/contracts/catalogue";
+test("blocked or urgent check-ins never create prescriptions", () => {
+  const p = {
+    days: 3,
+    goal: "cardio",
+    seated: false,
+    equipment: ["none"],
+    avoid: [],
+  };
+  const s = {
+    positive: false,
+    pregnancy: false,
+    emergency: false,
+    severity: 0,
+    limited: false,
+    sudden: false,
+    region: "",
+  };
+  assert.equal(prescription(p, samples, s).moves.length, 3);
+  for (const override of [
+    { pregnancy: true },
+    { positive: true },
+    { emergency: true },
+    { severity: 1, region: "legs" },
+  ])
+    assert.deepEqual(prescription(p, samples, { ...s, ...override }).moves, []);
+  assert.deepEqual(prescription(p, [], s).moves, []);
+});
