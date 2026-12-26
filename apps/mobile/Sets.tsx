@@ -1,22 +1,28 @@
+import { Extras, type Extra } from "./Extras";
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { palette as c } from "./theme";
-export type SetLog = { move: string; reps: number; kg: number };
+export type SetLog = Extra & { move: string; reps: number; kg: number };
 export function Sets({
   name,
   sets,
   add,
   previous,
+  pause,
 }: {
   name: string;
   sets: SetLog[];
   add: (s: SetLog) => void;
+  pause: () => void;
   previous?: SetLog;
 }) {
   const [reps, count] = useState(""),
     [kg, load] = useState("");
+  const [extra, details] = useState<Extra>({});
   const valid =
-    /^[1-9]\d{0,2}$/.test(reps) && /^\d{1,3}(\.\d{1,2})?$/.test(kg || "0");
+    sets.length < 250 &&
+    /^[1-9]\d{0,2}$/.test(reps) &&
+    /^\d{1,3}(\.\d{1,2})?$/.test(kg || "0");
   return (
     <View
       style={{
@@ -65,13 +71,15 @@ export function Sets({
             borderRadius: 16,
           }}
           onPress={() => {
-            add({ move: name, reps: Number(reps), kg: Number(kg) });
+            add({ ...extra, move: name, reps: Number(reps), kg: Number(kg) });
             count("");
+            details({});
           }}
         >
           <Text>Log set</Text>
         </Pressable>
       </View>
+      <Extras pause={pause} values={extra} change={details} />
     </View>
   );
 }

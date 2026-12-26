@@ -40,6 +40,7 @@ import { samples } from "../../packages/contracts/catalogue";
 import { Plan, defaults } from "./Plan";
 const key = "gym-buddy.demo.v1";
 type Log = {
+  outcome?: "partial" | "complete" | "skipped";
   id?: string;
   sets?: SetLog[];
   date: string;
@@ -105,6 +106,7 @@ export default function App({
       })
       .catch(() => warn("Preferences unavailable."));
   }, []);
+  const [detail, expand] = useState(-1);
   const [sets, setSets] = useState<SetLog[]>([]);
   const [swaps, swap] = useState<Record<number, string>>({});
   const [resume, restore] = useState(false);
@@ -292,7 +294,9 @@ export default function App({
               <View style={s.row}>
                 {week.map((d) => {
                   const active = date(d) === date(today),
-                    done = logs.some((l) => l.date === date(d));
+                    done = logs.some(
+                      (l) => l.outcome !== "skipped" && l.date === date(d),
+                    );
                   return (
                     <View
                       key={date(d)}
@@ -447,7 +451,9 @@ export default function App({
                 <Text style={s.h}>
                   {logs.reduce((n, l) => n + l.minutes, 0)} min
                 </Text>
-                <Text style={s.bold}>{logs.length} sessions</Text>
+                <Text style={s.bold}>
+                  {logs.filter((l) => l.outcome !== "skipped").length} sessions
+                </Text>
               </View>
               <Review logs={logs} dates={week.map(date)} goal={profile.days} />
               {!logs.length ? (
@@ -456,12 +462,40 @@ export default function App({
                 </Text>
               ) : (
                 logs.map((l, i) => (
-                  <View style={s.row} key={i}>
-                    <Text style={s.bold}>{l.date}</Text>
-                    <Text>
-                      {l.minutes} min · {l.effort}
-                    </Text>
-                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    key={i}
+                    onPress={() => expand(i === detail ? -1 : i)}
+                  >
+                    <View style={s.row}>
+                      <Text style={s.bold}>{l.date}</Text>
+                      <Text>
+                        {l.minutes} min · {l.effort}
+                      </Text>
+                    </View>
+                    {detail === i && (
+                      <View style={{ gap: 8, padding: 14 }}>
+                        <Text>{l.outcome ?? "complete"}</Text>
+                        {l.sets?.map((set, j) => (
+                          <Text key={j}>
+                            {[
+                              set.move,
+                              set.reps + " reps",
+                              set.kg + " kg",
+                              set.rir !== undefined ? "RIR " + set.rir : null,
+                              set.rpe ? "RPE " + set.rpe : null,
+                              set.metres ? set.metres + " m" : null,
+                              set.seconds ? set.seconds + " s" : null,
+                              set.group,
+                              set.note,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </Text>
+                        ))}
+                      </View>
+                    )}
+                  </Pressable>
                 ))
               )}
               {!!logs.length && button("Clear history", () => go("Delete"))}
@@ -563,6 +597,7 @@ export default function App({
                           save([
                             {
                               id: draftId,
+                              outcome: "complete",
                               date: date(today),
                               minutes,
                               effort: e,
@@ -597,6 +632,7 @@ export default function App({
                           open(index);
                         })}
                       <Sets
+                        pause={() => run(false)}
                         key={move.id}
                         name={move.title}
                         sets={sets}
@@ -617,6 +653,30 @@ export default function App({
                         : button(index === 2 ? "Finish" : "Next move", () =>
                             index === 2 ? go("Feedback") : open(index + 1),
                           )}
+                      {button(
+                        sets.length || index || seconds < minutes * 20
+                          ? "Save partial session"
+                          : "Skip session",
+                        () => {
+                          run(false);
+                          const elapsed = (index + 1) * minutes * 20 - seconds;
+                          const outcome =
+                            sets.length || elapsed ? "partial" : "skipped";
+                          save([
+                            {
+                              id: draftId,
+                              date: date(today),
+                              minutes: Math.floor(elapsed / 60),
+                              effort:
+                                outcome === "partial" ? "Partial" : "Skipped",
+                              sets,
+                              outcome,
+                            },
+                            ...logs,
+                          ]);
+                        },
+                        !ready,
+                      )}
                       <Text>
                         Stop immediately if you feel pain or discomfort.
                       </Text>

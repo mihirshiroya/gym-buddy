@@ -23,7 +23,7 @@ with sync_playwright() as playwright:
     tap("3 minutes · 1 min each")
     tap("Start session")
     tap("18+ and safe to exercise")
-    page.get_by_label("Reps").fill("8")
+    page.get_by_label("Reps", exact=True).fill("8")
     tap("Log set")
     page.get_by_text("Set 1 · 8 reps × 0 kg").wait_for()
     page.reload()

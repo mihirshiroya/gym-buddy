@@ -7,13 +7,20 @@ import { entitled } from "./billing";
 const text = z.string().trim().min(1).max(100);
 const set = z.strictObject({
   move: text,
+  rir: z.number().int().min(0).max(10).optional(),
+  rpe: z.number().int().min(1).max(10).optional(),
+  seconds: z.number().int().min(0).max(999999).optional(),
+  metres: z.number().int().min(0).max(999999).optional(),
+  group: z.string().max(20).optional(),
+  note: z.string().max(140).optional(),
   reps: z.number().int().min(1).max(999),
   kg: z.number().min(0).max(1000),
 });
 const workout = z.strictObject({
   date: text,
-  minutes: z.number().int().min(1).max(360),
-  effort: z.enum(["Easy", "Moderate", "Hard"]),
+  outcome: z.enum(["partial", "complete", "skipped"]).optional(),
+  minutes: z.number().int().min(0).max(360),
+  effort: z.enum(["Easy", "Moderate", "Hard", "Partial", "Skipped"]),
   sets: z.array(set).max(250),
 });
 const food = z.strictObject({ day: text, name: text, portion: text });
