@@ -26,4 +26,5 @@ for n in {1..40}; do
   sleep 1
 done
 python scripts/connected.py
+python scripts/plus.py
 python scripts/editor.py
