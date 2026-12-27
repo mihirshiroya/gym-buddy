@@ -37,6 +37,7 @@ with sync_playwright() as runner:
     page.get_by_label("Training consent").click()
     page.get_by_label("Journal consent").click()
     tap("Register")
+    page.get_by_text("3 min 20 sec",exact=True).first.wait_for()
     tap("Recovery check-in")
     page.get_by_label("High fatigue").click()
     tap("Save check-in")

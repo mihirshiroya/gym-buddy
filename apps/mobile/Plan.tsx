@@ -52,8 +52,8 @@ export function Plan({
             .join(" · ") || "No matching session"}
         </Text>
         <Text>
-          Sample schedule · The session prioritises {p.goal} when available and
-          uses {p.seated ? "seated" : "seated or standing"} moves.
+          Your session prioritises {p.goal} when available and uses{" "}
+          {p.seated ? "seated" : "seated or standing"} moves.
         </Text>
       </View>
       <Text style={{ fontWeight: "800", fontSize: 20 }}>Four-week block</Text>
@@ -78,9 +78,11 @@ export function Plan({
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {choice("New to training", p.experience !== "regular", {
           experience: "new",
+          level: "new",
         })}
         {choice("Regular training", p.experience === "regular", {
           experience: "regular",
+          level: "regular",
         })}
         {choice("Consistency", p.priority !== "variety", {
           priority: "consistent",
@@ -90,8 +92,8 @@ export function Plan({
       {choice("Travel · no equipment", !!p.travel, { travel: !p.travel })}
       <Text>Focus</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {["cardio", "mobility", "strength"].map((goal) =>
-          choice(goal, p.goal === goal, { goal }),
+        {(["cardio", "mobility", "strength"] as const).map((goal) =>
+          choice(goal, p.goal === goal, { goal, focus: goal }),
         )}
       </View>
       <Text>Session length</Text>

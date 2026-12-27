@@ -50,6 +50,14 @@ type Log = {
   minutes: number;
   effort: string;
 };
+function moveDuration(minutes: number) {
+  const seconds = minutes * 20;
+  return (
+    Math.floor(seconds / 60) +
+    " min" +
+    (seconds % 60 ? " " + (seconds % 60) + " sec" : "")
+  );
+}
 function date(d: Date) {
   return d.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -502,12 +510,21 @@ export default function App({
           ) : screen === "Calendar" ? (
             <>
               {schedule}
+              {hold}
               <Text style={ui.head}>This week · {days} active days</Text>
               {plan.week.map((i) => (
                 <Tile
                   key={i}
                   label={date(week[i])}
-                  sub={minutes + " min · " + profile.goal}
+                  sub={
+                    sessions.filter((l) => l.date === date(week[i])).length
+                      ? "Logged · " +
+                        sessions
+                          .filter((l) => l.date === date(week[i]))
+                          .reduce((n, l) => n + l.minutes, 0) +
+                        " min"
+                      : minutes + " min · " + profile.goal
+                  }
                   onPress={() => go("Workout")}
                 />
               ))}
@@ -614,13 +631,14 @@ export default function App({
                 <Pressable
                   key={m.title}
                   accessibilityRole="button"
-                  style={s.row}
+                  style={[s.row, ui.box]}
                   onPress={() => {
+                    if (resume) return go("Safety");
                     setIndex(i);
                     go("Details");
                   }}
                 >
-                  <View style={s.inline}>
+                  <View style={[s.inline, { flex: 1 }]}>
                     <View
                       style={[
                         s.icon,
@@ -629,11 +647,9 @@ export default function App({
                     >
                       <m.icon color={c.ink} />
                     </View>
-                    <View>
+                    <View style={{ flex: 1 }}>
                       <Text style={s.bold}>{m.title}</Text>
-                      <Text style={s.detail}>
-                        {minutes === 20 ? "6 min 40 sec" : minutes / 3 + " min"}
-                      </Text>
+                      <Text style={s.detail}>{moveDuration(minutes)}</Text>
                     </View>
                   </View>
                   <ChevronRight />
@@ -805,7 +821,7 @@ export default function App({
                 <Library catalogue={catalogue} />
               ) : screen === "Delete" ? (
                 <>
-                  <Text style={s.h}>Delete all local sessions?</Text>
+                  <Text style={s.h}>Clear workout history?</Text>
                   {button("Delete permanently", () => save([]), !ready)}
                 </>
               ) : screen === "Adapt" ? (
@@ -829,12 +845,10 @@ export default function App({
                     go("Today");
                   })}
                   {button("Too sore · stop and check pain", () => go("Pain"))}
-                  {[3, 6, 9, 20].map((n) => (
+                  {[3, 6, 9, 10, 20, 30, 45].map((n) => (
                     <View key={n}>
                       {button(
-                        n === 20
-                          ? "20 minutes · 6 min 40 sec each"
-                          : n + " minutes · " + n / 3 + " min each",
+                        n + " minutes · " + moveDuration(n) + " each",
                         () => {
                           setMinutes(n);
                           go("Today");
