@@ -275,10 +275,36 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 <Text style={ui.body}>
                   {steps[1][2][level]} · {steps[2][2][equipment]}
                 </Text>
-                <Image
-                  source={equipment === 2 ? art.gym : art.run}
-                  style={{ width: "100%", height: 142, borderRadius: 24 }}
-                />
+                <View style={ui.row}>
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+                    (day, index) => {
+                      const planned = Array.from(
+                        { length: profile.days },
+                        (_, i) => Math.floor((7 * i) / profile.days),
+                      ).includes(index);
+                      return (
+                        <View
+                          key={day}
+                          style={{
+                            flex: 1,
+                            alignItems: "center",
+                            backgroundColor: planned ? c.lime : "white",
+                            borderRadius: 15,
+                            paddingVertical: 12,
+                            gap: 5,
+                          }}
+                        >
+                          <Text style={ui.small}>{day}</Text>
+                          {planned ? (
+                            <Dumbbell size={16} color={c.ink} />
+                          ) : (
+                            <Text>–</Text>
+                          )}
+                        </View>
+                      );
+                    },
+                  )}
+                </View>
                 <View style={ui.box}>
                   <Text style={ui.head}>{profile.days} days a week</Text>
                   <Text style={ui.body}>

@@ -818,7 +818,19 @@ export default function App({
                   week={plan.week}
                 />
               ) : screen === "Library" ? (
-                <Library catalogue={catalogue} />
+                <Library
+                  catalogue={catalogue}
+                  eligible={
+                    resume || !moves.length
+                      ? []
+                      : plan.eligible.filter((e) => e.pattern !== "rest")
+                  }
+                  select={(candidate) => {
+                    if (!moves.some((m) => m.id === candidate.id))
+                      swap({ ...swaps, 0: candidate.id });
+                    go("Workout");
+                  }}
+                />
               ) : screen === "Delete" ? (
                 <>
                   <Text style={s.h}>Clear workout history?</Text>
@@ -938,6 +950,13 @@ export default function App({
                           {String(seconds % 60).padStart(2, "0")}
                         </Text>
                       </View>
+                      {seconds
+                        ? button(running ? "Pause" : "Start timer", () =>
+                            run(!running),
+                          )
+                        : button(index === 2 ? "Finish" : "Next move", () =>
+                            index === 2 ? go("Feedback") : open(index + 1),
+                          )}
                       {alternative &&
                         index < 2 &&
                         !sets.some((x) => x.move === move.title) &&
@@ -974,13 +993,6 @@ export default function App({
                         clearDraft();
                         go("Pain");
                       })}
-                      {seconds
-                        ? button(running ? "Pause" : "Start timer", () =>
-                            run(!running),
-                          )
-                        : button(index === 2 ? "Finish" : "Next move", () =>
-                            index === 2 ? go("Feedback") : open(index + 1),
-                          )}
                       {button(
                         sets.length || index || seconds < minutes * 20
                           ? "Save partial session"

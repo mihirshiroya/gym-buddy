@@ -32,7 +32,7 @@ export function Extras({
     [end, stop] = useState(0),
     [left, update] = useState(0);
   useEffect(() => {
-    if (!end) return;
+    if (end <= 0) return;
     const timer = setInterval(() => {
       const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       update(seconds);
@@ -46,7 +46,7 @@ export function Extras({
   }
   return (
     <View style={{ gap: 10 }}>
-      {end > 0 && (
+      {end !== 0 && (
         <Modal
           animationType="fade"
           transparent
@@ -78,9 +78,14 @@ export function Extras({
                 label="Add 30 seconds"
                 light
                 onPress={() => {
-                  stop(end + 30000);
+                  if (end > 0) stop(end + 30000);
                   update(left + 30);
                 }}
+              />
+              <Action
+                light
+                label={end < 0 ? "Resume rest" : "Pause rest"}
+                onPress={() => stop(end < 0 ? Date.now() + left * 1000 : -1)}
               />
               <Action label="End rest" onPress={finishRest} />
             </View>

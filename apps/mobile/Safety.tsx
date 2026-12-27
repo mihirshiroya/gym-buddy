@@ -1,3 +1,4 @@
+import { ui } from "./ui";
 import React from "react";
 import { Text, Pressable, View, Linking } from "react-native";
 import { screening } from "../../packages/safety";
@@ -14,19 +15,22 @@ export function Safety({
   const option = (label: string, action: () => void) => (
     <Pressable
       accessibilityRole="button"
-      style={{ padding: 18, backgroundColor: c.ink, borderRadius: 24 }}
+      style={{
+        padding: 17,
+        backgroundColor: label.startsWith("Yes") ? "white" : c.ink,
+        borderRadius: 18,
+      }}
       onPress={action}
     >
-      <Text style={{ color: c.paper, fontWeight: "700", fontSize: 16 }}>
+      <Text
+        style={[ui.label, { color: label.startsWith("Yes") ? c.ink : c.paper }]}
+      >
         {label}
       </Text>
     </Pressable>
   );
   const title = (t: string) => (
-    <Text
-      accessibilityRole="header"
-      style={{ color: c.ink, fontSize: 30, fontWeight: "900" }}
-    >
+    <Text accessibilityRole="header" style={ui.title}>
       {t}
     </Text>
   );

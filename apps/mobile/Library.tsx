@@ -4,7 +4,15 @@ import React, { useState } from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
-export function Library({ catalogue }: { catalogue: Exercise[] }) {
+export function Library({
+  catalogue,
+  select,
+  eligible,
+}: {
+  catalogue: Exercise[];
+  eligible?: Exercise[];
+  select?: (move: Exercise) => void;
+}) {
   const [selected, preview] = useState<Exercise>();
   const [query, search] = useState(""),
     [seated, toggle] = useState(false);
@@ -29,12 +37,15 @@ export function Library({ catalogue }: { catalogue: Exercise[] }) {
         />
         <Text style={ui.body}>{selected.cue}</Text>
         <Text style={ui.small}>{selected.regression}</Text>
+        {select && eligible?.some((e) => e.id === selected.id) && (
+          <Action label="Use this move" onPress={() => select(selected)} />
+        )}
         <Action label="Back to exercises" onPress={() => preview(undefined)} />
       </>
     );
   return (
     <>
-      <Text style={{ fontSize: 32, fontWeight: "900" }}>Move library</Text>
+      <Text style={ui.title}>Move library</Text>
       <TextInput
         style={{
           backgroundColor: "white",
