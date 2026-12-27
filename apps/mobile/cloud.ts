@@ -30,6 +30,7 @@ type Snapshot = {
   catalogue: Exercise[];
   workouts: unknown[];
   foods: unknown[];
+  kitchen: unknown;
   profile: unknown;
 };
 type Cache = {
@@ -42,6 +43,7 @@ type Cache = {
   catalogue: Exercise[];
 };
 const authKey = "gym-buddy.session";
+export const kitchenKey = "gym-buddy.kitchen";
 const logs = "gym-buddy.demo.v1",
   food = "gym-buddy.habits";
 export const uid = randomUUID;
@@ -168,7 +170,7 @@ export class Cloud {
           c.queue = c.queue.filter(
             (e) =>
               e.kind === "remove" ||
-              (e.kind === "food"
+              (["food", "kitchen"].includes(e.kind)
                 ? data.consent.nutrition
                 : data.consent.training),
           );
@@ -185,6 +187,7 @@ export class Cloud {
         values: {
           [logs]: JSON.stringify(data.workouts),
           [food]: JSON.stringify(data.foods),
+          [kitchenKey]: JSON.stringify(data.kitchen),
           [logs + ".profile"]: JSON.stringify(data.profile),
           ...(draft ? { [logs + ".draft"]: draft } : {}),
         },
@@ -228,7 +231,13 @@ export class Cloud {
             key: uid(),
             data: { kind, ids: ids.splice(0, 500) },
           });
-      } else if (k === logs + ".profile")
+      } else if (k === kitchenKey)
+        next.queue.push({
+          kind: "kitchen",
+          key: uid(),
+          data: JSON.parse(value),
+        });
+      else if (k === logs + ".profile")
         next.queue.push({
           kind: "profile",
           key: uid(),
@@ -308,7 +317,9 @@ export class Cloud {
       cache.queue = cache.queue.filter(
         (e) =>
           e.kind === "remove" ||
-          (e.kind === "food" ? next.nutrition : next.training),
+          (["food", "kitchen"].includes(e.kind)
+            ? next.nutrition
+            : next.training),
       );
     });
   }

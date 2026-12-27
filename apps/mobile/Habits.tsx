@@ -1,4 +1,7 @@
 import type { Nutrition } from "../../packages/contracts/foods";
+import { Kitchen, Options, meals } from "./Kitchen";
+import type { Portion } from "../../packages/contracts/recipes";
+import { ui, Action } from "./ui";
 import { totals } from "../../packages/engine/food";
 import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
@@ -7,6 +10,9 @@ import { uid, type Cloud } from "./cloud";
 import Local from "@react-native-async-storage/async-storage";
 import { palette as c } from "./theme";
 export type Item = {
+  meal?: string;
+  servings?: number;
+  parts?: Portion[];
   label?: { source: string; productId: string; nutrients: Nutrition };
   id?: string;
   day: string;
@@ -14,7 +20,19 @@ export type Item = {
   portion: string;
 };
 export const habitKey = "gym-buddy.habits";
-export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
+export function Habits({
+  day,
+  cloud,
+  screen,
+  go,
+}: {
+  day: string;
+  cloud?: Cloud;
+  screen: string;
+  go: (s: string) => void;
+}) {
+  const [meal, slot] = useState("Lunch"),
+    [macros, values] = useState(["", "", "", ""]);
   const [label, select] = useState<Item["label"]>();
   const [visible, reveal] = useState(false);
   const Storage = cloud ?? Local;
@@ -38,8 +56,10 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
       await Storage.setItem(habitKey, JSON.stringify(next));
       show(next);
       warn(false);
+      return true;
     } catch {
       warn(true);
+      return false;
     } finally {
       enable(true);
     }
@@ -76,6 +96,44 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
     backgroundColor: c.paper,
     fontSize: 16,
   };
+  const water = today.filter(
+    (i) => i.name === "Water" && i.portion === "250 ml",
+  );
+  if (screen === "Water")
+    return (
+      <>
+        <Text style={ui.title}>{water.length * 250} ml</Text>
+        <Text style={ui.body}>{water.length} glasses today · 250 ml each</Text>
+        <Action
+          disabled={!ready}
+          label="Add a glass · 250 ml"
+          onPress={() =>
+            save([{ name: "Water", portion: "250 ml", day }, ...items])
+          }
+        />
+        <Action
+          disabled={!ready || !water.length}
+          light
+          label="Undo a glass"
+          onPress={() => save(items.filter((i) => i !== water[0]))}
+        />
+        {error && <Text>Unable to save.</Text>}
+      </>
+    );
+  if (screen === "Discover" || screen === "Meal scan")
+    return (
+      <Kitchen
+        cloud={cloud}
+        day={day}
+        scan={screen === "Meal scan"}
+        journal={() => go("Habits")}
+        log={async (item) => ready && (await save([item, ...items]))}
+      />
+    );
+  const invalid =
+    macros.some((v) => v !== "") &&
+    macros.some((v) => !/^\d{1,5}(\.\d{1,2})?$/.test(v) || +v > 10000);
+  const [kcal, proteinG, carbsG, fatG] = macros.map(Number);
   return (
     <>
       <Text style={{ fontSize: 36, fontWeight: "900" }}>Daily habits</Text>
@@ -84,6 +142,7 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           ? "Private journal · Account sync"
           : "Sample entries only · Saved on this device"}
       </Text>
+      <Action label="Browse recipes" onPress={() => go("Discover")} />
       {cloud && (
         <FoodSearch
           cloud={cloud}
@@ -180,6 +239,27 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
             size(v);
           }}
         />
+        <Options options={meals} selected={meal} select={slot} />
+        {!label && (
+          <>
+            <Text style={ui.label}>Optional label · enter all four values</Text>
+            {["Energy · kcal", "Protein · g", "Carbs · g", "Fat · g"].map(
+              (k, i) => (
+                <TextInput
+                  key={k}
+                  style={field}
+                  accessibilityLabel={k}
+                  placeholder={k}
+                  keyboardType="decimal-pad"
+                  value={macros[i]}
+                  onChangeText={(t) =>
+                    values(macros.map((v, j) => (j === i ? t : v)))
+                  }
+                />
+              ),
+            )}
+          </>
+        )}
         {label && (
           <Text>
             Label from {label.source} · Editing the food or portion removes its
@@ -190,14 +270,29 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           "Log food",
           () => {
             save([
-              { day, name: name.trim(), portion: portion.trim(), label },
+              {
+                day,
+                meal,
+                name: name.trim(),
+                portion: portion.trim(),
+                label:
+                  label ??
+                  (macros[0]
+                    ? {
+                        source: "User label",
+                        productId: "manual",
+                        nutrients: { kcal, proteinG, carbsG, fatG },
+                      }
+                    : undefined),
+              },
               ...items,
             ]);
+            values(["", "", "", ""]);
             select(undefined);
             edit("");
             size("");
           },
-          !name.trim() || !portion.trim(),
+          !name.trim() || !portion.trim() || (!label && invalid),
         )}
       </View>
       <Text style={{ fontWeight: "800" }}>Your entries</Text>
@@ -212,8 +307,16 @@ export function Habits({ day, cloud }: { day: string; cloud?: Cloud }) {
           style={{ padding: 14, borderRadius: 18, backgroundColor: "white" }}
         >
           <Text>
-            {item.day} · {item.name} · {item.portion}
+            {item.day} · {item.meal} {item.name} · {item.portion}
+            {item.label ? " · " + item.label.nutrients.kcal + " kcal" : ""}
           </Text>
+          {item.parts && (
+            <Text style={ui.small}>
+              {item.parts
+                .map((p) => p.name + " " + p.grams * (item.servings ?? 1) + "g")
+                .join(" · ")}
+            </Text>
+          )}
           <Text style={{ marginTop: 6 }}>Remove</Text>
         </Pressable>
       ))}

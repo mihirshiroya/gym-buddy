@@ -28,3 +28,4 @@ done
 python scripts/connected.py
 python scripts/plus.py
 python scripts/editor.py
+python scripts/kitchen.py

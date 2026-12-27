@@ -600,7 +600,7 @@ export default function App({
             cloud && !cloud.consent.nutrition ? (
               button("Enable journal in settings", () => go("Privacy"))
             ) : (
-              <Habits day={date(today)} cloud={cloud} />
+              <Habits day={date(today)} cloud={cloud} screen={screen} go={go} />
             )
           ) : [
               "Progress",

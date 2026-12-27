@@ -319,3 +319,22 @@ test("every built-in movement has finite 3D joint positions at all levels", () =
       }
   }
 });
+
+import {
+  recipes,
+  nutrients,
+  ingredients,
+} from "../packages/contracts/recipes.ts";
+test("every recipe resolves to known ingredients and scales with servings", () => {
+  assert.equal(recipes.length, 54);
+  assert.equal(new Set(recipes.map((r) => r.id)).size, recipes.length);
+  for (const r of recipes) {
+    const a = nutrients(r.parts),
+      b = nutrients(r.parts, 2);
+    assert.ok(
+      a.kcal > 0 && a.proteinG > 0 && Math.abs(a.kcal * 2 - b.kcal) < 0.2,
+    );
+    assert.ok(r.parts.every((p) => Object.hasOwn(ingredients, p.name)));
+  }
+  assert.throws(() => nutrients([{ name: "unknown", grams: 10 }]));
+});

@@ -33,7 +33,7 @@ import { ui, art, Action, Tile } from "./ui";
 import { palette as c } from "./theme";
 import { totals } from "../../packages/engine/food";
 import { habitKey, type Item } from "./Habits";
-import type { Cloud } from "./cloud";
+import { kitchenKey, type Cloud } from "./cloud";
 import Local from "@react-native-async-storage/async-storage";
 export type Go = (screen: string) => void;
 export const tabs = ["Today", "Workout", "Quick add", "Discover", "Progress"];
@@ -296,6 +296,14 @@ export function Daily({
 }) {
   const [entries, show] = useState<Item[]>([]),
     [error, warn] = useState(false);
+  const [target, update] = useState(goal);
+  useEffect(() => {
+    if (!cloud || cloud.consent.nutrition)
+      (cloud ?? Local)
+        .getItem(kitchenKey)
+        .then((v) => update(JSON.parse(v ?? "null")?.goal))
+        .catch(() => warn(true));
+  }, [cloud]);
   const enabled = !cloud || cloud.consent.nutrition;
   useEffect(() => {
     if (enabled)
@@ -314,7 +322,7 @@ export function Daily({
   return (
     <>
       {enabled && !error ? (
-        <Energy items={entries} day={day} go={go} goal={goal} />
+        <Energy items={entries} day={day} go={go} goal={target} />
       ) : (
         <Tile
           label={error ? "Journal unavailable" : "Enable journal in settings"}

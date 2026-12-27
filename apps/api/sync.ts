@@ -25,6 +25,14 @@ const workout = z.strictObject({
   sets: z.array(set).max(250),
 });
 const food = z.strictObject({
+  meal: z.enum(["Breakfast", "Lunch", "Dinner", "Snacks"]).optional(),
+  parts: z
+    .array(
+      z.strictObject({ name: text, grams: z.number().positive().max(2000) }),
+    )
+    .max(30)
+    .optional(),
+  servings: z.number().positive().max(10).optional(),
   day: text,
   name: text,
   portion: text,
@@ -50,6 +58,15 @@ export const profile = z.strictObject({
   days: z.number().int().min(2).max(5),
 });
 const change = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("kitchen"),
+    data: z.strictObject({
+      saved: z.array(text).max(500),
+      diet: z.enum(["All", "Vegan", "Vegetarian"]),
+      goal: z.number().int().positive().max(20000).optional(),
+      exclude: z.array(text).max(50),
+    }),
+  }),
   z.strictObject({
     kind: z.literal("pain"),
     data: z.strictObject({
@@ -95,7 +112,7 @@ export async function apply(
       await permission(
         c,
         subject,
-        input.kind === "food" ? "nutrition" : "training",
+        ["food", "kitchen"].includes(input.kind) ? "nutrition" : "training",
       );
     if (input.kind === "screen") {
       const existing = (
@@ -152,7 +169,7 @@ export async function state(db: Pool, subject: string) {
     if (!member) throw new NotFoundException();
     const rows = (
       await c.query(
-        `SELECT kind,data,"requestId" AS id FROM "Entry" WHERE "memberId"=$1 AND kind IN ('consent','workout','food','profile','screen') ORDER BY created DESC,id DESC`,
+        `SELECT kind,data,"requestId" AS id FROM "Entry" WHERE "memberId"=$1 AND kind IN ('consent','workout','food','profile','screen','kitchen') ORDER BY created DESC,id DESC`,
         [member.id],
       )
     ).rows;
@@ -169,6 +186,7 @@ export async function state(db: Pool, subject: string) {
       consent,
       workouts: list("workout"),
       foods: list("food"),
+      kitchen: rows.find((r) => r.kind === "kitchen")?.data ?? null,
       profile: rows.find((r) => r.kind === "profile")?.data ?? null,
     };
   });

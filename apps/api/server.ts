@@ -1,3 +1,4 @@
+import { recipes } from "../../packages/contracts/recipes";
 import { readFoods } from "./foods";
 import { ConflictException } from "@nestjs/common";
 import { state, apply, clearReport, holds } from "./sync";
@@ -58,6 +59,10 @@ export async function start(port: number, authenticate = verify) {
   const products = readFoods();
   @Controller("v1")
   class Routes {
+    @Get("recipes") async recipesList(@Headers("authorization") auth: string) {
+      await identity(auth);
+      return recipes;
+    }
     @Get("foods") async foods(@Headers("authorization") auth: string) {
       await identity(auth);
       return products;
