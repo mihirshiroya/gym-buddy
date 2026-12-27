@@ -377,10 +377,22 @@ export default function App({
     training &&
     !moves.length &&
     (cloud?.holds.length ? (
-      <Text accessibilityRole="alert" selectable>
-        Training paused · Seek professional assessment. After review, reopen
-        online. Report reference · {cloud.holds.join(", ")}
-      </Text>
+      <View style={[ui.box, { backgroundColor: c.iris }]}>
+        <Text style={ui.head} accessibilityRole="alert">
+          Training paused
+        </Text>
+        <Text style={ui.body}>
+          Seek professional assessment. After review, reopen online.
+        </Text>
+        <Text selectable style={ui.small}>
+          Report reference · {cloud.holds.join(", ")}
+        </Text>
+        <Action
+          light
+          label="Review support options"
+          onPress={() => go("Support")}
+        />
+      </View>
     ) : (
       <Text>No compatible published session available.</Text>
     ));
@@ -464,7 +476,9 @@ export default function App({
               </Pressable>
             ) : (
               <Pressable onPress={() => go("Offline")}>
-                <Text style={s.small}>{cloud ? status : "LOCAL DEMO"}</Text>
+                <Text style={s.small}>
+                  {cloud ? status : guest ? "GUEST" : "LOCAL DEMO"}
+                </Text>
               </Pressable>
             )}
           </View>
@@ -566,26 +580,47 @@ export default function App({
               {cloud ? (
                 screen === "Health data" ? (
                   <>
+                    <Text style={ui.title}>Choose what to sync</Text>
                     <Text style={ui.body}>
-                      Optional imports require Plus and a native device.
+                      Import steps, sleep, weight or workout time individually
+                      from Apple Health or Health Connect. Requires Plus and
+                      device permission.
                     </Text>
+                    {!cloud.plus && (
+                      <Action label="Explore Plus" onPress={() => go("Plus")} />
+                    )}
+                    <Action
+                      light
+                      label="Privacy settings"
+                      onPress={() => go("Privacy")}
+                    />
                     <Imports cloud={cloud} />
                   </>
                 ) : (
                   <>
-                    <Subscription cloud={cloud} mode={screen} />
+                    <Subscription key={screen} cloud={cloud} mode={screen} />
+                    {screen !== "Restore" && (
+                      <Action
+                        label="Restore purchases"
+                        light
+                        onPress={() => go("Restore")}
+                      />
+                    )}
+                    {screen === "Plus" && (
+                      <Action
+                        label="Check available offers"
+                        light
+                        onPress={() => go("Offer")}
+                      />
+                    )}
                     <Action
-                      label="Restore purchases"
-                      light
-                      onPress={() => go("Restore")}
-                    />
-                    <Action
-                      label="Check available offers"
-                      light
-                      onPress={() => go("Offer")}
-                    />
-                    <Action
-                      label="Continue free"
+                      label={
+                        cloud.plus
+                          ? "View progress"
+                          : screen === "Restore"
+                            ? "Done"
+                            : "Continue free"
+                      }
                       onPress={() => go("Progress")}
                     />
                   </>
@@ -680,15 +715,35 @@ export default function App({
               "Complete",
             ].includes(screen) ? (
             <>
+              {screen === "Progress" && (
+                <Text style={ui.title}>Keep it going.</Text>
+              )}
               {screen === "Complete" && (
                 <>
                   <Text style={ui.title}>Nice work!</Text>
+                  <Text style={ui.head}>
+                    {logs[0]?.minutes} min · {days} active days this week
+                  </Text>
+                  <Action
+                    light
+                    label="Share a milestone"
+                    onPress={() => go("Share")}
+                  />
                   <Text style={ui.body}>
                     {logs[0]?.sets?.length} sets · {logs[0]?.effort} effort
                   </Text>
                   <Action label="See progress" onPress={() => go("Progress")} />
                 </>
               )}
+              {screen === "Progress" && (
+                <Review
+                  end={cloud?.plus ? date(today) : undefined}
+                  logs={logs}
+                  dates={week.map(date)}
+                  goal={profile.days}
+                />
+              )}
+              {screen === "Progress" && shortcut}
               <View style={[s.card, { backgroundColor: c.lime }]}>
                 <Text style={s.small}>TOTAL TIME</Text>
                 <Text style={s.h}>
@@ -716,20 +771,17 @@ export default function App({
                   </Text>
                 </View>
               )}
-              {screen === "Progress" && (
-                <Review
-                  end={cloud?.plus ? date(today) : undefined}
-                  logs={logs}
-                  dates={week.map(date)}
-                  goal={profile.days}
-                />
-              )}
-              {screen === "Progress" && shortcut}
               {screen !== "Complete" &&
                 (!logs.length ? (
-                  <Text style={s.detail}>
-                    Completed sessions will appear here.
-                  </Text>
+                  <View style={ui.box}>
+                    <Text style={ui.body}>
+                      Completed sessions will appear here.
+                    </Text>
+                    <Action
+                      label="Browse workouts"
+                      onPress={() => go("Workout")}
+                    />
+                  </View>
                 ) : (
                   logs.map((l, i) => (
                     <Pressable

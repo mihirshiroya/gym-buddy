@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { View, Text, Platform, Linking, Pressable } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
-import { api, type Cloud } from "./cloud";
+import { type Cloud } from "./cloud";
+import { ui, Action } from "./ui";
 import { palette as c } from "./theme";
 const storeKey =
   Platform.OS === "ios"
@@ -13,23 +14,63 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
   const [packages, list] = useState<PurchasesPackage[]>([]),
     [busy, wait] = useState(false),
     [status, notify] = useState("");
+  const title =
+    mode === "Restore"
+      ? "Restore access"
+      : mode === "Subscription"
+        ? "Your subscription"
+        : mode === "Offer"
+          ? "Member offers"
+          : "Gym Buddy Plus";
+  async function refresh() {
+    wait(true);
+    try {
+      notify(
+        (await cloud.refreshAccess())
+          ? "Plus verified. Your benefits are active."
+          : "No verified subscription yet. Check again after store processing.",
+      );
+    } catch {
+      notify("Unable to check access. Retry when online.");
+    } finally {
+      wait(false);
+    }
+  }
+  const header = (
+    <>
+      <Text style={ui.head}>{title}</Text>
+      <Text style={ui.label}>{cloud.plus ? "Plus active" : "Free plan"}</Text>
+      <Text style={ui.body}>
+        {mode === "Restore"
+          ? "Use the store account that made the purchase. Restoring does not charge you."
+          : mode === "Offer"
+            ? "Only eligible offers returned by your store are shown."
+            : mode === "Subscription"
+              ? "Manage renewal or cancellation from the store account used to subscribe."
+              : "See four weeks of training trends, review recovery and import selected health data."}
+      </Text>
+    </>
+  );
   if (!storeKey)
     return (
-      <View
-        style={{
-          padding: 16,
-          gap: 10,
-          borderRadius: 20,
-          backgroundColor: c.iris,
-        }}
-      >
-        <Text style={{ fontSize: 22, fontWeight: "700" }}>Gym Buddy Plus</Text>
-        <Text>
-          Training trends, recovery insights and health imports.{" "}
+      <View style={ui.box}>
+        {header}
+        <Text style={ui.small}>
           {mode === "Offer"
             ? "No store offers available."
-            : "Purchases and restores require a configured native store."}
+            : "Purchases and restores require the configured iOS or Android app."}
         </Text>
+        <Action
+          light
+          label="Check account access"
+          disabled={busy}
+          onPress={refresh}
+        />
+        {!!status && (
+          <Text accessibilityLiveRegion="polite" style={ui.label}>
+            {status}
+          </Text>
+        )}
       </View>
     );
   async function run(
@@ -61,15 +102,7 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
       }
       if (action === "restore") await store.restorePurchases();
       else if (offer) await store.purchasePackage(offer);
-      const { plus } = await api<{ plus: boolean }>(
-        "entitlements",
-        cloud.session,
-      );
-      notify(
-        plus
-          ? "Plus verified. Reopen the app to refresh."
-          : "No verified subscription yet. Check again after store processing.",
-      );
+      await refresh();
     } catch {
       notify(
         "Store request cancelled or unavailable. No access changes were made here.",
@@ -92,25 +125,30 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
   return (
     <View
       style={{
-        backgroundColor: c.lime,
+        backgroundColor: "white",
         borderRadius: 24,
         padding: 18,
         gap: 10,
       }}
     >
-      <Text style={{ fontSize: 22, fontWeight: "800" }}>Gym Buddy Plus</Text>
+      {header}
       <Text>
         Recovery adjustments. Your subscription renews automatically at the
         displayed rate until cancelled in your store account.
       </Text>
-      {!cloud.plus && button("See store prices", () => run("offers"))}
-      {packages.map((p) =>
-        button(
-          p.product.priceString +
-            (p.packageType === "MONTHLY" ? " per month" : " per year"),
-          () => run("buy", p),
-        ),
-      )}
+      {mode !== "Restore" &&
+        !cloud.plus &&
+        button("See store prices", () => run("offers"))}
+      {mode !== "Restore" &&
+        !cloud.plus &&
+        packages.map((p) =>
+          button(
+            p.product.priceString +
+              (p.packageType === "MONTHLY" ? " per month" : " per year"),
+            () => run("buy", p),
+          ),
+        )}
+      {button("Check account access", refresh)}
       {button("Restore from store", () => run("restore"))}
       {button("Manage subscriptions", () =>
         Linking.openURL(

@@ -77,7 +77,9 @@ test("birthdays, ownership, withdrawal, and erasure", async () => {
       (await request("webhooks/billing", a, "POST", { plus: true })).status,
       401,
     );
-    assert.equal((await (await request("entitlements", a)).json()).plus, false);
+    const access = await (await request("entitlements", a)).json();
+    assert.equal(access.plus, false);
+    assert.equal(access.plusUntil, 0);
     const usage = () =>
       request("analytics", a, "POST", { event: "library_open" });
     assert.equal((await usage()).status, 403);

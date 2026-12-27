@@ -107,11 +107,13 @@ export function Privacy({
   if (confirm)
     return (
       <View style={ui.box}>
-        <Text style={ui.title}>Delete account?</Text>
+        <Text style={ui.title}>
+          {cloud ? "Delete account?" : "Clear local data?"}
+        </Text>
         <Text style={ui.body}>
-          This permanently deletes your Gym Buddy records and ends active
-          sessions. Manage your store subscription separately. This cannot be
-          undone.
+          {cloud
+            ? "This permanently deletes your Gym Buddy records and ends active sessions. Manage your store subscription separately. This cannot be undone."
+            : "This clears your local workouts, journal, plan and saved recipes. This cannot be undone."}
         </Text>
         {action(
           confirm
@@ -133,7 +135,7 @@ export function Privacy({
         <Action
           disabled={busy}
           light
-          label="Keep account"
+          label={cloud ? "Keep account" : "Keep data"}
           onPress={() => ask(false)}
         />
         <Text accessibilityRole="alert">{status}</Text>
@@ -145,7 +147,7 @@ export function Privacy({
       <Text>
         {cloud
           ? "Server exports contain account entries. Drafts stay on this device. Native storage uses SQLCipher. Web changes must sync before closing this tab."
-          : "Demo entries are stored on this device."}{" "}
+          : "Local entries stay on this device. Guest entries clear on exit or reload."}{" "}
         Keep your copy private.
       </Text>
       {action(cloud ? "Export account" : "Export local data", async () =>

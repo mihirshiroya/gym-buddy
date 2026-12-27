@@ -140,6 +140,19 @@ export class Cloud {
   get plus() {
     return this.cache.plus && this.cache.plusUntil > Date.now();
   }
+  async refreshAccess() {
+    const access = await api<{ plus: boolean; plusUntil: number }>(
+      "entitlements",
+      this.session,
+    );
+    if (typeof access.plus !== "boolean" || !Number.isFinite(access.plusUntil))
+      throw Error();
+    await this.write((next) => {
+      next.plus = access.plus;
+      next.plusUntil = access.plusUntil;
+    });
+    return this.plus;
+  }
   get pending() {
     return this.cache.queue.length;
   }

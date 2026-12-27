@@ -19,7 +19,7 @@ import { guide, coachEnabled } from "./guide";
 import { requirePlus } from "./billing";
 import { adjust } from "../../packages/engine/recovery";
 import { permission } from "./db";
-import { reconcile, entitled } from "./billing";
+import { reconcile, entitled, expiration } from "./billing";
 import { premium } from "../../packages/config";
 import { valid } from "../../packages/contracts/catalogue";
 import { ForbiddenException, BadRequestException } from "@nestjs/common";
@@ -273,8 +273,9 @@ export async function start(port: number, authenticate = verify) {
     }
     @Get("entitlements")
     async access(@Headers("authorization") auth: string) {
-      const plus = await entitled(db, await identity(auth));
-      return { plus, capabilities: plus ? premium : [] };
+      const plusUntil = await expiration(db, await identity(auth));
+      const plus = plusUntil > Date.now();
+      return { plus, plusUntil, capabilities: plus ? premium : [] };
     }
     @Post("webhooks/billing")
     webhook(@Headers("authorization") auth: string, @Body() body: unknown) {

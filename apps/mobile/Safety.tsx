@@ -61,7 +61,7 @@ export function Safety({
         {title("Take a break")}
         <Text>
           End this session. Please seek professional assessment before
-          exercising. During pregnancy or recent postpartum the demo cannot
+          exercising. During pregnancy or recent postpartum Gym Buddy cannot
           suggest a workout.
         </Text>
       </>
