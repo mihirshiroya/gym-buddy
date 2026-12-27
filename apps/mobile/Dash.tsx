@@ -34,7 +34,7 @@ import { palette as c } from "./theme";
 import { totals } from "../../packages/engine/food";
 import { habitKey, type Item } from "./Habits";
 import { kitchenKey, type Cloud } from "./cloud";
-import Local from "@react-native-async-storage/async-storage";
+import Local from "./local";
 export type Go = (screen: string) => void;
 export const tabs = ["Today", "Workout", "Quick add", "Discover", "Progress"];
 export function Dock({ screen, go }: { screen: string; go: Go }) {
@@ -398,7 +398,7 @@ export function Shortcuts({
             "Sync status",
             "Offline",
             CloudOff,
-            cloud?.pending + " pending changes",
+            cloud ? cloud.pending + " pending changes" : "Local session",
           )}
         </>
       );
@@ -432,7 +432,9 @@ export function Shortcuts({
         <>
           <Text style={ui.title}>{cloud?.pending ?? 0} pending</Text>
           <Text style={ui.body}>
-            Keep this device connected until all changes have synced.
+            {cloud
+              ? "Keep this device connected until all changes have synced."
+              : "Sign in to sync across devices."}
           </Text>
           {cloud && (
             <Action

@@ -13,7 +13,7 @@ import {
   Linking,
   TextInput,
 } from "react-native";
-import Storage from "@react-native-async-storage/async-storage";
+import Storage from "./local";
 import { habitKey } from "./Habits";
 import { reminder } from "./reminder";
 import { palette as c } from "./theme";

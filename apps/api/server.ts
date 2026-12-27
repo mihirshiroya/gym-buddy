@@ -1,3 +1,4 @@
+import { catalogue } from "./plans";
 import { visionInfo, recognize } from "./vision";
 import { recipes } from "../../packages/contracts/recipes";
 import { readFoods } from "./foods";
@@ -60,6 +61,10 @@ export async function start(port: number, authenticate = verify) {
   const products = readFoods();
   @Controller("v1")
   class Routes {
+    @Get("preview/exercises")
+    async previewExercises() {
+      return transaction(db, catalogue);
+    }
     @Get("meals/vision")
     async scanInfo(@Headers("authorization") auth: string) {
       await identity(auth);

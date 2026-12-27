@@ -30,7 +30,7 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 import { uid, type Cloud } from "./cloud";
-import Local from "@react-native-async-storage/async-storage";
+import Local from "./local";
 import { Daily, Head, Dock, WorkoutCard, Shortcuts, tabs } from "./Dash";
 import { Action, Tile, ui } from "./ui";
 import { Imports } from "./Imports";
@@ -39,7 +39,7 @@ import { reminder } from "./reminder";
 import { palette as c } from "./theme";
 
 import { generate } from "../../packages/engine";
-import { samples } from "../../packages/contracts/catalogue";
+import { samples, type Exercise } from "../../packages/contracts/catalogue";
 import { Plan, defaults } from "./Plan";
 const key = "gym-buddy.demo.v1";
 type Log = {
@@ -61,7 +61,9 @@ export default function App({
   cloud,
   status,
   exit,
+  guest,
 }: {
+  guest?: Exercise[];
   cloud?: Cloud;
   status?: string;
   exit?: () => void;
@@ -132,7 +134,7 @@ export default function App({
   const [swaps, swap] = useState<Record<number, string>>({});
   const [resume, restore] = useState(false);
   const [draftId, newDraft] = useState(uid);
-  const catalogue = cloud ? cloud.catalogue : samples;
+  const catalogue = cloud ? cloud.catalogue : (guest ?? samples);
   const catalogueVersion = JSON.stringify(catalogue);
   const draftKey = key + ".draft";
   useEffect(() => {
@@ -408,6 +410,19 @@ export default function App({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 17, gap: 13 }}
         >
+          {guest && exit && screen === "Today" && (
+            <View style={ui.box}>
+              <Text style={ui.small}>
+                Guest session · Entries disappear when you leave or reload.
+                Device reminders stay active until turned off.
+              </Text>
+              <Action
+                light
+                label="Exit guest and clear entries"
+                onPress={exit}
+              />
+            </View>
+          )}
           {![
             "Move",
             "Feedback",

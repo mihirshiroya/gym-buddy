@@ -25,7 +25,7 @@ import {
 } from "lucide-react-native";
 import { ui, Action, Tile, art } from "./ui";
 import { palette as c } from "./theme";
-import Local from "@react-native-async-storage/async-storage";
+import Local from "./local";
 import { kitchenKey, type Cloud, api } from "./cloud";
 import type { Item } from "./Habits";
 import {

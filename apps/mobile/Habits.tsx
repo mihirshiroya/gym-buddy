@@ -6,8 +6,8 @@ import { totals } from "../../packages/engine/food";
 import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
 import { Text, View, Pressable, TextInput } from "react-native";
-import { uid, type Cloud } from "./cloud";
-import Local from "@react-native-async-storage/async-storage";
+import { demo, uid, type Cloud } from "./cloud";
+import Local from "./local";
 import { palette as c } from "./theme";
 export type Item = {
   meal?: string;
@@ -154,7 +154,9 @@ export function Habits({
       <Text>
         {cloud
           ? "Private journal · Account sync"
-          : "Sample entries only · Saved on this device"}
+          : demo
+            ? "Sample entries only · Saved on this device"
+            : "Guest · Entries clear on exit or reload"}
       </Text>
       <Action label="Browse recipes" onPress={() => go("Discover")} />
       {cloud && (

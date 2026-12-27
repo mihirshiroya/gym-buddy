@@ -33,4 +33,4 @@ done
 # Each group has its own catalogue, accounts and loopback request budget.
 run_suite connected
 run_suite plus editor
-run_suite kitchen
+run_suite kitchen guest

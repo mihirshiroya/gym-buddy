@@ -1,3 +1,5 @@
+import Local, { clearGuest } from "./local";
+import type { Exercise } from "../../packages/contracts/catalogue";
 import React, { useEffect, useState } from "react";
 import {
   Pressable,
@@ -31,6 +33,7 @@ export function Connect() {
     Regular: DMSans_400Regular,
     Bold: DMSans_700Bold,
   });
+  const [guest, explore] = useState<Exercise[]>();
   const [intro, welcome] = useState(true),
     [plan, preview] = useState<Profile>();
   const [cloud, set] = useState<Cloud>(),
@@ -163,6 +166,19 @@ export function Connect() {
         }}
       />
     );
+  if (guest)
+    return (
+      <App
+        guest={guest}
+        exit={() => {
+          clearGuest();
+          explore(undefined);
+          preview(undefined);
+          welcome(true);
+          join(false);
+        }}
+      />
+    );
   if (intro && !busy)
     return (
       <Welcome
@@ -283,6 +299,43 @@ export function Connect() {
               <Text>Food and water journal</Text>
             </View>
           </>
+        )}
+        {joining && plan && !reset && (
+          <View style={ui.box}>
+            <Text style={ui.small}>
+              Try this plan without an account. Entries stay in memory until
+              exit or reload. No account sync.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              style={{ padding: 12 }}
+              onPress={async () => {
+                wait(true);
+                warn("");
+                try {
+                  const moves = await api<Exercise[]>("preview/exercises");
+                  clearGuest();
+                  await Local.setItem(
+                    "gym-buddy.demo.v1.profile",
+                    JSON.stringify(plan),
+                  );
+                  name("");
+                  secret("");
+                  birth("");
+                  train(false);
+                  food(false);
+                  explore(moves);
+                } catch {
+                  warn("Could not load the exercise library. Try again.");
+                } finally {
+                  wait(false);
+                }
+              }}
+            >
+              <Text style={ui.label}>Continue as guest</Text>
+            </Pressable>
+          </View>
         )}
         {!!error && <Text accessibilityRole="alert">{error}</Text>}
         <Pressable
