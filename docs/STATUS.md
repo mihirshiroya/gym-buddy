@@ -20,9 +20,25 @@ The default app uses the API. The signed-off production release is still pending
 | 14 | Browser-tested export and deletion, account controls, optional reminders, editor, configured support link, opt-in usage events with erasure | Physical notification delivery, processor deletion, retention and privacy review, staffed support |
 | 15 | Dependency audit, eight-user concurrency and rate-limit checks, isolated restore drill, connected browser suite and three bundle exports | Independent security review, production-scale load tests, legal and clinical approval, store credentials, native builds, closed beta and staged release |
 
+## Mobile prototype coverage
+
+The [prototype inventory](../prototype/FEATURES.md) groups 55 screen states. The Expo app uses shared forms, sheets and conditionally rendered views. Visual matching still needs an on-device comparison across the inventory. The inventory labels food and water as nine screens but lists eight names. Saved recipes and the filter sheet are separate states.
+
+| Flow | Where to verify in apps/mobile | Data and remaining checks |
+|---|---|---|
+| Getting started | Welcome and Connect cover the introduction, goals, experience, equipment, schedule, duration, screening, plan preview, reminders, registration, login and recovery. | Registration saves the plan with training consent. The guest path reads published exercises from GET /v1/preview/exercises. Guest entries stay in memory and disappear on exit or reload. Device reminders remain separate. |
+| Today and training | Dash, App, Plan, Library, Extras, CheckIn and Coach cover the dashboard, calendar, notifications, quick actions, workout, adaptation, readiness, exercise details, live sets, rest, review, completion and safety paths. | Training holds and member history use the API. Check reminders on physical hardware and review safety guidance before launch. |
+| Food and water | Kitchen, Scanner, Habits and FoodSearch cover discovery, filters, saved dishes, details, photo review, confirmation, journal, manual entry and water. | The 54 recipes and 44 ingredient estimates need nutrition and allergen review. Recent portions create independent entries. Member favourites and preferences sync with journal consent. |
+| Progress | App, Review, Buddy and Dash cover progress, history, weekly review, Plus trends and milestone sharing. | XP is calculated from training history. Skips earn nothing and each day is capped at 20 XP. The six visual stages represent activity only. |
+| Account | Dash, Plan, Privacy, Imports and Subscription cover profile, plan editing, health connections, consent, export, deletion, support, Plus, offers, restore, subscription and offline status. | Check live store products, exit_offer eligibility, restore, health permissions, support URL and offline recovery on release builds. |
+
+The exercise guides project an articulated 3D skeleton into native SVG. The development library has 31 movements. Production needs reviewed published exercises with matching titles for the corresponding guides. Verify the cue, movement, range and equipment for every guide before publishing. Arbitrary new exercises do not automatically get a simulation.
+
+Photo review works locally without a provider. For remote suggestions configure the server-only MEAL_VISION variables in .env.example with an HTTPS chat completions endpoint, model, provider name, token and a daily limit of 1–100. POST /v1/meals/vision requires authentication, journal consent and explicit approval for the named provider. Check the provider's data processing and retention terms before enabling it. The app requires review before logging estimates.
+
 ## Test boundaries
 
-scripts/connected.sh provisions a disposable PostgreSQL database. It tests the exported React Native web app against Nest using real signup and login. It also exercises the editor through a separate test account. The browser test advances the timer clock and simulates network loss. The PostgreSQL integration suite verifies identity isolation, consent, migrations, retry semantics, expiry, cascade deletion and catalogue permissions. Billing and AI tests simulate provider responses. No external charges, store submissions or model calls are part of these tests.
+scripts/connected.sh provisions disposable PostgreSQL databases for isolated browser suites. It tests the exported React Native web app against Nest using real signup and login. It also exercises the editor through a separate test account. The browser test advances the timer clock and simulates network loss. The PostgreSQL integration suite verifies identity isolation, consent, migrations, retry semantics, expiry, cascade deletion and catalogue permissions. Billing and AI tests simulate provider responses. No external charges, store submissions or model calls are part of these tests.
 
 Native bundles contain JavaScript and Hermes bytecode. They do not prove that Xcode or Gradle can produce signed binaries or that hardware permissions work. The release must remain private until the outstanding checks pass.
 
