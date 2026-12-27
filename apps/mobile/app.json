@@ -4,6 +4,14 @@
     "slug": "gym-buddy",
     "plugins": [
       "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Select a meal photo for your food journal.",
+          "cameraPermission": "Take a photo of your meal to review its ingredients.",
+          "microphonePermission": false
+        }
+      ],
       "expo-secure-store",
       [
         "expo-sqlite",

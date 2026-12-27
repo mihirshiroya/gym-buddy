@@ -1,3 +1,4 @@
+import { Scanner } from "./Scanner";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -361,7 +362,14 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
         </>
       ) : page === "Confirm meal" ? (
         <>
-          <Text style={ui.title}>Build a meal</Text>
+          <Scanner
+            cloud={cloud}
+            onParts={(p) => {
+              change(p);
+              size(1);
+            }}
+          />
+          <Text style={ui.head}>Confirm meal</Text>
           {details}
         </>
       ) : page === "Filters" ? (

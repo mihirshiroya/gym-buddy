@@ -1,3 +1,4 @@
+import { visionInfo, recognize } from "./vision";
 import { recipes } from "../../packages/contracts/recipes";
 import { readFoods } from "./foods";
 import { ConflictException } from "@nestjs/common";
@@ -59,6 +60,19 @@ export async function start(port: number, authenticate = verify) {
   const products = readFoods();
   @Controller("v1")
   class Routes {
+    @Get("meals/vision")
+    async scanInfo(@Headers("authorization") auth: string) {
+      await identity(auth);
+      return visionInfo();
+    }
+    @Post("meals/vision")
+    async scan(
+      @Headers("authorization") auth: string,
+      @Headers("idempotency-key") key: string,
+      @Body() body: unknown,
+    ) {
+      return recognize(db, await identity(auth), key, body);
+    }
     @Get("recipes") async recipesList(@Headers("authorization") auth: string) {
       await identity(auth);
       return recipes;

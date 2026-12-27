@@ -691,3 +691,75 @@ test("loopback load smoke: concurrent member snapshots, isolated retries and rat
     await db.end();
   }
 });
+
+import { recognize, visionInfo } from "./vision";
+test("meal analysis requires opt-in and nutrition consent, bounds provider data, stores no photos and enforces quota", async () => {
+  const db = connect(),
+    subject = randomUUID();
+  const config = {
+    MEAL_VISION_URL: "https://example.invalid",
+    MEAL_VISION_MODEL: "fixture",
+    MEAL_VISION_PROVIDER: "Test",
+    MEAL_VISION_TOKEN: "test",
+    MEAL_VISION_DAILY_LIMIT: "2",
+  };
+  const previous = Object.keys(config).map((k) => [k, process.env[k]] as const);
+  try {
+    Object.assign(process.env, config);
+    assert.equal(visionInfo().provider, "Test");
+    const image = { consent: true, provider: "Test", jpeg: "/9j/AA==" };
+    const provider = async () =>
+      Response.json({
+        choices: [{ message: { content: '[{"name":"Rice","grams":99}]' } }],
+      });
+    const key = randomUUID();
+    await db.query('INSERT INTO "Member"(subject) VALUES($1)', [subject]);
+    await assert.rejects(
+      recognize(db, subject, key, image, provider),
+      /Forbidden/,
+    );
+    await transaction(db, (c) =>
+      record(c, subject, randomUUID(), "consent", { nutrition: true }),
+    );
+    await assert.rejects(
+      recognize(db, subject, key, { ...image, consent: false }, provider),
+    );
+    assert.deepEqual(
+      (await recognize(db, subject, key, image, provider)).parts,
+      [{ name: "Rice", grams: 99 }],
+    );
+    await assert.rejects(
+      recognize(db, subject, key, image, provider),
+      /Conflict/,
+    );
+    await assert.rejects(
+      recognize(db, subject, randomUUID(), image, async () =>
+        Response.json({
+          choices: [
+            { message: { content: '[{"name":"unknown","grams":120}]' } },
+          ],
+        }),
+      ),
+      /Unavailable/,
+    );
+    await assert.rejects(
+      recognize(db, subject, randomUUID(), image, provider),
+      /limit/,
+    );
+    const rows = await db.query(
+      'SELECT data FROM "Entry" JOIN "Member" ON "Member".id="memberId" WHERE subject=$1 AND kind=$2',
+      [subject, "meal-scan"],
+    );
+    assert.deepEqual(
+      rows.rows.map((r) => r.data),
+      [{ provider: "Test" }, { provider: "Test" }],
+    );
+  } finally {
+    for (const [k, v] of previous) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await db.query('DELETE FROM "Member" WHERE subject=$1', [subject]);
+    await db.end();
+  }
+});
