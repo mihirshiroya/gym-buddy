@@ -130,13 +130,27 @@ export function Habits({
         log={async (item) => ready && (await save([item, ...items]))}
       />
     );
+  const adding = screen === "Add food";
+  const recent = Array.from(
+    new Map(
+      items
+        .filter((i) => i.name !== "Water")
+        .slice(0, 50)
+        .reverse()
+        .map((i) => [JSON.stringify([i.name, i.portion, i.parts, i.label]), i]),
+    ).values(),
+  )
+    .reverse()
+    .slice(0, 4);
   const invalid =
     macros.some((v) => v !== "") &&
     macros.some((v) => !/^\d{1,5}(\.\d{1,2})?$/.test(v) || +v > 10000);
   const [kcal, proteinG, carbsG, fatG] = macros.map(Number);
   return (
     <>
-      <Text style={{ fontSize: 36, fontWeight: "900" }}>Daily habits</Text>
+      <Text style={{ fontSize: 36, fontWeight: "900" }}>
+        {adding ? "Log a portion" : "Daily habits"}
+      </Text>
       <Text>
         {cloud
           ? "Private journal · Account sync"
@@ -157,7 +171,7 @@ export function Habits({
           }}
         />
       )}
-      {summary.count > 0 && (
+      {!adding && summary.count > 0 && (
         <View
           style={{
             gap: 10,
@@ -190,24 +204,26 @@ export function Habits({
         </View>
       )}
       {error && <Text accessibilityRole="alert">Storage unavailable</Text>}
-      <View
-        style={{
-          backgroundColor: c.iris,
-          borderRadius: 28,
-          padding: 20,
-          gap: 16,
-        }}
-      >
-        <Text style={{ fontSize: 22, fontWeight: "800" }}>Water today</Text>
-        <Text style={{ fontSize: 36, fontWeight: "900" }}>
-          {today.filter((i) => i.name === "Water" && i.portion === "250 ml")
-            .length * 250}{" "}
-          ml
-        </Text>
-        {button("Add a glass · 250 ml", () =>
-          save([{ name: "Water", portion: "250 ml", day }, ...items]),
-        )}
-      </View>
+      {!adding && (
+        <View
+          style={{
+            backgroundColor: c.iris,
+            borderRadius: 28,
+            padding: 20,
+            gap: 16,
+          }}
+        >
+          <Text style={{ fontSize: 22, fontWeight: "800" }}>Water today</Text>
+          <Text style={{ fontSize: 36, fontWeight: "900" }}>
+            {today.filter((i) => i.name === "Water" && i.portion === "250 ml")
+              .length * 250}{" "}
+            ml
+          </Text>
+          {button("Add a glass · 250 ml", () =>
+            save([{ name: "Water", portion: "250 ml", day }, ...items]),
+          )}
+        </View>
+      )}
       <View
         style={{
           backgroundColor: c.lime,
@@ -268,25 +284,29 @@ export function Habits({
         )}
         {button(
           "Log food",
-          () => {
-            save([
-              {
-                day,
-                meal,
-                name: name.trim(),
-                portion: portion.trim(),
-                label:
-                  label ??
-                  (macros[0]
-                    ? {
-                        source: "User label",
-                        productId: "manual",
-                        nutrients: { kcal, proteinG, carbsG, fatG },
-                      }
-                    : undefined),
-              },
-              ...items,
-            ]);
+          async () => {
+            if (
+              !(await save([
+                {
+                  day,
+                  meal,
+                  name: name.trim(),
+                  portion: portion.trim(),
+                  label:
+                    label ??
+                    (macros[0]
+                      ? {
+                          source: "User label",
+                          productId: "manual",
+                          nutrients: { kcal, proteinG, carbsG, fatG },
+                        }
+                      : undefined),
+                },
+                ...items,
+              ]))
+            )
+              return;
+            if (adding) return go("Habits");
             values(["", "", "", ""]);
             select(undefined);
             edit("");
@@ -295,31 +315,72 @@ export function Habits({
           !name.trim() || !portion.trim() || (!label && invalid),
         )}
       </View>
-      <Text style={{ fontWeight: "800" }}>Your entries</Text>
-      {items.map((item, i) => (
-        <Pressable
-          key={i}
-          accessibilityRole="button"
-          accessibilityLabel={"Remove " + item.name}
-          onPress={() => {
-            if (ready) save(items.filter((_, j) => j !== i));
-          }}
-          style={{ padding: 14, borderRadius: 18, backgroundColor: "white" }}
-        >
-          <Text>
-            {item.day} · {item.meal} {item.name} · {item.portion}
-            {item.label ? " · " + item.label.nutrients.kcal + " kcal" : ""}
-          </Text>
-          {item.parts && (
+      {adding ? (
+        recent.length > 0 && (
+          <View style={ui.box}>
+            <Text style={ui.head}>Recent portions</Text>
             <Text style={ui.small}>
-              {item.parts
-                .map((p) => p.name + " " + p.grams * (item.servings ?? 1) + "g")
-                .join(" · ")}
+              Repeat a serving for {meal.toLowerCase()} today.
             </Text>
-          )}
-          <Text style={{ marginTop: 6 }}>Remove</Text>
-        </Pressable>
-      ))}
+            {recent.map((item, i) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={"Repeat " + item.name}
+                disabled={!ready}
+                key={i}
+                style={{ paddingVertical: 10 }}
+                onPress={async () => {
+                  if (await save([{ ...item, id: uid(), day, meal }, ...items]))
+                    go("Habits");
+                }}
+              >
+                <Text style={ui.label}>＋ {item.name}</Text>
+                <Text style={ui.small}>
+                  {item.portion}
+                  {item.label
+                    ? " · " + item.label.nutrients.kcal + " kcal"
+                    : ""}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )
+      ) : (
+        <>
+          <Text style={{ fontWeight: "800" }}>Your entries</Text>
+          {items.map((item, i) => (
+            <Pressable
+              key={i}
+              accessibilityRole="button"
+              accessibilityLabel={"Remove " + item.name}
+              onPress={() => {
+                if (ready) save(items.filter((_, j) => j !== i));
+              }}
+              style={{
+                padding: 14,
+                borderRadius: 18,
+                backgroundColor: "white",
+              }}
+            >
+              <Text>
+                {item.day} · {item.meal} {item.name} · {item.portion}
+                {item.label ? " · " + item.label.nutrients.kcal + " kcal" : ""}
+              </Text>
+              {item.parts && (
+                <Text style={ui.small}>
+                  {item.parts
+                    .map(
+                      (p) =>
+                        p.name + " " + p.grams * (item.servings ?? 1) + "g",
+                    )
+                    .join(" · ")}
+                </Text>
+              )}
+              <Text style={{ marginTop: 6 }}>Remove</Text>
+            </Pressable>
+          ))}
+        </>
+      )}
     </>
   );
 }

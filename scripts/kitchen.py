@@ -54,6 +54,19 @@ with sync_playwright() as runner:
     page.get_by_text("Daily habits").wait_for()
     page.get_by_text("Synced",exact=True).first.wait_for()
     assert page.request.get(url+"/v1/sync",headers=token).json()["foods"][0]["label"]["nutrients"]["kcal"]==195
+    tab("Quick add")
+    tap("Log food")
+    page.get_by_label("Food",exact=True).fill("Lentil dal")
+    page.get_by_label("Portion",exact=True).fill("1 bowl")
+    tap("Log food")
+    page.get_by_text("Daily habits").wait_for()
+    tab("Quick add")
+    tap("Log food")
+    page.get_by_label("Repeat Lentil dal").click()
+    page.get_by_text("Daily habits").wait_for()
+    page.get_by_text("Synced",exact=True).first.wait_for()
+    entries=page.request.get(url+"/v1/sync",headers=token).json()["foods"]
+    assert len({i["id"] for i in entries if i["name"]=="Lentil dal"})==2
     tab("Today")
     tap("Move library")
     page.get_by_label("Search moves").fill("Dumbbell curl")
