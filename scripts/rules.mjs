@@ -290,3 +290,32 @@ test("only labelled portions contribute to journal nutrient totals", () => {
   });
   assert.equal(totals([{}]).count, 0);
 });
+
+import { evolution, patterns, pose } from "../packages/engine/rig.ts";
+test("mascot credits activity once per day and caps variety, never rewards skipped sessions", () => {
+  const l = {
+    date: "Monday",
+    minutes: 5,
+    sets: samples.map((e) => ({ move: e.title })),
+  };
+  assert.equal(
+    evolution([l, l, { ...l, date: "Tuesday", outcome: "skipped" }]).xp,
+    20,
+  );
+  assert.equal(evolution([{ ...l, minutes: 0, sets: [] }]).xp, 0);
+  assert.equal(
+    evolution(Array.from({ length: 50 }, (_, date) => ({ ...l, date }))).level,
+    5,
+  );
+});
+test("every built-in movement has finite 3D joint positions at all levels", () => {
+  for (const e of samples) {
+    assert.ok(Object.hasOwn(patterns, e.title), e.title);
+    for (let level = 0; level < 6; level++)
+      for (let i = 0; i < 24; i++) {
+        const p = pose(patterns[e.title], i / 24, level, e.seated);
+        for (const l of p.limbs)
+          assert.ok(Object.values(l).flat().every(Number.isFinite));
+      }
+  }
+});

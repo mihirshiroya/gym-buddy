@@ -35,7 +35,15 @@ export function generate(p: Profile, list: Exercise[], s: Screen) {
       )
     : [];
   const rank = (e: Exercise) =>
-    e.pattern === p.goal ? 0 : e.pattern === "mobility" ? 1 : 2;
+    e.pattern === p.goal
+      ? e.equipment === "weights"
+        ? -2
+        : e.equipment === "band"
+          ? -1
+          : 0
+      : e.pattern === "mobility"
+        ? 1
+        : 2;
   eligible.sort(
     (a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );

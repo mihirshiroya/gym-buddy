@@ -1,8 +1,11 @@
+import { Buddy } from "./Buddy";
+import { Action, ui } from "./ui";
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({ catalogue }: { catalogue: Exercise[] }) {
+  const [selected, preview] = useState<Exercise>();
   const [query, search] = useState(""),
     [seated, toggle] = useState(false);
   const results = catalogue.filter(
@@ -15,6 +18,20 @@ export function Library({ catalogue }: { catalogue: Exercise[] }) {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  if (selected)
+    return (
+      <>
+        <Text style={ui.title}>{selected.title}</Text>
+        <Buddy
+          name={selected.title}
+          equipment={selected.equipment}
+          seated={selected.seated}
+        />
+        <Text style={ui.body}>{selected.cue}</Text>
+        <Text style={ui.small}>{selected.regression}</Text>
+        <Action label="Back to exercises" onPress={() => preview(undefined)} />
+      </>
+    );
   return (
     <>
       <Text style={{ fontSize: 32, fontWeight: "900" }}>Move library</Text>
@@ -58,7 +75,11 @@ export function Library({ catalogue }: { catalogue: Exercise[] }) {
             {e.region} · {e.pattern} · {e.equipment}
           </Text>
           <Text>{e.cue}</Text>
-          <Text>{e.regression}</Text>
+          <Action
+            light
+            label={"View · " + e.title}
+            onPress={() => preview(e)}
+          />
         </View>
       ))}
     </>

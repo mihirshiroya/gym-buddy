@@ -101,8 +101,15 @@ export function Plan({
         )}
       </View>
       {choice("Seated only", p.seated, { seated: !p.seated })}
+      {choice("Gym weights available", p.equipment.includes("weights"), {
+        equipment: p.equipment.includes("weights")
+          ? p.equipment.filter((x) => x !== "weights")
+          : [...p.equipment, "weights"],
+      })}
       {choice("Resistance band available", p.equipment.includes("band"), {
-        equipment: p.equipment.length > 1 ? ["none"] : ["none", "band"],
+        equipment: p.equipment.includes("band")
+          ? p.equipment.filter((x) => x !== "band")
+          : [...p.equipment, "band"],
       })}
     </>
   );

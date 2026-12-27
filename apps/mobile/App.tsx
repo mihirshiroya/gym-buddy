@@ -1,3 +1,5 @@
+import { Buddy } from "./Buddy";
+import { evolution } from "../../packages/engine/rig";
 import { api as sendUsage } from "./cloud";
 import { nextTarget } from "../../packages/engine/recovery";
 import { CheckIn } from "./CheckIn";
@@ -309,6 +311,7 @@ export default function App({
     rememberScreen(previous.slice(0, -1));
     display(target);
   }
+  const buddy = evolution(logs);
   const sessions = logs.filter(
     (l) => l.outcome !== "skipped" && week.map(date).includes(l.date),
   );
@@ -625,6 +628,24 @@ export default function App({
                   {logs.filter((l) => l.outcome !== "skipped").length} sessions
                 </Text>
               </View>
+              {["Progress", "Complete"].includes(screen) && (
+                <View style={ui.box}>
+                  <Text style={ui.head}>
+                    Meet Buddy · Level {buddy.level + 1}
+                  </Text>
+                  <Buddy level={buddy.level} />
+                  <Text style={ui.label}>
+                    {buddy.xp} XP ·{" "}
+                    {buddy.next
+                      ? buddy.next - buddy.xp + " to next level"
+                      : "Top level"}
+                  </Text>
+                  <Text style={ui.small}>
+                    10 XP per active day, plus 2 for each different move logged,
+                    up to five. Rest days keep your progress.
+                  </Text>
+                </View>
+              )}
               <Review
                 end={cloud?.plus ? date(today) : undefined}
                 logs={logs}
@@ -816,6 +837,13 @@ export default function App({
                   <Text style={s.small}>MOVE {index + 1} / 3</Text>
                   <Text style={s.h}>{move.title}</Text>
                   <Text style={s.detail}>{move.cue}</Text>
+                  <Buddy
+                    key={move.id}
+                    name={move.title}
+                    seated={move.seated}
+                    equipment={move.equipment}
+                    level={buddy.level}
+                  />
                   {screen === "Move" && (
                     <>
                       <View style={[s.card, { backgroundColor: move.color }]}>
