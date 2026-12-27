@@ -11,3 +11,17 @@ This isolated interactive design uses synthetic data. It does not change apps/mo
 | Retention | Adapt a busy day, review the week, save recipes, set reminders and resume the routine. | Evaluate repeat workouts and reminder opt-outs. Do not transmit health data in product analytics. |
 
 The supplied visual reference informs the apricot palette, segmented energy gauge, ingredient photography, rounded surfaces and dark navigation. Scan results and nutrient values are examples that require confirmation. Founder, advertising and hiring chapters do not define mobile features.
+
+## Screen inventory
+
+| Flow | Screens | What to try |
+|---|---|---|
+| Getting started · 12 | Welcome, Goals, Experience, Equipment, Schedule, Time, Safety, Plan preview, Reminders, Create account, Sign in, Recovery code | Choose endurance, no equipment, two days and ten minutes. Review the proposed days and exercises. Skip reminders and continue as a guest. |
+| Today and training · 17 | Dashboard, Calendar, Notifications, Quick add, Workout, Adapt, Readiness, Exercises, Movement, Session, Rest, Session review, Complete, Pain report, Training paused, Urgent help, Coach | Shorten a workout, swap a movement, log sets, finish and review effort. The pain path offers a simulated training pause. |
+| Food and water · 8 | Discover, Recipe, Saved, Meal scan, Confirm meal, Journal, Add food, Water | Search and star a recipe. Try the sample scan, remove ingredients and adjust servings before confirming. Undo a journal entry or glass of water. |
+| Progress · 5 | Progress, History, Weekly review, Trends, Share | Review the sample week, compare set counts and prepare a private milestone preview. |
+| Account and Plus · 13 | Profile, Edit plan, Health data, Privacy, Export, Delete account, Support, Plus, Offer, Restore, Subscription, Offline | Inspect consent choices, download a sample JSON export, compare billing periods, decline an offer and reset the session. |
+
+## Prototype boundaries
+
+The screen index intentionally allows direct inspection of routes, including premium screens. It is not access control. Authentication, health permissions, safety review, subscription status, notifications, coaching and sync are simulated. The daily energy number responds to meal edits. The macro bars, historical sessions and weekly charts use illustrative fixtures. No image recognition, clinical recommendations, real sharing, payment, cloud storage or device integration occurs here.
