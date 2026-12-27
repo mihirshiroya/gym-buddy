@@ -30,7 +30,9 @@ import { palette as c } from "./theme";
 import { Safety } from "./Safety";
 import { reminder } from "./reminder";
 import { defaults } from "./Plan";
-import type { Profile } from "../../packages/engine";
+import { api } from "./cloud";
+import type { Exercise } from "../../packages/contracts/catalogue";
+import { generate, type Profile } from "../../packages/engine";
 const steps = [
   [
     "What brings you here?",
@@ -89,6 +91,25 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
     days: days + 2,
     minutes: [10, 20, 30, 45][length],
   };
+  const [library, load] = useState<Exercise[]>();
+  const [failed, fail] = useState(false);
+  function preview() {
+    to(6);
+    fail(false);
+    load(undefined);
+    api<Exercise[]>("preview/exercises")
+      .then(load)
+      .catch(() => fail(true));
+  }
+  const moves = generate(profile, library ?? [], {
+    positive: false,
+    pregnancy: false,
+    emergency: false,
+    severity: 0,
+    limited: false,
+    sudden: false,
+    region: "",
+  }).moves;
   const q = steps[step];
   return (
     <SafeAreaView
@@ -246,7 +267,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
               <Safety
                 state={blocked || "Safety"}
                 change={(s) => stop(s === "Pregnancy" ? "Blocked" : s)}
-                begin={() => to(6)}
+                begin={preview}
               />
             ) : step === 6 ? (
               <>
@@ -256,7 +277,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 </Text>
                 <Image
                   source={equipment === 2 ? art.gym : art.run}
-                  style={{ width: "100%", height: 200, borderRadius: 24 }}
+                  style={{ width: "100%", height: 142, borderRadius: 24 }}
                 />
                 <View style={ui.box}>
                   <Text style={ui.head}>{profile.days} days a week</Text>
@@ -270,10 +291,34 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                     ).join(" · ")}{" "}
                     · {profile.minutes} minutes
                   </Text>
-                  <Text style={ui.body}>
-                    Your exercises will be selected from available sessions when
-                    you enable training.
-                  </Text>
+                  {moves.length ? (
+                    moves.map((move, i) => (
+                      <View style={ui.row} key={move.id}>
+                        <Text style={ui.small}>0{i + 1}</Text>
+                        <Text style={[ui.label, { flex: 1 }]}>
+                          {move.title}
+                        </Text>
+                        <Text style={ui.small}>
+                          {move.equipment === "none"
+                            ? "Bodyweight"
+                            : move.equipment}
+                        </Text>
+                      </View>
+                    ))
+                  ) : failed ? (
+                    <>
+                      <Text accessibilityRole="alert">
+                        Unable to load your session.
+                      </Text>
+                      <Action label="Retry preview" light onPress={preview} />
+                    </>
+                  ) : (
+                    <Text style={ui.small}>
+                      {library
+                        ? "No compatible session is published yet. You can still use the journal."
+                        : "Finding compatible exercises…"}
+                    </Text>
+                  )}
                 </View>
                 <Action label="Use this plan" onPress={() => to(7)} />
                 <Action label="Adjust answers" light onPress={() => to(0)} />

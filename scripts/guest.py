@@ -26,6 +26,7 @@ with sync_playwright() as runner:
             tap(answer)
             tap("Continue")
         tap("18+ and safe to exercise")
+        page.get_by_text("Bodyweight",exact=True).first.wait_for()
         tap("Use this plan")
         tap("Maybe later")
         tap("Continue as guest")
