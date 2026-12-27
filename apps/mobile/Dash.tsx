@@ -27,11 +27,11 @@ import {
   History,
   Activity,
 } from "lucide-react-native";
-import Svg, { Rect } from "react-native-svg";
+import { Energy } from "./Energy";
 import { LinearGradient } from "expo-linear-gradient";
 import { ui, art, Action, Tile } from "./ui";
 import { palette as c } from "./theme";
-import { totals } from "../../packages/engine/food";
+
 import { habitKey, type Item } from "./Habits";
 import { kitchenKey, type Cloud } from "./cloud";
 import Local from "./local";
@@ -124,92 +124,6 @@ export function Head({
         <R color={c.ink} size={21} />
       </Pressable>
     </View>
-  );
-}
-export function Energy({
-  items,
-  day,
-  go,
-  goal,
-}: {
-  items: Item[];
-  day: string;
-  go: Go;
-  goal?: number;
-}) {
-  const sum = totals(items);
-  return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open journal"
-        onPress={() => go("Habits")}
-        style={{ aspectRatio: 340 / 193, width: "100%" }}
-      >
-        <Svg viewBox="0 0 340 193" width="100%" height="100%">
-          {Array.from({ length: 14 }, (_, i) => (
-            <Rect
-              key={i}
-              x={155}
-              y={5}
-              width={30}
-              height={58}
-              rx={10}
-              transform={"rotate(" + (-91 + i * 14) + " 170 172)"}
-              fill={
-                goal && i < Math.round((sum.kcal * 14) / goal)
-                  ? c.lime
-                  : "#e8e3d8"
-              }
-            />
-          ))}
-        </Svg>
-        <View
-          style={{
-            position: "absolute",
-            bottom: 3,
-            alignSelf: "center",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
-          <Zap color={c.lime} fill={c.lime} size={17} />
-          <Text style={ui.small}>{day}</Text>
-          <Text style={[ui.head, { fontSize: 26 }]}>
-            {Math.round(sum.kcal)} kcal
-          </Text>
-          <Text style={[ui.small, { color: "#a6461c" }]}>
-            {goal ? "Goal " + goal + " kcal" : "Labelled meals"}
-          </Text>
-        </View>
-      </Pressable>
-      <View style={[ui.box, ui.row]}>
-        {[
-          ["Protein", sum.proteinG],
-          ["Carbs", sum.carbsG],
-          ["Fat", sum.fatG],
-        ].map(([key, v]) => (
-          <View key={key} style={{ flex: 1, gap: 4 }}>
-            <Text style={ui.small}>{key}</Text>
-            <Text style={ui.label}>{Math.round(+v)} g</Text>
-            <View
-              style={{ height: 5, backgroundColor: "#ebe8e1", borderRadius: 5 }}
-            >
-              <View
-                style={{
-                  backgroundColor: c.lime,
-                  borderRadius: 5,
-                  height: 5,
-                  width: ((100 * +v) /
-                    Math.max(1, sum.proteinG + sum.carbsG + sum.fatG) +
-                    "%") as `${number}%`,
-                }}
-              />
-            </View>
-          </View>
-        ))}
-      </View>
-    </>
   );
 }
 export function WorkoutCard({

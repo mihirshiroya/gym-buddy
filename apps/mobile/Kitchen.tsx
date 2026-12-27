@@ -141,6 +141,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
     [page, open] = useState(scan ? "Confirm meal" : "Discover"),
     [limit, more] = useState(8),
     [goal, target] = useState(""),
+    [diet, selectDiet] = useState("All"),
     [excluded, exclude] = useState(""),
     [dish, choose] = useState<Recipe>(),
     [parts, change] = useState<Portion[]>([]),
@@ -356,6 +357,10 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
           <Text style={ui.small}>
             Serving illustration · {dish.minutes} min
           </Text>
+          <Text style={ui.head}>Ingredients</Text>
+          <Text style={ui.body}>
+            {dish.parts.map((p) => p.name + " · " + p.grams + " g").join(", ")}
+          </Text>
           <Text style={ui.head}>Method</Text>
           <Text style={ui.body}>{dish.method}</Text>
           {details}
@@ -380,8 +385,8 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
             <Tile
               key={s}
               label={s}
-              selected={pref.diet === s}
-              onPress={() => update({ ...pref, diet: s })}
+              selected={diet === s}
+              onPress={() => selectDiet(s)}
             />
           ))}
           <Text style={ui.label}>Exclude ingredients</Text>
@@ -415,6 +420,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
               if (
                 await save({
                   ...pref,
+                  diet,
                   goal: goal ? +goal : undefined,
                   exclude: excluded
                     .split(",")
@@ -427,6 +433,11 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                 open("Discover");
               }
             }}
+          />
+          <Action
+            label="Cancel filters"
+            light
+            onPress={() => open("Discover")}
           />
         </>
       ) : (
@@ -508,7 +519,14 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
             <Text style={ui.head}>
               {page === "Saved" ? "Saved" : "Recipes"} · {visible.length}
             </Text>
-            <Pressable onPress={() => open("Filters")}>
+            <Pressable
+              onPress={() => {
+                selectDiet(pref.diet);
+                target(String(pref.goal ?? ""));
+                exclude(pref.exclude.join(", "));
+                open("Filters");
+              }}
+            >
               <Text style={ui.label}>Filters</Text>
             </Pressable>
           </View>

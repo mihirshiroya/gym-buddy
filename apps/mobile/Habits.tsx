@@ -2,7 +2,8 @@ import type { Nutrition } from "../../packages/contracts/foods";
 import { Kitchen, Options, meals } from "./Kitchen";
 import type { Portion } from "../../packages/contracts/recipes";
 import { ui, Action } from "./ui";
-import { totals } from "../../packages/engine/food";
+import { Energy } from "./Energy";
+import { kitchenKey } from "./cloud";
 import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
 import { Text, View, Pressable, TextInput } from "react-native";
@@ -34,7 +35,8 @@ export function Habits({
   const [meal, slot] = useState("Lunch"),
     [macros, values] = useState(["", "", "", ""]);
   const [label, select] = useState<Item["label"]>();
-  const [visible, reveal] = useState(false);
+  const [goal, setGoal] = useState<number>();
+  const [removing, confirm] = useState<Item>();
   const Storage = cloud ?? Local;
   const [items, show] = useState<Item[]>([]),
     [ready, enable] = useState(false),
@@ -42,6 +44,9 @@ export function Habits({
     [name, edit] = useState(""),
     [portion, size] = useState("");
   useEffect(() => {
+    Storage.getItem(kitchenKey)
+      .then((v) => setGoal(JSON.parse(v ?? "null")?.goal))
+      .catch(() => setGoal(undefined));
     Storage.getItem(habitKey)
       .then((v) => {
         show(JSON.parse(v ?? "[]"));
@@ -64,8 +69,31 @@ export function Habits({
       enable(true);
     }
   }
+  const removal = (item: Item) =>
+    removing === item ? (
+      <>
+        <Action
+          disabled={!ready}
+          label="Confirm removal"
+          onPress={async () => {
+            if (await save(items.filter((entry) => entry !== item)))
+              confirm(undefined);
+          }}
+        />
+        <Action light label="Keep meal" onPress={() => confirm(undefined)} />
+      </>
+    ) : (
+      <Pressable
+        style={{ paddingVertical: 10 }}
+        accessibilityRole="button"
+        accessibilityLabel={"Remove " + item.name}
+        onPress={() => confirm(item)}
+      >
+        <Text style={ui.small}>Remove</Text>
+      </Pressable>
+    );
   const today = items.filter((i) => i.day === day);
-  const summary = totals(today);
+
   const button = (label: string, action: () => void, disabled = false) => (
     <Pressable
       accessibilityRole="button"
@@ -103,6 +131,19 @@ export function Habits({
     return (
       <>
         <Text style={ui.title}>{water.length * 250} ml</Text>
+        <View style={ui.row}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: 96,
+                borderRadius: 16,
+                backgroundColor: i < water.length ? c.lime : "#e6e0d6",
+              }}
+            />
+          ))}
+        </View>
         <Text style={ui.body}>{water.length} glasses today · 250 ml each</Text>
         <Action
           disabled={!ready}
@@ -117,6 +158,7 @@ export function Habits({
           label="Undo a glass"
           onPress={() => save(items.filter((i) => i !== water[0]))}
         />
+        <Action label="Done" light onPress={() => go("Today")} />
         {error && <Text>Unable to save.</Text>}
       </>
     );
@@ -158,6 +200,50 @@ export function Habits({
             ? "Sample entries only · Saved on this device"
             : "Guest · Entries clear on exit or reload"}
       </Text>
+      {!adding && (
+        <>
+          <Energy journal day={day} goal={goal} items={today} go={go} />
+          <View style={ui.row}>
+            <Text style={ui.head}>Today’s meals</Text>
+            <Action label="Add food" light onPress={() => go("Add food")} />
+          </View>
+          {!today.some((i) => i.name !== "Water") && (
+            <Text style={ui.small}>Your first meal will appear here.</Text>
+          )}
+          {items.map((item, i) =>
+            item.day !== day || item.name === "Water" ? null : (
+              <View key={item.id ?? i} style={ui.box}>
+                <View style={ui.row}>
+                  <Text style={[ui.label, { flex: 1 }]}>{item.name}</Text>
+                  {item.label && (
+                    <Text style={ui.head}>
+                      {Math.round(item.label.nutrients.kcal)} kcal
+                    </Text>
+                  )}
+                </View>
+                <Text style={ui.small}>
+                  {item.meal} · {item.portion}
+                </Text>
+                {item.parts && (
+                  <Text style={ui.small}>
+                    {item.parts
+                      .map(
+                        (p) =>
+                          p.name +
+                          " " +
+                          +(p.grams * (item.servings ?? 1)).toFixed(1) +
+                          "g",
+                      )
+                      .join(" · ")}
+                  </Text>
+                )}
+                {removal(item)}
+              </View>
+            ),
+          )}
+          <Action label="Scan a meal" onPress={() => go("Meal scan")} />
+        </>
+      )}
       <Action label="Browse recipes" onPress={() => go("Discover")} />
       {cloud && (
         <FoodSearch
@@ -172,38 +258,6 @@ export function Habits({
             size(p.portion);
           }}
         />
-      )}
-      {!adding && summary.count > 0 && (
-        <View
-          style={{
-            gap: 10,
-            backgroundColor: "white",
-            borderRadius: 20,
-            padding: 16,
-          }}
-        >
-          {button(
-            visible ? "Hide nutrients" : "Show nutrients for logged portions",
-            () => reveal(!visible),
-          )}
-          {visible && (
-            <>
-              <Text style={{ fontWeight: "800" }}>
-                Today · {summary.count} labelled{" "}
-                {summary.count === 1 ? "portion" : "portions"} only
-              </Text>
-              <Text>
-                {Math.round(summary.kcal)} kcal · {summary.proteinG.toFixed(1)}{" "}
-                g protein · {summary.carbsG.toFixed(1)} g carbs ·{" "}
-                {summary.fatG.toFixed(1)} g fat
-              </Text>
-              <Text>
-                Unlabelled and edited portions are excluded. These totals
-                describe logged portions.
-              </Text>
-            </>
-          )}
-        </View>
       )}
       {error && <Text accessibilityRole="alert">Storage unavailable</Text>}
       {!adding && (
@@ -221,6 +275,7 @@ export function Habits({
               .length * 250}{" "}
             ml
           </Text>
+          <Action label="Manage water" light onPress={() => go("Water")} />
           {button("Add a glass · 250 ml", () =>
             save([{ name: "Water", portion: "250 ml", day }, ...items]),
           )}
@@ -349,38 +404,20 @@ export function Habits({
         )
       ) : (
         <>
-          <Text style={{ fontWeight: "800" }}>Your entries</Text>
-          {items.map((item, i) => (
-            <Pressable
-              key={i}
-              accessibilityRole="button"
-              accessibilityLabel={"Remove " + item.name}
-              onPress={() => {
-                if (ready) save(items.filter((_, j) => j !== i));
-              }}
-              style={{
-                padding: 14,
-                borderRadius: 18,
-                backgroundColor: "white",
-              }}
-            >
-              <Text>
-                {item.day} · {item.meal} {item.name} · {item.portion}
-                {item.label ? " · " + item.label.nutrients.kcal + " kcal" : ""}
-              </Text>
-              {item.parts && (
-                <Text style={ui.small}>
-                  {item.parts
-                    .map(
-                      (p) =>
-                        p.name + " " + p.grams * (item.servings ?? 1) + "g",
-                    )
-                    .join(" · ")}
+          {items.map((item, i) =>
+            item.day === day ? null : (
+              <View style={ui.box} key={item.id ?? i}>
+                <Text style={ui.label}>
+                  {item.day} · {item.name}
                 </Text>
-              )}
-              <Text style={{ marginTop: 6 }}>Remove</Text>
-            </Pressable>
-          ))}
+                <Text style={ui.body}>
+                  {item.portion}{" "}
+                  {item.label ? item.label.nutrients.kcal + " kcal" : ""}
+                </Text>
+                {removal(item)}
+              </View>
+            ),
+          )}
         </>
       )}
     </>

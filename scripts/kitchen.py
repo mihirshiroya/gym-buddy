@@ -67,6 +67,14 @@ with sync_playwright() as runner:
     page.get_by_text("Synced",exact=True).first.wait_for()
     entries=page.request.get(url+"/v1/sync",headers=token).json()["foods"]
     assert len({i["id"] for i in entries if i["name"]=="Lentil dal"})==2
+    page.get_by_label("Remove Lentil dal").first.click()
+    tap("Keep meal")
+    assert page.get_by_label("Remove Lentil dal").count()==2
+    page.get_by_label("Remove Lentil dal").first.click()
+    tap("Confirm removal")
+    page.get_by_text("Synced",exact=True).first.wait_for()
+    entries=page.request.get(url+"/v1/sync",headers=token).json()["foods"]
+    assert sum(i["name"]=="Lentil dal" for i in entries)==1
     tab("Today")
     tap("Move library")
     page.get_by_label("Search moves").fill("Dumbbell curl")
