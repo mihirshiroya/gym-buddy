@@ -35,6 +35,8 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
+import {colors,athlete} from "../apps/mobile/design";
+Object.entries(colors).forEach(([name,value])=>document.documentElement.style.setProperty("--"+name,value));
 import run from "./art/run.webp";
 import gym from "./art/gym.webp";
 import bowl from "./art/bowl.webp";
@@ -219,7 +221,8 @@ function Welcome() {
   const { go } = useGym(),
     [slide, change] = useState(0);
   return (
-    <section className="welcome">
+    <section className={"welcome"+(slide===0?" opening":"")}>
+      {!slide&&<div className="duo"><svg viewBox="0 0 210 124" aria-hidden="true"><path d={athlete}/><path transform="translate(210 0) scale(-1 1)" d={athlete}/></svg><b>Gym Buddy</b></div>}
       <img
         src={[run, gym, bowl][slide]}
         alt={
@@ -366,14 +369,14 @@ function Phone({ name, ctx }) {
         </div>
         {main && (
           <nav>
-            {tabs.map(([n, I]) => (
+            {tabs.map(([n, I],index) => (
               <button
                 key={n}
                 aria-label={n}
                 className={name === n ? "active" : ""}
                 onClick={() => ctx.go(n)}
               >
-                <I />
+                <I />{index!==2&&<span>{["Today","Train","","Discover","Progress"][index]}</span>}
               </button>
             ))}
           </nav>

@@ -2,13 +2,13 @@
   font:
     16px "DM Sans Variable",
     sans-serif;
-  --ink: #252423;
-  --bg: #f5f2ec;
-  --orange: #ffa16d;
-  --accent: #ad4515;
-  --dim: #716f69;
+  --ink: var(--text);
+  --bg: var(--canvas);
+  color-scheme: dark;
+  --accent: var(--lime);
+  --dim: var(--muted);
   color: var(--ink);
-  background: #d1c8bf;
+  background: var(--canvas);
 }
 * {
   box-sizing: border-box;
@@ -49,7 +49,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #ce652e;
+  outline: 3px solid var(--lime);
   outline-offset: -3px;
 }
 svg {
@@ -121,13 +121,13 @@ summary {
   letter-spacing: -1px;
 }
 .brand i {
-  background: var(--ink);
-  color: var(--orange);
+  background: var(--surface);
+  color: var(--lime);
   border-radius: 14px;
 }
 .tools button {
   padding: 10px 15px;
-  background: #ffffff65;
+  background: var(--raised);
   border-radius: 30px;
   font-size: 14px;
   font-weight: 580;
@@ -199,10 +199,10 @@ main {
   display: none;
 }
 .main {
-  background: var(--ink);
+  background: var(--surface);
 }
 .main .content {
-  background: linear-gradient(168deg, var(--bg) 76%, #ffdfc9 105%);
+  background: linear-gradient(168deg, var(--bg) 76%, var(--shade) 105%);
   border-radius: 0 0 32px 32px;
   padding-bottom: 15px;
 }
@@ -219,7 +219,7 @@ i {
   width: 46px;
   height: 46px;
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   font-style: normal;
   flex: none;
 }
@@ -228,13 +228,13 @@ nav button {
   background: none;
 }
 nav .active {
-  color: var(--orange);
+  color: var(--lime);
 }
 nav .active svg {
   stroke-width: 2.75;
 }
 nav button:nth-child(3) {
-  background: var(--orange);
+  background: var(--lime);
   color: var(--ink);
   width: 56px;
   height: 54px;
@@ -257,7 +257,7 @@ header b {
   font-weight: 580;
 }
 .card {
-  background: white;
+  background: var(--surface);
   padding: 16px;
   border-radius: 23px;
   width: 100%;
@@ -291,16 +291,16 @@ header b {
   width: 18px;
 }
 .chosen {
-  box-shadow: inset 0 0 0 2px var(--orange);
-  background: #fff7f0;
+  box-shadow: inset 0 0 0 2px var(--lime);
+  background: var(--shade);
 }
 .chosen i,
 .peach {
-  background: var(--orange);
+  background: var(--lime);
 }
 .cta {
   justify-content: center;
-  background: var(--ink);
+  background: var(--surface);
   color: white;
   width: 100%;
   min-height: 54px;
@@ -309,7 +309,7 @@ header b {
   padding: 12px;
 }
 .pale {
-  background: #e9e5dc;
+  background: var(--raised);
   color: var(--ink);
 }
 .fill {
@@ -379,7 +379,7 @@ header b {
 .dots button:after {
   content: "";
   display: block;
-  background: #d2cfc7;
+  background: var(--line);
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -417,11 +417,11 @@ aside section button {
   display: flex;
   justify-content: space-between;
   padding: 12px;
-  border-bottom: 1px solid #ded8d1;
+  border-bottom: 1px solid var(--line);
 }
 aside section button:hover,
 .current {
-  background: #ffe1ca;
+  background: var(--shade);
 }
 progress {
   height: 9px;
@@ -429,20 +429,20 @@ progress {
   border: 0;
   border-radius: 20px;
   overflow: hidden;
-  accent-color: var(--orange);
+  accent-color: var(--lime);
 }
 progress::-webkit-progress-bar {
-  background: #ddd9cf;
+  background: var(--line);
 }
 progress::-webkit-progress-value {
-  background: var(--orange);
+  background: var(--lime);
 }
 input,
 textarea,
 select {
   width: 100%;
   min-width: 0;
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
   padding: 15px;
 }
@@ -459,12 +459,12 @@ label {
 .chips button {
   white-space: nowrap;
   padding: 12px 15px;
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
   font-size: 14px;
 }
 .chips button.on {
-  background: var(--ink);
+  background: var(--surface);
   color: white;
 }
 .art {
@@ -499,7 +499,7 @@ label {
   .tools button {
     padding: 7px 10px;
     font-size: 12px;
-    background: white;
+    background: var(--surface);
   }
   main {
     height: calc(100dvh - 43px);
@@ -534,7 +534,7 @@ label {
 }
 .dot:after {
   content: "";
-  background: var(--orange);
+  background: var(--lime);
   position: absolute;
   top: 10px;
   right: 12px;
@@ -574,7 +574,7 @@ label {
   font-weight: 570;
 }
 .stats {
-  background: white;
+  background: var(--surface);
   padding: 13px 18px;
   border-radius: 21px;
 }
@@ -589,7 +589,7 @@ label {
   width: 100%;
 }
 .add {
-  background: #e9e5db;
+  background: var(--raised);
   border-radius: 16px;
   height: 42px;
   display: grid;
@@ -623,7 +623,7 @@ label {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: #ffb88d;
+  color: var(--lime);
 }
 .training h2 {
   width: 165px;
@@ -636,7 +636,7 @@ label {
   position: absolute;
   right: 14px;
   bottom: 14px;
-  background: var(--orange);
+  background: var(--lime);
   color: var(--ink);
   border-radius: 50%;
   width: 40px;
@@ -650,17 +650,17 @@ label {
   height: 27px;
   width: 7px;
   border-radius: 4px;
-  background: #e5e1dc;
+  background: var(--line);
 }
 .drops .full {
-  background: var(--orange);
+  background: var(--lime);
 }
 .search {
   display: flex;
   flex: 1;
   align-items: center;
   padding-left: 15px;
-  background: white;
+  background: var(--surface);
   border-radius: 17px;
 }
 .cats {
@@ -675,25 +675,25 @@ label {
 }
 .cats i {
   display: grid;
-  background: white;
+  background: var(--surface);
   width: 100%;
   height: 58px;
   margin-bottom: 6px;
 }
 .cats svg {
-  stroke: #39332c;
-  fill: #fbd3a4;
+  stroke: var(--text);
+  fill: var(--shade);
   width: 29px;
   height: 29px;
 }
 .cats button:nth-child(2) svg {
-  fill: #aec697;
+  fill: var(--shade);
 }
 .cats button:nth-child(4) svg {
-  fill: #ff9b76;
+  fill: var(--shade);
 }
 .cats [aria-pressed="true"] i {
-  background: #ffae7f;
+  background: var(--shade);
 }
 .discover > .row {
   margin-top: 9px;
@@ -707,7 +707,7 @@ em {
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--lime);
   font-size: 12px;
   width: 19px;
   height: 19px;
@@ -755,20 +755,20 @@ em {
 }
 mark {
   width: 9px;
-  background: var(--orange);
+  background: var(--lime);
   height: 25px;
   border-radius: 6px;
   box-shadow:
-    12px 0 var(--orange),
-    24px 0 #ebe7df,
-    36px 0 #ebe7df,
-    48px 0 #ebe7df;
+    12px 0 var(--lime),
+    24px 0 var(--line),
+    36px 0 var(--line),
+    48px 0 var(--line);
 }
 .foodart {
   display: grid;
   place-items: center;
   border-radius: 22px;
-  background: #f3eee7;
+  background: var(--raised);
   margin-bottom: 12px;
   padding: 20px;
 }
@@ -782,7 +782,7 @@ mark {
   width: 104px;
   height: 104px;
   border-radius: 32px;
-  background: var(--orange);
+  background: var(--lime);
   margin: 16px 0;
 }
 .week,
@@ -802,21 +802,21 @@ mark {
 }
 .week span {
   flex: 1;
-  background: white;
+  background: var(--surface);
   padding: 10px 0;
   border-radius: 18px;
 }
 .week .planned {
-  background: var(--orange);
+  background: var(--lime);
 }
 .bars i {
   width: 22px;
-  background: var(--orange);
+  background: var(--lime);
 }
 .timer {
   text-align: center;
   padding: 26px;
-  background: var(--orange);
+  background: var(--lime);
 }
 .timer h1 {
   font-size: 54px;
@@ -863,7 +863,7 @@ mark {
   position: absolute;
   top: 17%;
   left: 60%;
-  background: #fffe;
+  background: var(--surface);
   border-radius: 22px;
   padding: 8px 12px;
   box-shadow: 0 4px 14px #0002;
@@ -924,3 +924,31 @@ details p {
     font-size: 15px;
   }
 }
+
+
+.stage {background:radial-gradient(ellipse at center top,#313615,transparent 70%)}
+.phone {background:var(--canvas)}
+.content,.main .content {background:radial-gradient(ellipse 85% 210px at 72% 0%,#202410,transparent),var(--canvas)}
+.card,.stats,.search,.icon,.chips button, input,select,textarea {border:1px solid var(--line);border-radius:14px}
+nav {background:var(--canvas);border-top:1px solid var(--line)}
+nav button{width:18%;gap:3px;font-size:11px;color:var(--muted)}
+nav button:nth-child(3){width:46px;height:46px;border-radius:50%}
+.cta,.chips button.on {background:var(--lime);color:var(--dark);border-radius:40px;font-weight:700}
+.cta.pale,.pale {background:var(--raised);color:var(--text)}
+.peach,.big,.timer,.week .planned,nav button:nth-child(3),.training i,em,mark,.chosen i {color:var(--dark)}
+.timer p,.big p,.peach p,.week .planned small {color:var(--dark)}
+.cats [aria-pressed="true"] i{border:1px solid var(--lime)}
+.dots [aria-pressed=true]:after {background:var(--lime)}
+.wordmark{color:white;text-shadow:0 1px 6px #000}
+.opening{isolation:isolate;overflow:hidden;background:linear-gradient(140deg,#EDFF48,#CCEA04);color:var(--dark)}
+.opening .wordmark,.opening>img,.opening h1{display:none}
+.opening .intro {background:none}
+.opening p{color:var(--dark);font-size:16px}
+.opening .cta{background:var(--dark);color:var(--lime)}
+.opening .dots button:after{background:#0003}
+.opening .dots [aria-pressed=true]:after{background:var(--dark)}
+.duo{position:absolute;inset:0 0 185px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:40px;letter-spacing:-2px}
+.duo svg{width:178px;height:105px;fill:currentColor}
+.opening:before,.opening:after{content:"";position:absolute;width:145%;height:70%;transform:rotate(-28deg);border-radius:50%;pointer-events:none;z-index:-1;background:#ffffff24}
+.opening:before{left:-70%;top:-49%}
+.opening:after{left:0;bottom:-46%}
