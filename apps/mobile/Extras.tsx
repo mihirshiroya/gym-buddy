@@ -1,5 +1,6 @@
+import { Action, ui } from "./ui";
 import React, { useState, useEffect } from "react";
-import { Text, Pressable, TextInput, View } from "react-native";
+import { Modal, Text, Pressable, TextInput, View } from "react-native";
 import { palette as c } from "./theme";
 export type Extra = {
   rir?: number;
@@ -39,8 +40,54 @@ export function Extras({
     }, 250);
     return () => clearInterval(timer);
   }, [end]);
+  function finishRest() {
+    stop(0);
+    update(0);
+  }
   return (
     <View style={{ gap: 10 }}>
+      {end > 0 && (
+        <Modal
+          animationType="fade"
+          transparent
+          visible
+          onRequestClose={finishRest}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: "#17140fcc",
+              justifyContent: "center",
+              padding: 22,
+            }}
+          >
+            <View style={[ui.box, { backgroundColor: c.paper, padding: 24 }]}>
+              <Text style={ui.title}>Take a breather</Text>
+              <View
+                style={[
+                  ui.box,
+                  { backgroundColor: c.lime, alignItems: "center" },
+                ]}
+              >
+                <Text style={[ui.title, { fontSize: 56, lineHeight: 67 }]}>
+                  {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+                </Text>
+                <Text style={ui.label}>Rest timer</Text>
+              </View>
+              <Action
+                label="Add 30 seconds"
+                light
+                onPress={() => {
+                  stop(end + 30000);
+                  update(left + 30);
+                }}
+              />
+              <Action label="End rest" onPress={finishRest} />
+            </View>
+          </View>
+        </Modal>
+      )}
+
       <Pressable
         accessibilityRole="button"
         onPress={() => toggle(!expanded)}

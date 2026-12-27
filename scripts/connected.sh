@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Local Compose only. Use an isolated, short-lived database.
 set -euo pipefail
-export TEST_DATABASE="buddy_test_$(date +%s)_$$" PORT="${TEST_PORT:-3120}"
+run_suite() (
+export TEST_DATABASE="buddy_test_$(date +%s)_${BASHPID}" PORT="${TEST_PORT:-3120}"
 export DATABASE_URL="postgresql://postgres:${POSTGRES_PASSWORD:-localonly}@127.0.0.1:5432/$TEST_DATABASE"
 unset FOOD_CATALOGUE_PATH
 export COACH_ENABLED=0
@@ -25,7 +26,11 @@ for n in {1..40}; do
   if curl -fs "http://127.0.0.1:$PORT/v1/health" >/dev/null;then break;fi
   sleep 1
 done
-python scripts/connected.py
-python scripts/plus.py
-python scripts/editor.py
-python scripts/kitchen.py
+for suite in "$@"; do
+  python "scripts/$suite.py"
+done
+)
+# Each group has its own catalogue, accounts and loopback request budget.
+run_suite connected
+run_suite plus editor
+run_suite kitchen

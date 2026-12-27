@@ -94,6 +94,12 @@ export function Plan({
           choice(goal, p.goal === goal, { goal }),
         )}
       </View>
+      <Text>Session length</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {[10, 20, 30, 45].map((minutes) =>
+          choice(minutes + " min", p.minutes === minutes, { minutes }),
+        )}
+      </View>
       <Text>Days per week</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {[2, 3, 4, 5].map((days) =>

@@ -1,3 +1,5 @@
+import { ui, Action } from "./ui";
+import { kitchenKey } from "./cloud";
 import { Imports } from "./Imports";
 import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
@@ -26,13 +28,20 @@ export function Privacy({
   prefix: string;
   done: () => void;
 }) {
+  const [exporting, review] = useState(false);
   const [status, notify] = useState(""),
     [confirm, ask] = useState(false),
     [busy, disable] = useState(false);
   const [password, secret] = useState(""),
     [code, showCode] = useState("");
   const support = process.env.EXPO_PUBLIC_SUPPORT_URL;
-  const keys = [prefix, prefix + ".draft", prefix + ".profile", habitKey];
+  const keys = [
+    kitchenKey,
+    prefix,
+    prefix + ".draft",
+    prefix + ".profile",
+    habitKey,
+  ];
   const action = (label: string, fn: () => Promise<void>) => (
     <Pressable
       accessibilityRole="button"
@@ -82,6 +91,54 @@ export function Privacy({
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } else await Share.share({ message });
   }
+  if (exporting)
+    return (
+      <View style={ui.box}>
+        <Text style={ui.title}>Export your data</Text>
+        <Text style={ui.body}>
+          The file can include workouts, meal history, health imports and safety
+          reports. Keep your copy private. Unsynced drafts stay on this device.
+        </Text>
+        {action("Download or share JSON", exportData)}
+        <Action light label="Back to privacy" onPress={() => review(false)} />
+        <Text accessibilityRole="alert">{status}</Text>
+      </View>
+    );
+  if (confirm)
+    return (
+      <View style={ui.box}>
+        <Text style={ui.title}>Delete account?</Text>
+        <Text style={ui.body}>
+          This permanently deletes your Gym Buddy records and ends active
+          sessions. Manage your store subscription separately. This cannot be
+          undone.
+        </Text>
+        {action(
+          confirm
+            ? "Confirm permanent removal"
+            : cloud
+              ? "Delete account"
+              : "Erase all local data",
+          async () => {
+            await reminder(null).catch(() => {});
+            if (cloud) {
+              await cloud.close(true);
+              exit?.();
+              return;
+            }
+            await Storage.multiRemove(keys);
+            done();
+          },
+        )}
+        <Action
+          disabled={busy}
+          light
+          label="Keep account"
+          onPress={() => ask(false)}
+        />
+        <Text accessibilityRole="alert">{status}</Text>
+      </View>
+    );
   return (
     <>
       <Text style={{ fontSize: 32, fontWeight: "900" }}>Your data</Text>
@@ -91,7 +148,9 @@ export function Privacy({
           : "Demo entries are stored on this device."}{" "}
         Keep your copy private.
       </Text>
-      {action(cloud ? "Export account" : "Export local data", exportData)}
+      {action(cloud ? "Export account" : "Export local data", async () =>
+        review(true),
+      )}
       {cloud && (
         <>
           <Text>
@@ -187,26 +246,8 @@ export function Privacy({
         ))}
       </View>
       <Text accessibilityLiveRegion="polite">{status}</Text>
-      {action(
-        confirm
-          ? "Confirm permanent removal"
-          : cloud
-            ? "Delete account"
-            : "Erase all local data",
-        async () => {
-          if (!confirm) {
-            ask(true);
-            return;
-          }
-          await reminder(null).catch(() => {});
-          if (cloud) {
-            await cloud.close(true);
-            exit?.();
-            return;
-          }
-          await Storage.multiRemove(keys);
-          done();
-        },
+      {action(cloud ? "Delete account" : "Erase all local data", async () =>
+        ask(true),
       )}
     </>
   );

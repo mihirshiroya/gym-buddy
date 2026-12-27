@@ -109,8 +109,10 @@ with sync_playwright() as runner:
     page.get_by_text("6 min · Easy").wait_for()
     assert page.get_by_text("6 min · Easy").count() == 1
     tap("Data and reminders")
+    tap("Export account")
     with page.expect_download() as download:
-        tap("Export account")
+        tap("Download or share JSON")
+    tap("Back to privacy")
     import json
     records = json.loads(download.value.path().read_text())
     assert any(r["kind"]=="workout" and r["data"]["sets"][0]["note"]=="controlled tempo" for r in records)

@@ -182,6 +182,7 @@ export default function App({
 
   function preferences(p: typeof defaults) {
     swap({});
+    if (p.minutes && profile.minutes !== p.minutes) setMinutes(p.minutes);
     setProfile(p);
     Storage.setItem(key + ".profile", JSON.stringify(p)).catch(() =>
       warn("Could not save preferences."),
@@ -445,7 +446,45 @@ export default function App({
             )}
           </View>
           {error && <Text accessibilityRole="alert">{error}</Text>}
-          {screen === "Calendar" ? (
+          {screen === "Weekly review" ? (
+            <>
+              <Text style={ui.title}>{mins} minutes of movement</Text>
+              {schedule}
+              <Review
+                logs={sessions}
+                dates={week.map(date)}
+                goal={profile.days}
+              />
+              <Text style={ui.body}>
+                {days} active days this week. Plan your next session around the
+                time you have available.
+              </Text>
+              <Action label="Adjust next week" onPress={() => go("Plan")} />
+              <Action
+                light
+                label="Share a milestone"
+                onPress={() => go("Share")}
+              />
+            </>
+          ) : screen === "Trends" ? (
+            cloud?.plus ? (
+              <>
+                <Text style={ui.title}>Training trends</Text>
+                <Review
+                  end={date(today)}
+                  logs={logs}
+                  dates={week.map(date)}
+                  goal={profile.days}
+                />
+                <Action
+                  label="Review this week"
+                  onPress={() => go("Weekly review")}
+                />
+              </>
+            ) : (
+              <Action label="Explore Plus" onPress={() => go("Plus")} />
+            )
+          ) : screen === "Calendar" ? (
             <>
               {schedule}
               <Text style={ui.head}>This week · {days} active days</Text>
@@ -646,56 +685,61 @@ export default function App({
                   </Text>
                 </View>
               )}
-              <Review
-                end={cloud?.plus ? date(today) : undefined}
-                logs={logs}
-                dates={week.map(date)}
-                goal={profile.days}
-              />
-              {screen !== "History" && shortcut}
-              {!logs.length ? (
-                <Text style={s.detail}>
-                  Completed sessions will appear here.
-                </Text>
-              ) : (
-                logs.map((l, i) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={i}
-                    onPress={() => expand(i === detail ? -1 : i)}
-                  >
-                    <View style={s.row}>
-                      <Text style={s.bold}>{l.date}</Text>
-                      <Text>
-                        {l.minutes} min · {l.effort}
-                      </Text>
-                    </View>
-                    {detail === i && (
-                      <View style={{ gap: 8, padding: 14 }}>
-                        <Text>{l.outcome ?? "complete"}</Text>
-                        {l.sets?.map((set, j) => (
-                          <Text key={j}>
-                            {[
-                              set.move,
-                              set.reps + " reps",
-                              set.kg + " kg",
-                              set.rir !== undefined ? "RIR " + set.rir : null,
-                              set.rpe ? "RPE " + set.rpe : null,
-                              set.metres ? set.metres + " m" : null,
-                              set.seconds ? set.seconds + " s" : null,
-                              set.group,
-                              set.note,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </Text>
-                        ))}
-                      </View>
-                    )}
-                  </Pressable>
-                ))
+              {screen === "Progress" && (
+                <Review
+                  end={cloud?.plus ? date(today) : undefined}
+                  logs={logs}
+                  dates={week.map(date)}
+                  goal={profile.days}
+                />
               )}
-              {!!logs.length && button("Clear history", () => go("Delete"))}
+              {screen === "Progress" && shortcut}
+              {screen !== "Complete" &&
+                (!logs.length ? (
+                  <Text style={s.detail}>
+                    Completed sessions will appear here.
+                  </Text>
+                ) : (
+                  logs.map((l, i) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={i}
+                      onPress={() => expand(i === detail ? -1 : i)}
+                    >
+                      <View style={s.row}>
+                        <Text style={s.bold}>{l.date}</Text>
+                        <Text>
+                          {l.minutes} min · {l.effort}
+                        </Text>
+                      </View>
+                      {detail === i && (
+                        <View style={{ gap: 8, padding: 14 }}>
+                          <Text>{l.outcome ?? "complete"}</Text>
+                          {l.sets?.map((set, j) => (
+                            <Text key={j}>
+                              {[
+                                set.move,
+                                set.reps + " reps",
+                                set.kg + " kg",
+                                set.rir !== undefined ? "RIR " + set.rir : null,
+                                set.rpe ? "RPE " + set.rpe : null,
+                                set.metres ? set.metres + " m" : null,
+                                set.seconds ? set.seconds + " s" : null,
+                                set.group,
+                                set.note,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+                    </Pressable>
+                  ))
+                ))}
+              {screen === "History" &&
+                !!logs.length &&
+                button("Clear history", () => go("Delete"))}
               {button("Data and reminders", () => go("Privacy"))}
             </>
           ) : (
@@ -806,6 +850,9 @@ export default function App({
               ) : screen === "Feedback" ? (
                 <>
                   <Text style={s.h}>How did it feel?</Text>
+                  <Text style={ui.body}>
+                    {sets.length} sets recorded · {minutes} min
+                  </Text>
                   <Text>
                     {cloud
                       ? "Save to your account. Offline entries sync when connected."
@@ -844,10 +891,19 @@ export default function App({
                     equipment={move.equipment}
                     level={buddy.level}
                   />
+                  {screen === "Details" && (
+                    <>
+                      <Text style={ui.body}>{move.regression}</Text>
+                      <Action
+                        label="Start session"
+                        onPress={() => go("Safety")}
+                      />
+                    </>
+                  )}
                   {screen === "Move" && (
                     <>
                       <View style={[s.card, { backgroundColor: move.color }]}>
-                        <move.icon size={56} />
+                        <Text style={ui.label}>Movement timer</Text>
                         <Text style={s.h}>
                           {Math.floor(seconds / 60)}:
                           {String(seconds % 60).padStart(2, "0")}
