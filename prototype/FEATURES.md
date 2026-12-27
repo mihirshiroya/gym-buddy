@@ -18,9 +18,9 @@ The supplied visual reference informs the apricot palette, segmented energy gaug
 |---|---|---|
 | Getting started · 12 | Welcome, Goals, Experience, Equipment, Schedule, Time, Safety, Plan preview, Reminders, Create account, Sign in, Recovery code | Choose endurance, no equipment, two days and ten minutes. Review the proposed days and exercises. Skip reminders and continue as a guest. |
 | Today and training · 17 | Dashboard, Calendar, Notifications, Quick add, Workout, Adapt, Readiness, Exercises, Movement, Session, Rest, Session review, Complete, Pain report, Training paused, Urgent help, Coach | Shorten a workout, swap a movement, log sets, finish and review effort. The pain path offers a simulated training pause. |
-| Food and water · 8 | Discover, Recipe, Saved, Meal scan, Confirm meal, Journal, Add food, Water | Search and star a recipe. Try the sample scan, remove ingredients and adjust servings before confirming. Undo a journal entry or glass of water. |
+| Food and water · 9 | Discover, Recipe, Saved, Meal scan, Confirm meal, Journal, Add food, Water | Search and star a recipe. Try the sample scan, remove ingredients and adjust servings before confirming. Undo a journal entry or glass of water. |
 | Progress · 5 | Progress, History, Weekly review, Trends, Share | Review the sample week, compare set counts and prepare a private milestone preview. |
-| Account and Plus · 13 | Profile, Edit plan, Health data, Privacy, Export, Delete account, Support, Plus, Offer, Restore, Subscription, Offline | Inspect consent choices, download a sample JSON export, compare billing periods, decline an offer and reset the session. |
+| Account and Plus · 12 | Profile, Edit plan, Health data, Privacy, Export, Delete account, Support, Plus, Offer, Restore, Subscription, Offline | Inspect consent choices, download a sample JSON export, compare billing periods, decline an offer and reset the session. |
 
 ## Prototype boundaries
 
