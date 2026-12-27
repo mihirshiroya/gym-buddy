@@ -21,11 +21,11 @@ Device-only actions, verified store prices, provider inference and pixel parity 
 | 13 | Dashboard | Energy, macros, workout and water use account data. Empty states differ from the filled design. |
 | 14 | Calendar | Planned dates open training. Logged minutes replace placeholder summaries. |
 | 15 | Notifications | Reminder setup, weekly review, workout and sync status. This is a shortcuts view. |
-| 16 | Quick add | Photo, meal, water, readiness and journal actions. Workout start is on the training tab. |
+| 16 | Quick add | Photo, meal, water, workout, readiness and journal shortcuts are available here. |
 | 17 | Workout | Session card, movement durations and adaptation. Exercise guidance uses Buddy. |
-| 18 | Adapt | Quick duration, travel, fatigue and pain actions. Band and gym settings live in Edit plan. |
+| 18 | Adapt | Choose duration and equipment for one session. Quick sessions, readiness and pain actions remain available. |
 | 19 | Readiness | Fatigue, interruption and soreness controls. The service saves the check-in. |
-| 20 | Exercises | Search published movements and filter by seated support. Results include instructions. |
+| 20 | Exercises | Search published movements and filter by seated support. Open a result for detailed instructions. |
 | 21 | Movement | Play and rotate the guide. Only eligible active exercises can be used in the plan. |
 | 22 | Session | Timer, set data, alternatives and pain stop. Confirm resume and offline completion. |
 | 23 | Rest | Pause, resume, extend or end the countdown. The live workout stays behind a modal. |

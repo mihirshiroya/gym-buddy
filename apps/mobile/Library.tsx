@@ -1,7 +1,8 @@
 import { Buddy } from "./Buddy";
-import { Action, ui } from "./ui";
+import { Dumbbell } from "lucide-react-native";
+import { Action, ui, Tile } from "./ui";
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable } from "react-native";
+import { Text, TextInput, Pressable } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({
@@ -72,26 +73,13 @@ export function Library({
       </Pressable>
       {results.length === 0 && <Text>No matching moves.</Text>}
       {results.map((e) => (
-        <View
+        <Tile
           key={e.id}
-          style={{
-            padding: 18,
-            gap: 8,
-            borderRadius: 24,
-            backgroundColor: "white",
-          }}
-        >
-          <Text style={{ fontWeight: "800", fontSize: 18 }}>{e.title}</Text>
-          <Text>
-            {e.region} · {e.pattern} · {e.equipment}
-          </Text>
-          <Text>{e.cue}</Text>
-          <Action
-            light
-            label={"View · " + e.title}
-            onPress={() => preview(e)}
-          />
-        </View>
+          icon={Dumbbell}
+          label={e.title}
+          sub={e.region + " · " + e.equipment}
+          onPress={() => preview(e)}
+        />
       ))}
     </>
   );

@@ -78,7 +78,7 @@ with sync_playwright() as runner:
     tab("Today")
     tap("Move library")
     page.get_by_label("Search moves").fill("Dumbbell curl")
-    tap("View · Dumbbell curl")
+    tap("Dumbbell curl")
     tap("Play guide")
     tap("Rotate")
     tap("Pause guide")

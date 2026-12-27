@@ -20,7 +20,7 @@ with sync_playwright() as playwright:
     page.get_by_text("Stop exercising now").wait_for()
     tap("Cancel")
     tap("Adapt")
-    tap("3 minutes · 1 min each")
+    tap("3 min")
     tap("Start session")
     tap("18+ and safe to exercise")
     page.get_by_label("Reps", exact=True).fill("8")

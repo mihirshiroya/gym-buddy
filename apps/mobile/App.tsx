@@ -1,3 +1,4 @@
+import { Adapt } from "./Adapt";
 import { Buddy } from "./Buddy";
 import { evolution } from "../../packages/engine/rig";
 import { api as sendUsage } from "./cloud";
@@ -125,6 +126,7 @@ export default function App({
     d.setDate(today.getDate() - ((today.getDay() + 6) % 7) + i);
     return d;
   });
+  const [gear, setGear] = useState<string[]>();
   const [profile, setProfile] = useState(defaults);
   useEffect(() => {
     Storage.getItem(key + ".profile")
@@ -160,6 +162,7 @@ export default function App({
         setSets(d.sets);
         swap(d.swaps);
         setProfile(d.profile);
+        setGear(d.gear);
         time(d.seconds);
         restore(true);
       })
@@ -175,16 +178,19 @@ export default function App({
         sets,
         swaps,
         profile,
+        gear,
         seconds,
         draftId,
         catalogueVersion,
       }),
     ).catch(() => warn("Could not save session draft."));
-  }, [screen, minutes, index, sets, swaps, profile, seconds]);
+  }, [screen, minutes, index, sets, swaps, profile, gear, seconds]);
   function clearDraft() {
     setRecovered("");
     restore(false);
     newDraft(uid());
+    setGear(undefined);
+    setMinutes(profile.minutes ?? 6);
     setSets([]);
     swap({});
     Storage.removeItem(draftKey).catch(() => warn("Could not clear draft."));
@@ -192,14 +198,22 @@ export default function App({
 
   function preferences(p: typeof defaults) {
     swap({});
-    if (p.minutes && profile.minutes !== p.minutes) setMinutes(p.minutes);
+    if (gear || p.minutes !== profile.minutes) {
+      setMinutes(p.minutes ?? 6);
+      setGear(undefined);
+    }
     setProfile(p);
     Storage.setItem(key + ".profile", JSON.stringify(p)).catch(() =>
       warn("Could not save preferences."),
     );
   }
+  const sessionProfile = {
+    ...profile,
+    minutes,
+    ...(gear ? { equipment: gear, travel: false } : {}),
+  };
   const plan = generate(
-    profile,
+    sessionProfile,
     training && !cloud?.holds.length ? catalogue : [],
     {
       positive: false,
@@ -230,7 +244,7 @@ export default function App({
             limited: false,
             region: "",
           },
-          profile,
+          sessionProfile,
         )
         .catch(() => warn("Check-in could not be saved."));
     if (outcome !== "clear") {
@@ -889,38 +903,21 @@ export default function App({
                   {button("Delete permanently", () => save([]), !ready)}
                 </>
               ) : screen === "Adapt" ? (
-                <>
-                  <Text style={s.h}>How much time?</Text>
-                  <Text style={s.detail}>
-                    Keep all three moves and change the time for each.
-                  </Text>
-                  {button(
-                    profile.travel
-                      ? "Return to home equipment"
-                      : "Travel · no equipment",
-                    () => {
-                      preferences({ ...profile, travel: !profile.travel });
-                      go("Today");
-                    },
-                  )}
-                  {button("Low energy · 3 minutes", () => {
+                <Adapt
+                  minutes={minutes}
+                  equipment={
+                    gear ?? (profile.travel ? ["none"] : profile.equipment)
+                  }
+                  apply={(duration, equipment) => {
+                    swap({});
+                    setGear(equipment);
+                    setMinutes(duration);
                     setRecovered("");
-                    setMinutes(3);
-                    go("Today");
-                  })}
-                  {button("Too sore · stop and check pain", () => go("Pain"))}
-                  {[3, 6, 9, 10, 20, 30, 45].map((n) => (
-                    <View key={n}>
-                      {button(
-                        n + " minutes · " + moveDuration(n) + " each",
-                        () => {
-                          setMinutes(n);
-                          go("Today");
-                        },
-                      )}
-                    </View>
-                  ))}
-                </>
+                    go("Workout");
+                  }}
+                  check={cloud ? () => go("Recovery") : undefined}
+                  pain={() => go("Pain")}
+                />
               ) : ["Safety", "Emergency", "Blocked", "Pain"].includes(
                   screen,
                 ) ? (
