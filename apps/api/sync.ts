@@ -32,7 +32,10 @@ const food = z.strictObject({
     .strictObject({ productId: text, source: text, nutrients: nutrition })
     .optional(),
 });
-const profile = z.strictObject({
+export const profile = z.strictObject({
+  minutes: z.number().int().min(3).max(90).optional(),
+  focus: z.enum(["strength", "consistency", "cardio", "mobility"]).optional(),
+  level: z.enum(["new", "returning", "regular"]).optional(),
   travel: z.boolean().optional(),
   experience: z.enum(["new", "regular"]).optional(),
   cycle: z.number().int().min(1).max(4).optional(),
@@ -40,9 +43,9 @@ const profile = z.strictObject({
   goal: z.enum(["strength", "cardio", "mobility"]),
   seated: z.boolean(),
   equipment: z
-    .array(z.enum(["none", "band"]))
+    .array(z.enum(["none", "band", "weights"]))
     .min(1)
-    .max(2),
+    .max(3),
   avoid: z.array(text).max(100),
   days: z.number().int().min(2).max(5),
 });

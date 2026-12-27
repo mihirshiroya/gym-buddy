@@ -20,7 +20,13 @@ with sync_playwright() as runner:
         page.get_by_label("Username").fill(handle)
         page.get_by_label("Password").fill(password)
 
-    tap("Create account")
+    tap("Get started")
+    for answer in ["Improve endurance","Getting back into it","Home · no equipment","3 days","10 minutes"]:
+        tap(answer)
+        tap("Continue")
+    tap("18+ and safe to exercise")
+    tap("Use this plan")
+    tap("Maybe later")
     credentials()
     page.get_by_label("Date of birth").fill("1990-05-01")
     page.get_by_label("Training consent").click()

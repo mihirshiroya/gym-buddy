@@ -1,3 +1,4 @@
+import { profile } from "./sync";
 import {
   randomUUID,
   randomBytes,
@@ -52,7 +53,9 @@ async function issue(c: PoolClient, member: string) {
   return { token, member, expiresAt: Date.now() + 7 * 86400000 };
 }
 export async function register(db: Pool, body: unknown) {
-  const input = credentials.extend({ dob: z.iso.date(), consent }).parse(body);
+  const input = credentials
+    .extend({ dob: z.iso.date(), consent, profile: profile.optional() })
+    .parse(body);
   adult(input.dob);
   const salt = randomBytes(16),
     hash = await derive(input.password, salt);
@@ -69,6 +72,8 @@ export async function register(db: Pool, body: unknown) {
     );
     if (!result.rowCount) throw new ConflictException();
     await record(c, subject, randomUUID(), "consent", input.consent);
+    if (input.profile && input.consent.training)
+      await record(c, subject, randomUUID(), "profile", input.profile);
     return issue(c, member);
   });
 }

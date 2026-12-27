@@ -118,7 +118,11 @@ export default function App({
   useEffect(() => {
     Storage.getItem(key + ".profile")
       .then((v) => {
-        if (v) setProfile(JSON.parse(v) ?? defaults);
+        if (v) {
+          const restored = JSON.parse(v) ?? defaults;
+          setProfile(restored);
+          setMinutes(restored.minutes ?? 6);
+        }
       })
       .catch(() => warn("Preferences unavailable."));
   }, []);

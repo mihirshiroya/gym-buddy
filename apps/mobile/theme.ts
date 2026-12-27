@@ -1,6 +1,6 @@
 export const palette = {
-  ink: "#171821",
-  paper: "#faf9f4",
-  lime: "#d4fb65",
-  iris: "#b4a1ff",
+  ink: "#252423",
+  paper: "#f5f2ec",
+  lime: "#ffa16d",
+  iris: "#ffcfac",
 };

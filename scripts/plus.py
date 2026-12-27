@@ -34,6 +34,7 @@ with sync_playwright() as runner:
     def tap(text):
         page.get_by_text(text, exact=True).first.click()
     page.goto(url)
+    tap("Already a member? Sign in")
     page.get_by_label("Username").fill(handle)
     page.get_by_label("Password").fill(password)
     tap("Sign in")

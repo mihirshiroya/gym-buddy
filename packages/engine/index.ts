@@ -2,6 +2,9 @@ import { screening, type Screen } from "../safety/index.ts";
 import { valid, type Exercise } from "../contracts/catalogue.ts";
 export type Profile = {
   goal: string;
+  minutes?: number;
+  focus?: "strength" | "consistency" | "cardio" | "mobility";
+  level?: "new" | "returning" | "regular";
   travel?: boolean;
   experience?: "new" | "regular";
   cycle?: number;

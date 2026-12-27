@@ -20,8 +20,21 @@ import {
 } from "./cloud";
 import App from "./App";
 import { palette as c } from "./theme";
-import Runner from "./Runner";
+import { Welcome } from "./Welcome";
+import type { Profile } from "../../packages/engine";
+import {
+  useFonts,
+  DMSans_400Regular,
+  DMSans_700Bold,
+} from "@expo-google-fonts/dm-sans";
+import { ui } from "./ui";
 export function Connect() {
+  const [fonts, fontError] = useFonts({
+    Regular: DMSans_400Regular,
+    Bold: DMSans_700Bold,
+  });
+  const [intro, welcome] = useState(true),
+    [plan, preview] = useState<Profile>();
   const [cloud, set] = useState<Cloud>(),
     [status, notify] = useState(""),
     [busy, wait] = useState(true),
@@ -38,6 +51,8 @@ export function Connect() {
     const client = new Cloud(session, notify);
     await client.init();
     await remember(session);
+    welcome(false);
+    preview(undefined);
     set(client);
     setCode("");
     recover(false);
@@ -89,6 +104,7 @@ export function Connect() {
         ...(joining
           ? {
               dob,
+              profile: training ? plan : undefined,
               consent: {
                 version: 1,
                 training,
@@ -125,6 +141,7 @@ export function Connect() {
       wait(false);
     }
   }
+  if (!fonts && !fontError) return null;
   if (demo) return <App />;
   if (!base)
     return (
@@ -148,6 +165,16 @@ export function Connect() {
         }}
       />
     );
+  if (intro && !busy)
+    return (
+      <Welcome
+        finish={(p) => {
+          preview(p);
+          join(!!p);
+          welcome(false);
+        }}
+      />
+    );
   const field = {
     padding: 16,
     borderRadius: 18,
@@ -167,25 +194,17 @@ export function Connect() {
           gap: 14,
         }}
       >
-        <View
-          style={{
-            backgroundColor: c.iris,
-            borderRadius: 32,
-            flexDirection: "row",
-            alignItems: "center",
-            padding: 18,
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            welcome(true);
+            secret("");
+            recover(false);
           }}
         >
-          <Text
-            style={{ fontSize: 36, fontWeight: "900", flex: 1, color: c.ink }}
-          >
-            Gym{"\n"}Buddy
-          </Text>
-          <View style={{ width: "46%", height: 138 }}>
-            <Runner />
-          </View>
-        </View>
-        <Text style={{ fontSize: 26, fontWeight: "800" }}>
+          <Text style={ui.label}>← Gym Buddy</Text>
+        </Pressable>
+        <Text style={ui.title}>
           {reset
             ? "Reset password"
             : joining

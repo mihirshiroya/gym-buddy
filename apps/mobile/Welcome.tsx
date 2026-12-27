@@ -1,0 +1,329 @@
+import React, { useState } from "react";
+import {
+  Text,
+  View,
+  ScrollView,
+  Pressable,
+  Image,
+  SafeAreaView,
+  StatusBar,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  ArrowLeft,
+  Flame,
+  Footprints,
+  Dumbbell,
+  Leaf,
+  Clock3,
+  CalendarDays,
+  House,
+  Bell,
+  Activity,
+  Bike,
+  Building2,
+  Mountain,
+  Zap,
+} from "lucide-react-native";
+import { ui, Tile, Action, art } from "./ui";
+import { palette as c } from "./theme";
+import { Safety } from "./Safety";
+import { reminder } from "./reminder";
+import { defaults } from "./Plan";
+import type { Profile } from "../../packages/engine";
+const steps = [
+  [
+    "What brings you here?",
+    "Choose your main focus. You can change it anytime.",
+    [
+      "Build strength",
+      "Stay consistent",
+      "Improve endurance",
+      "Move more freely",
+    ],
+    [Dumbbell, Flame, Bike, Leaf],
+  ],
+  [
+    "How often do you train?",
+    "We’ll match the starting pace to your routine.",
+    ["Just getting started", "Getting back into it", "I train regularly"],
+    [Footprints, Activity, Zap],
+  ],
+  [
+    "Where will you train?",
+    "Choose the setup you’ll use most.",
+    ["Home · no equipment", "Home · bands", "Gym · weights"],
+    [House, Mountain, Building2],
+  ],
+  [
+    "How many days a week?",
+    "Choose a rhythm you can repeat.",
+    ["2 days", "3 days", "4 days", "5 days"],
+    [CalendarDays],
+  ],
+  [
+    "How much time do you have?",
+    "Choose a typical session length.",
+    ["10 minutes", "20 minutes", "30 minutes", "45 minutes"],
+    [Clock3],
+  ],
+] as const;
+export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
+  const [step, to] = useState(-1),
+    [answers, set] = useState([0, 1, 2, 1, 1]),
+    [slide, show] = useState(0),
+    [blocked, stop] = useState(""),
+    [hour, choose] = useState(8),
+    [notice, say] = useState("");
+  const [focus, level, equipment, days, length] = answers;
+  const goal = (["strength", "consistency", "cardio", "mobility"] as const)[
+    focus
+  ];
+  const profile: Profile = {
+    ...defaults,
+    focus: goal,
+    goal: goal === "consistency" ? "cardio" : goal,
+    experience: level === 2 ? "regular" : "new",
+    level: (["new", "returning", "regular"] as const)[level],
+    equipment: [["none"], ["none", "band"], ["none", "weights"]][equipment],
+    days: days + 2,
+    minutes: [10, 20, 30, 45][length],
+  };
+  const q = steps[step];
+  return (
+    <SafeAreaView
+      style={{
+        backgroundColor: c.paper,
+        flex: 1,
+        paddingTop: StatusBar.currentHeight ?? 0,
+      }}
+    >
+      <ScrollView
+        key={step}
+        contentContainerStyle={{
+          flexGrow: 1,
+          width: "100%",
+          maxWidth: 480,
+          alignSelf: "center",
+        }}
+      >
+        {step === -1 ? (
+          <View style={{ flex: 1, minHeight: 600 }}>
+            <View style={{ flex: 1, minHeight: 280 }}>
+              <Image
+                source={[art.run, art.gym, art.bowl][slide]}
+                style={{ width: "100%", height: "100%", position: "absolute" }}
+              />
+              <LinearGradient
+                colors={["transparent", c.paper]}
+                style={{
+                  height: 125,
+                  position: "absolute",
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                }}
+              />
+            </View>
+            <View
+              style={{
+                paddingHorizontal: 18,
+                paddingBottom: 12,
+                gap: 10,
+                marginTop: -20,
+              }}
+            >
+              <Text
+                style={[
+                  ui.title,
+                  { fontSize: 40, lineHeight: 43, textAlign: "center" },
+                ]}
+              >
+                {
+                  [
+                    "Your fitness,\nmade personal.",
+                    "A plan that\nmoves with you.",
+                    "Your meals,\nmade simple.",
+                  ][slide]
+                }
+              </Text>
+              <Text style={[ui.body, { textAlign: "center", fontSize: 17 }]}>
+                {
+                  [
+                    "Workouts, meals and progress, together in one daily routine.",
+                    "Adapt your workout to your time, equipment and energy.",
+                    "Review portions, save recipes and log your meals.",
+                  ][slide]
+                }
+              </Text>
+              <View style={[ui.row, { justifyContent: "center", gap: 0 }]}>
+                {[0, 1, 2].map((i) => (
+                  <Pressable
+                    key={i}
+                    accessibilityRole="button"
+                    accessibilityLabel={"Slide " + (i + 1)}
+                    onPress={() => show(i)}
+                    style={{ padding: 12 }}
+                  >
+                    <View
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: 5,
+                        backgroundColor: slide === i ? c.ink : "#cfcac0",
+                      }}
+                    />
+                  </Pressable>
+                ))}
+              </View>
+              <Action label="Get started" onPress={() => to(0)} />
+              <Pressable
+                accessibilityRole="button"
+                style={{ padding: 12 }}
+                onPress={() => finish()}
+              >
+                <Text style={[ui.label, { textAlign: "center", fontSize: 14 }]}>
+                  Already a member? Sign in
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <View style={ui.page}>
+            <View style={ui.row}>
+              <Pressable
+                accessibilityLabel="Back"
+                accessibilityRole="button"
+                style={ui.icon}
+                onPress={() => {
+                  stop("");
+                  to(step - 1);
+                }}
+              >
+                <ArrowLeft color={c.ink} />
+              </Pressable>
+              {step < 6 && (
+                <>
+                  <View
+                    style={{
+                      width: "55%",
+                      backgroundColor: "#dedad3",
+                      borderRadius: 8,
+                    }}
+                  >
+                    <View
+                      style={{
+                        height: 8,
+                        borderRadius: 8,
+                        width: (((step + 1) * 100) / 6 + "%") as `${number}%`,
+                        backgroundColor: c.lime,
+                      }}
+                    />
+                  </View>
+                  <Text>{step + 1}/6</Text>
+                </>
+              )}
+            </View>
+            {q ? (
+              <>
+                <Text style={ui.title}>{q[0]}</Text>
+                <Text style={ui.body}>{q[1]}</Text>
+                {q[2].map((x, i) => (
+                  <Tile
+                    key={x}
+                    label={x}
+                    selected={answers[step] === i}
+                    icon={q[3][i] ?? q[3][0]}
+                    onPress={() =>
+                      set(answers.map((a, j) => (step === j ? i : a)))
+                    }
+                  />
+                ))}
+                <View style={{ flex: 1 }} />
+                <Action label="Continue" onPress={() => to(step + 1)} />
+              </>
+            ) : step === 5 ? (
+              <Safety
+                state={blocked || "Safety"}
+                change={(s) => stop(s === "Pregnancy" ? "Blocked" : s)}
+                begin={() => to(6)}
+              />
+            ) : step === 6 ? (
+              <>
+                <Text style={ui.title}>{steps[0][2][focus]}</Text>
+                <Text style={ui.body}>
+                  {steps[1][2][level]} · {steps[2][2][equipment]}
+                </Text>
+                <Image
+                  source={equipment === 2 ? art.gym : art.run}
+                  style={{ width: "100%", height: 200, borderRadius: 24 }}
+                />
+                <View style={ui.box}>
+                  <Text style={ui.head}>{profile.days} days a week</Text>
+                  <Text style={ui.body}>
+                    {Array.from(
+                      { length: profile.days },
+                      (_, i) =>
+                        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
+                          Math.floor((i * 7) / profile.days)
+                        ],
+                    ).join(" · ")}{" "}
+                    · {profile.minutes} minutes
+                  </Text>
+                  <Text style={ui.body}>
+                    Your exercises will be selected from available sessions when
+                    you enable training.
+                  </Text>
+                </View>
+                <Action label="Use this plan" onPress={() => to(7)} />
+                <Action label="Adjust answers" light onPress={() => to(0)} />
+              </>
+            ) : (
+              <>
+                <View
+                  style={[
+                    ui.icon,
+                    { width: 96, height: 96, backgroundColor: c.lime },
+                  ]}
+                >
+                  <Bell size={44} color={c.ink} />
+                </View>
+                <Text style={ui.title}>A little nudge?</Text>
+                <Text style={ui.body}>
+                  Choose an optional daily check-in on this device.
+                </Text>
+                {[8, 12, 18].map((h) => (
+                  <Tile
+                    key={h}
+                    label={h + ":00"}
+                    selected={hour === h}
+                    onPress={() => choose(h)}
+                  />
+                ))}
+                {!!notice && <Text style={ui.body}>{notice}</Text>}
+                <Action
+                  label={notice ? "Continue" : "Set reminder"}
+                  onPress={async () => {
+                    if (notice) return finish(profile);
+                    try {
+                      say(await reminder(hour));
+                    } catch {
+                      say("Could not schedule a reminder.");
+                    }
+                  }}
+                />
+                {!notice && (
+                  <Action
+                    label="Maybe later"
+                    light
+                    onPress={() => finish(profile)}
+                  />
+                )}
+              </>
+            )}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
