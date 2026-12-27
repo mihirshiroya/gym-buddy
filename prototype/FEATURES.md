@@ -10,7 +10,7 @@ This isolated interactive design uses synthetic data. It does not change apps/mo
 | Exit offers and price tests | Separate eligible offer example. Declining always returns to free access. | Test only store-approved eligibility and pricing. Compare retained subscriptions and refunds, not clicks alone. |
 | Retention | Adapt a busy day, review the week, save recipes, set reminders and resume the routine. | Evaluate repeat workouts and reminder opt-outs. Do not transmit health data in product analytics. |
 
-The supplied visual reference informs the apricot palette, segmented energy gauge, ingredient photography, rounded surfaces and dark navigation. Scan results and nutrient values are examples that require confirmation. Founder, advertising and hiring chapters do not define mobile features.
+The Citron redesign shares its graphite surfaces, electric lime accents and paired-athlete illustration with the mobile app through apps/mobile/design.ts. The OpenUI prototype retains the original demo data and screen index. The connected app puts training first and uses a two-column recipe grid. Scan results and nutrient values are examples that require confirmation. Founder, advertising and hiring chapters do not define mobile features.
 
 ## Screen inventory
 

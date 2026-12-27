@@ -1,6 +1,8 @@
+import Svg, { Path } from "react-native-svg";
+import { athlete } from "./design";
 import React, { useState } from "react";
+import { Text } from "./Type";
 import {
-  Text,
   View,
   ScrollView,
   Pressable,
@@ -111,14 +113,42 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
     region: "",
   }).moves;
   const q = steps[step];
+  const opening = step === -1 && slide === 0;
   return (
     <SafeAreaView
       style={{
-        backgroundColor: c.paper,
+        backgroundColor: opening ? c.lime : c.canvas,
         flex: 1,
         paddingTop: StatusBar.currentHeight ?? 0,
       }}
     >
+      <StatusBar
+        barStyle={opening ? "dark-content" : "light-content"}
+        backgroundColor={opening ? c.lime : c.canvas}
+      />
+      {opening && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={["#ECFF51", c.lime, "#CDE903"]}
+          style={{ position: "absolute", inset: 0, overflow: "hidden" }}
+        >
+          <Svg
+            width="100%"
+            height="100%"
+            viewBox="0 0 390 844"
+            preserveAspectRatio="none"
+          >
+            <Path
+              fill="#ffffff32"
+              d="M0 0H245 Q162 132 0 172Z M0 844 Q236 818 390 657V844Z"
+            />
+            <Path
+              fill="#a1bf071b"
+              d="M0 0H164Q106 100 0 114Z M0 642Q129 784 281 790L0 844Z"
+            />
+          </Svg>
+        </LinearGradient>
+      )}
       <ScrollView
         key={step}
         contentContainerStyle={{
@@ -130,22 +160,57 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
       >
         {step === -1 ? (
           <View style={{ flex: 1, minHeight: 600 }}>
-            <View style={{ flex: 1, minHeight: 280 }}>
-              <Image
-                source={[art.run, art.gym, art.bowl][slide]}
-                style={{ width: "100%", height: "100%", position: "absolute" }}
-              />
-              <LinearGradient
-                colors={["transparent", c.paper]}
+            {opening ? (
+              <View
                 style={{
-                  height: 125,
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingTop: 64,
                 }}
-              />
-            </View>
+              >
+                <Svg width={184} height={110} viewBox="0 0 210 124">
+                  <Path fill={c.dark} d={athlete} />
+                  <Path
+                    fill={c.dark}
+                    d={athlete}
+                    transform="translate(210 0) scale(-1 1)"
+                  />
+                </Svg>
+                <Text
+                  accessibilityRole="header"
+                  style={{
+                    fontFamily: "Bold",
+                    color: c.dark,
+                    fontSize: 43,
+                    letterSpacing: -2.5,
+                  }}
+                >
+                  Gym Buddy
+                </Text>
+              </View>
+            ) : (
+              <View style={{ flex: 1, minHeight: 280 }}>
+                <Image
+                  source={[art.run, art.gym, art.bowl][slide]}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    position: "absolute",
+                  }}
+                />
+                <LinearGradient
+                  colors={["transparent", c.canvas]}
+                  style={{
+                    height: 125,
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                  }}
+                />
+              </View>
+            )}
             <View
               style={{
                 paddingHorizontal: 18,
@@ -154,21 +219,33 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 marginTop: -20,
               }}
             >
+              {!opening && (
+                <Text
+                  style={[
+                    ui.title,
+                    { fontSize: 40, lineHeight: 43, textAlign: "center" },
+                  ]}
+                >
+                  {
+                    [
+                      "Your fitness,\nmade personal.",
+                      "A plan that\nmoves with you.",
+                      "Your meals,\nmade simple.",
+                    ][slide]
+                  }
+                </Text>
+              )}
               <Text
                 style={[
-                  ui.title,
-                  { fontSize: 40, lineHeight: 43, textAlign: "center" },
+                  ui.body,
+                  {
+                    textAlign: "center",
+                    fontSize: 16,
+                    color: opening ? c.dark : c.muted,
+                    paddingHorizontal: 18,
+                  },
                 ]}
               >
-                {
-                  [
-                    "Your fitness,\nmade personal.",
-                    "A plan that\nmoves with you.",
-                    "Your meals,\nmade simple.",
-                  ][slide]
-                }
-              </Text>
-              <Text style={[ui.body, { textAlign: "center", fontSize: 17 }]}>
                 {
                   [
                     "Workouts, meals and progress, together in one daily routine.",
@@ -188,22 +265,42 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                   >
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
+                        width: slide === i ? 22 : 7,
+                        height: 7,
                         borderRadius: 5,
-                        backgroundColor: slide === i ? c.ink : "#cfcac0",
+                        backgroundColor:
+                          slide === i
+                            ? opening
+                              ? c.dark
+                              : c.lime
+                            : opening
+                              ? "#0003"
+                              : c.line,
                       }}
                     />
                   </Pressable>
                 ))}
               </View>
-              <Action label="Get started" onPress={() => to(0)} />
+              <Action
+                inverse={opening}
+                label="Get started"
+                onPress={() => to(0)}
+              />
               <Pressable
                 accessibilityRole="button"
                 style={{ padding: 12 }}
                 onPress={() => finish()}
               >
-                <Text style={[ui.label, { textAlign: "center", fontSize: 14 }]}>
+                <Text
+                  style={[
+                    ui.label,
+                    {
+                      textAlign: "center",
+                      fontSize: 14,
+                      color: opening ? c.dark : c.text,
+                    },
+                  ]}
+                >
                   Already a member? Sign in
                 </Text>
               </Pressable>
@@ -221,14 +318,14 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                   to(step - 1);
                 }}
               >
-                <ArrowLeft color={c.ink} />
+                <ArrowLeft color={c.text} />
               </Pressable>
               {step < 6 && (
                 <>
                   <View
                     style={{
                       width: "55%",
-                      backgroundColor: "#dedad3",
+                      backgroundColor: c.line,
                       borderRadius: 8,
                     }}
                   >
@@ -288,7 +385,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                           style={{
                             flex: 1,
                             alignItems: "center",
-                            backgroundColor: planned ? c.lime : "white",
+                            backgroundColor: planned ? c.shade : c.surface,
                             borderRadius: 15,
                             paddingVertical: 12,
                             gap: 5,
@@ -296,7 +393,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                         >
                           <Text style={ui.small}>{day}</Text>
                           {planned ? (
-                            <Dumbbell size={16} color={c.ink} />
+                            <Dumbbell size={16} color={c.lime} />
                           ) : (
                             <Text>–</Text>
                           )}
@@ -357,7 +454,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                     { width: 96, height: 96, backgroundColor: c.lime },
                   ]}
                 >
-                  <Bell size={44} color={c.ink} />
+                  <Bell size={44} color={c.dark} />
                 </View>
                 <Text style={ui.title}>A little nudge?</Text>
                 <Text style={ui.body}>

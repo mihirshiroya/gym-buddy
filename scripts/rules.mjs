@@ -1,3 +1,4 @@
+import { colors } from "../apps/mobile/design.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { screening } from "../packages/safety/index.ts";
@@ -337,4 +338,32 @@ test("every recipe resolves to known ingredients and scales with servings", () =
     assert.ok(r.parts.every((p) => Object.hasOwn(ingredients, p.name)));
   }
   assert.throws(() => nutrients([{ name: "unknown", grams: 10 }]));
+});
+
+test("Citron text and controls maintain WCAG AA contrast", () => {
+  const light = (hex) => {
+    assert.match(hex, /^#[0-9a-f]{6}$/i);
+    const linear = hex
+      .slice(1)
+      .match(/../g)
+      .map((pair) => {
+        const x = parseInt(pair, 16) / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  function readable(a, b) {
+    const x = light(colors[a]),
+      y = light(colors[b]);
+    assert.ok(
+      (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 4.5,
+      a + " on " + b,
+    );
+  }
+  for (const bg of ["canvas", "surface", "raised", "shade"]) {
+    for (const fg of ["text", "muted", "lime"]) readable(fg, bg);
+  }
+  readable("dark", "lime");
+  readable("warning", "danger");
+  readable("text", "danger");
 });

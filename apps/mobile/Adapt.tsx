@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { Text } from "./Type";
+import { View } from "react-native";
 import { House, Dumbbell, Activity, HeartPulse } from "lucide-react-native";
 import { Tile, Action, ui } from "./ui";
 import { Options } from "./Kitchen";

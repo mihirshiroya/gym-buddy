@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, Platform, Linking, Pressable } from "react-native";
+import { Text } from "./Type";
+import { View, Platform, Linking, Pressable } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 import { type Cloud } from "./cloud";
 import { ui, Action } from "./ui";
@@ -117,16 +118,16 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
       accessibilityRole="button"
       disabled={busy}
       onPress={fn}
-      style={{ backgroundColor: c.ink, padding: 16, borderRadius: 20 }}
+      style={{ backgroundColor: c.raised, padding: 16, borderRadius: 20 }}
     >
-      <Text style={{ color: c.paper, fontWeight: "700" }}>{label}</Text>
+      <Text style={{ color: c.text, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
   return (
     <View
       style={{
-        backgroundColor: "white",
-        borderRadius: 24,
+        backgroundColor: c.surface,
+        borderRadius: 15,
         padding: 18,
         gap: 10,
       }}

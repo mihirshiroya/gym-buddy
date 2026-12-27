@@ -2,36 +2,37 @@ import run from "./art/run.jpg";
 import gym from "./art/gym.jpg";
 import bowl from "./art/bowl.jpg";
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { Text } from "./Type";
+import { View, Pressable, StyleSheet } from "react-native";
 import { ChevronRight, Check, type LucideIcon } from "lucide-react-native";
-import { palette as c } from "./theme";
+import { palette as c, radius, spacing } from "./theme";
 export const art = { run, gym, bowl };
 export const ui = StyleSheet.create({
   title: {
     fontFamily: "Bold",
-    color: c.ink,
-    fontSize: 35,
-    lineHeight: 39,
+    color: c.text,
+    fontSize: 31,
+    lineHeight: 35,
     letterSpacing: -1.45,
   },
   head: {
     fontFamily: "Bold",
     fontSize: 20,
     letterSpacing: -0.65,
-    color: c.ink,
+    color: c.text,
   },
   body: {
     fontFamily: "Regular",
-    fontSize: 16,
-    lineHeight: 23,
-    color: "#64615c",
+    fontSize: 15,
+    lineHeight: 21,
+    color: c.muted,
   },
-  small: { fontFamily: "Regular", fontSize: 13, color: "#655e58" },
+  small: { fontFamily: "Regular", fontSize: 13, color: c.muted },
   label: {
     fontFamily: "Bold",
-    fontSize: 16,
+    fontSize: 15,
     letterSpacing: -0.3,
-    color: c.ink,
+    color: c.text,
   },
   row: {
     flexDirection: "row",
@@ -39,20 +40,29 @@ export const ui = StyleSheet.create({
     justifyContent: "space-between",
     gap: 9,
   },
-  box: { borderRadius: 22, padding: 16, gap: 10, backgroundColor: "white" },
+  box: {
+    borderRadius: radius.panel,
+    padding: spacing.inset,
+    gap: spacing.gap,
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.line,
+  },
   icon: {
-    height: 46,
-    width: 46,
-    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: c.line,
+    height: 44,
+    width: 44,
+    borderRadius: radius.field,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "white",
+    backgroundColor: c.surface,
   },
   input: {
-    backgroundColor: "white",
+    backgroundColor: c.surface,
     padding: 15,
-    borderRadius: 16,
-    fontSize: 16,
+    borderRadius: radius.field,
+    fontSize: 15,
     fontFamily: "Regular",
     minWidth: 0,
   },
@@ -62,11 +72,13 @@ export function Action({
   label,
   onPress,
   light,
+  inverse,
   disabled,
 }: {
   label: string;
   onPress: () => void;
   light?: boolean;
+  inverse?: boolean;
   disabled?: boolean;
 }) {
   return (
@@ -75,17 +87,23 @@ export function Action({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: light ? "#e9e5dc" : c.ink,
+        backgroundColor: inverse ? c.dark : light ? c.raised : c.lime,
         padding: 16,
-        minHeight: 54,
-        borderRadius: 18,
+        minHeight: 50,
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: inverse ? c.dark : light ? c.line : c.lime,
+        borderRadius: radius.round,
         opacity: disabled ? 0.4 : pressed ? 0.76 : 1,
       })}
     >
       <Text
         style={[
           ui.label,
-          { textAlign: "center", color: light ? c.ink : "white" },
+          {
+            textAlign: "center",
+            color: inverse ? c.lime : light ? c.text : c.dark,
+          },
         ]}
       >
         {label}
@@ -116,23 +134,28 @@ export function Tile({
         ui.row,
         {
           padding: 11,
-          borderWidth: 2,
-          borderColor: selected ? c.lime : "white",
-          backgroundColor: selected ? "#fff7ef" : "white",
+          borderWidth: 1,
+          borderColor: selected ? c.lime : c.line,
+          backgroundColor: selected ? c.shade : c.surface,
         },
       ]}
     >
-      <View style={[ui.icon, { backgroundColor: selected ? c.lime : c.paper }]}>
-        <Icon color={c.ink} size={22} />
+      <View
+        style={[
+          ui.icon,
+          { backgroundColor: selected ? c.lime : c.raised, borderWidth: 0 },
+        ]}
+      >
+        <Icon color={selected ? c.dark : c.text} size={22} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={ui.label}>{label}</Text>
         {sub && <Text style={ui.small}>{sub}</Text>}
       </View>
       {selected ? (
-        <Check size={19} color={c.ink} />
+        <Check size={19} color={c.lime} />
       ) : (
-        <ChevronRight size={18} color={c.ink} />
+        <ChevronRight size={18} color={c.muted} />
       )}
     </Pressable>
   );

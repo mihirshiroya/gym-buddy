@@ -4,15 +4,8 @@ import { Imports } from "./Imports";
 import { Subscription } from "./Subscription";
 import { api, type Cloud } from "./cloud";
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  Platform,
-  Share,
-  Linking,
-  TextInput,
-} from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Pressable, Platform, Share, Linking } from "react-native";
 import Storage from "./local";
 import { habitKey } from "./Habits";
 import { reminder } from "./reminder";
@@ -46,7 +39,7 @@ export function Privacy({
     <Pressable
       accessibilityRole="button"
       disabled={busy}
-      style={{ backgroundColor: c.ink, padding: 16, borderRadius: 24 }}
+      style={{ backgroundColor: c.raised, padding: 16, borderRadius: 24 }}
       onPress={async () => {
         disable(true);
         try {
@@ -58,7 +51,7 @@ export function Privacy({
         }
       }}
     >
-      <Text style={{ color: c.paper, fontWeight: "700" }}>{label}</Text>
+      <Text style={{ color: c.text, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
   async function toggle(purpose: "training" | "nutrition" | "analytics") {
@@ -200,7 +193,7 @@ export function Privacy({
             placeholder="Current password"
             value={password}
             onChangeText={secret}
-            style={{ padding: 16, backgroundColor: c.paper, borderRadius: 14 }}
+            style={{ padding: 16, backgroundColor: c.canvas, borderRadius: 14 }}
           />
           {action("Create recovery code", async () => {
             showCode("");
@@ -231,8 +224,8 @@ export function Privacy({
         style={{
           padding: 18,
           gap: 12,
-          borderRadius: 24,
-          backgroundColor: c.iris,
+          borderRadius: 15,
+          backgroundColor: c.shade,
         }}
       >
         <Text style={{ fontSize: 20, fontWeight: "800" }}>

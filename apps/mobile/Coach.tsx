@@ -1,6 +1,7 @@
 import { api, type Cloud } from "./cloud";
 import React, { useState, useEffect } from "react";
-import { Text, Pressable, View, TextInput } from "react-native";
+import { Text, TextInput } from "./Type";
+import { Pressable, View } from "react-native";
 import { palette as c } from "./theme";
 import { answer } from "../../packages/safety/coach";
 export function Coach({
@@ -65,7 +66,7 @@ export function Coach({
       <TextInput
         placeholder="Ask about your session"
         accessibilityLabel="Question"
-        style={{ backgroundColor: "white", padding: 16, borderRadius: 18 }}
+        style={{ backgroundColor: c.surface, padding: 16, borderRadius: 18 }}
         value={input}
         onChangeText={edit}
         maxLength={500}
@@ -74,7 +75,7 @@ export function Coach({
         accessibilityRole="button"
         disabled={busy || !input.trim()}
         onPress={submit}
-        style={{ backgroundColor: c.ink, padding: 16, borderRadius: 19 }}
+        style={{ backgroundColor: c.raised, padding: 16, borderRadius: 19 }}
       >
         <Text style={{ color: c.lime }}>
           {busy
@@ -86,8 +87,8 @@ export function Coach({
       </Pressable>
       <View
         style={{
-          backgroundColor: c.iris,
-          borderRadius: 24,
+          backgroundColor: c.shade,
+          borderRadius: 15,
           padding: 24,
           gap: 14,
         }}
@@ -102,7 +103,7 @@ export function Coach({
       {response.kind === "short" && (
         <Pressable
           accessibilityRole="button"
-          style={{ backgroundColor: c.lime, borderRadius: 22, padding: 16 }}
+          style={{ backgroundColor: c.shade, borderRadius: 15, padding: 16 }}
           onPress={shorten}
         >
           <Text>Confirm 3-minute session</Text>
@@ -115,8 +116,8 @@ export function Coach({
             accessibilityRole="button"
             style={{
               padding: 16,
-              borderRadius: 24,
-              backgroundColor: q === question ? c.lime : "white",
+              borderRadius: 15,
+              backgroundColor: q === question ? c.shade : c.surface,
             }}
             onPress={() => {
               setReply(undefined);

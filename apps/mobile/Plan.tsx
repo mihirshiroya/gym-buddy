@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View, Pressable } from "react-native";
+import { Text } from "./Type";
+import { View, Pressable } from "react-native";
 import type { Profile } from "../../packages/engine";
 import { palette as c } from "./theme";
 export const defaults: Profile = {
@@ -26,8 +27,10 @@ export function Plan({
       accessibilityState={{ selected: on }}
       key={label}
       style={{
-        backgroundColor: on ? c.lime : "white",
-        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: on ? c.lime : c.line,
+        backgroundColor: on ? c.shade : c.surface,
+        borderRadius: 15,
         padding: 16,
       }}
       onPress={() => set({ ...p, ...change })}
@@ -41,9 +44,9 @@ export function Plan({
       <View
         style={{
           padding: 22,
-          borderRadius: 24,
+          borderRadius: 15,
           gap: 10,
-          backgroundColor: c.iris,
+          backgroundColor: c.shade,
         }}
       >
         <Text style={{ fontSize: 21, fontWeight: "800" }}>

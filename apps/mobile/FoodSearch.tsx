@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, TextInput, View, Pressable } from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Pressable } from "react-native";
 import { api, type Cloud } from "./cloud";
 import { allergens, diets, type Product } from "../../packages/contracts/foods";
 import { allowedFood } from "../../packages/engine/food";
@@ -23,8 +24,8 @@ export function FoodSearch({
       key={label}
       style={{
         padding: 14,
-        borderRadius: 18,
-        backgroundColor: active ? c.iris : "white",
+        borderRadius: 15,
+        backgroundColor: active ? c.shade : c.surface,
       }}
       onPress={onPress}
     >
@@ -70,7 +71,7 @@ export function FoodSearch({
               accessibilityLabel="Search reviewed catalogue"
               placeholder="Search by name"
               style={{
-                backgroundColor: "white",
+                backgroundColor: c.surface,
                 padding: 14,
                 borderRadius: 16,
               }}
@@ -102,7 +103,7 @@ export function FoodSearch({
                 style={{
                   padding: 14,
                   borderRadius: 16,
-                  backgroundColor: c.lime,
+                  backgroundColor: c.shade,
                   gap: 6,
                 }}
               >

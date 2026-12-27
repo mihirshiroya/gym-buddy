@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, Switch } from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Pressable, Switch } from "react-native";
 import type { Cloud } from "./cloud";
 import { palette as c } from "./theme";
 import { screening } from "../../packages/safety";
@@ -38,6 +39,9 @@ export function CheckIn({
   const toggle = (label: string, value: boolean, set: (v: boolean) => void) => (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
       <Switch
+        trackColor={{ false: c.line, true: c.lime }}
+        thumbColor={c.text}
+        ios_backgroundColor={c.line}
         disabled={saved || busy}
         accessibilityLabel={label}
         value={value}
@@ -92,7 +96,11 @@ export function CheckIn({
             placeholder="Where do you feel pain?"
             maxLength={60}
             editable={!saved && !busy}
-            style={{ padding: 16, borderRadius: 20, backgroundColor: "white" }}
+            style={{
+              padding: 16,
+              borderRadius: 15,
+              backgroundColor: c.surface,
+            }}
             value={region}
             onChangeText={locate}
           />
@@ -108,8 +116,8 @@ export function CheckIn({
                 style={{
                   padding: 16,
                   minWidth: 46,
-                  borderRadius: 24,
-                  backgroundColor: i === severity ? c.iris : "white",
+                  borderRadius: 15,
+                  backgroundColor: i === severity ? c.shade : c.surface,
                 }}
               >
                 <Text>{i}</Text>
@@ -146,8 +154,8 @@ export function CheckIn({
           onPress={save}
           style={{
             padding: 18,
-            borderRadius: 24,
-            backgroundColor: c.ink,
+            borderRadius: 15,
+            backgroundColor: c.raised,
             opacity: disabled ? 0.5 : 1,
           }}
         >
@@ -159,9 +167,9 @@ export function CheckIn({
       {!!suggestion && (
         <View
           style={{
-            backgroundColor: c.lime,
+            backgroundColor: c.shade,
             padding: 18,
-            borderRadius: 24,
+            borderRadius: 15,
             gap: 14,
           }}
         >
@@ -172,7 +180,11 @@ export function CheckIn({
           <Pressable
             accessibilityRole="button"
             onPress={shorten}
-            style={{ padding: 16, borderRadius: 24, backgroundColor: "white" }}
+            style={{
+              padding: 16,
+              borderRadius: 15,
+              backgroundColor: c.surface,
+            }}
           >
             <Text>Use 3 minutes</Text>
           </Pressable>

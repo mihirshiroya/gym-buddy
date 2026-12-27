@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Pressable, Text } from "react-native";
+import { Text } from "./Type";
+import { View, Pressable } from "react-native";
 import { Zap } from "lucide-react-native";
 import Svg, { Rect } from "react-native-svg";
 import { totals } from "../../packages/engine/food";
@@ -42,7 +43,7 @@ export function Energy({
               fill={
                 goal && i < Math.round((sum.kcal * 14) / goal)
                   ? c.lime
-                  : "#e8e3d8"
+                  : c.raised
               }
             />
           ))}
@@ -61,7 +62,7 @@ export function Energy({
           <Text style={[ui.head, { fontSize: 26 }]}>
             {Math.round(sum.kcal)} kcal
           </Text>
-          <Text style={[ui.small, { color: "#a6461c" }]}>
+          <Text style={[ui.small, { color: c.lime }]}>
             {goal ? "Goal " + goal + " kcal" : "Labelled meals"}
           </Text>
         </View>
@@ -76,7 +77,7 @@ export function Energy({
             <Text style={ui.small}>{key}</Text>
             <Text style={ui.label}>{Math.round(+v)} g</Text>
             <View
-              style={{ height: 5, backgroundColor: "#ebe8e1", borderRadius: 5 }}
+              style={{ height: 5, backgroundColor: c.raised, borderRadius: 5 }}
             >
               <View
                 style={{

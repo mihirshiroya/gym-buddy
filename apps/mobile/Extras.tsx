@@ -1,6 +1,7 @@
 import { Action, ui } from "./ui";
 import React, { useState, useEffect } from "react";
-import { Modal, Text, Pressable, TextInput, View } from "react-native";
+import { Text, TextInput } from "./Type";
+import { Modal, Pressable, View } from "react-native";
 import { palette as c } from "./theme";
 export type Extra = {
   rir?: number;
@@ -61,12 +62,12 @@ export function Extras({
               padding: 22,
             }}
           >
-            <View style={[ui.box, { backgroundColor: c.paper, padding: 24 }]}>
+            <View style={[ui.box, { backgroundColor: c.canvas, padding: 24 }]}>
               <Text style={ui.title}>Take a breather</Text>
               <View
                 style={[
                   ui.box,
-                  { backgroundColor: c.lime, alignItems: "center" },
+                  { backgroundColor: c.shade, alignItems: "center" },
                 ]}
               >
                 <Text style={[ui.title, { fontSize: 56, lineHeight: 67 }]}>
@@ -106,7 +107,7 @@ export function Extras({
         fields.map((k, i) => (
           <TextInput
             key={k}
-            style={{ padding: 14, backgroundColor: c.paper, borderRadius: 12 }}
+            style={{ padding: 14, backgroundColor: c.canvas, borderRadius: 12 }}
             value={String(values[k] ?? "")}
             maxLength={i < 2 ? 2 : i < 4 ? 6 : i === 4 ? 20 : 140}
             accessibilityLabel={labels[i]}
@@ -121,7 +122,7 @@ export function Extras({
           />
         ))}
       <Pressable
-        style={{ backgroundColor: c.lime, padding: 14, borderRadius: 16 }}
+        style={{ backgroundColor: c.shade, padding: 14, borderRadius: 16 }}
         accessibilityRole="button"
         onPress={() => {
           pause();

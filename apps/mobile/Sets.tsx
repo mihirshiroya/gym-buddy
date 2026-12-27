@@ -1,6 +1,7 @@
 import { Extras, type Extra } from "./Extras";
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable } from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Pressable } from "react-native";
 import { palette as c } from "./theme";
 export type SetLog = Extra & { move: string; reps: number; kg: number };
 export function Sets({
@@ -30,15 +31,15 @@ export function Sets({
       style={{
         padding: 16,
         gap: 10,
-        borderRadius: 20,
-        backgroundColor: "white",
+        borderRadius: 15,
+        backgroundColor: c.surface,
       }}
     >
       <Text style={{ fontWeight: "800" }}>Optional set log</Text>
       {target && (
         <View
           style={{
-            backgroundColor: c.lime,
+            backgroundColor: c.shade,
             borderRadius: 14,
             padding: 14,
             gap: 8,
@@ -83,7 +84,7 @@ export function Sets({
               flex: 1,
               minWidth: 0,
               width: 0,
-              backgroundColor: c.paper,
+              backgroundColor: c.canvas,
               borderRadius: 12,
               padding: 12,
             }}
@@ -100,7 +101,7 @@ export function Sets({
         disabled={!valid}
         style={{
           padding: 14,
-          backgroundColor: valid ? c.lime : c.paper,
+          backgroundColor: valid ? c.lime : c.raised,
           borderRadius: 16,
         }}
         onPress={() => {
@@ -109,7 +110,15 @@ export function Sets({
           details({});
         }}
       >
-        <Text style={{ textAlign: "center", fontWeight: "700" }}>Log set</Text>
+        <Text
+          style={{
+            textAlign: "center",
+            color: valid ? c.dark : c.muted,
+            fontWeight: "700",
+          }}
+        >
+          Log set
+        </Text>
       </Pressable>
       <Extras pause={pause} values={extra} change={details} />
     </View>

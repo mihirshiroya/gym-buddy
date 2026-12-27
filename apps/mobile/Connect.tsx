@@ -1,12 +1,12 @@
 import Local, { clearGuest } from "./local";
 import type { Exercise } from "../../packages/contracts/catalogue";
 import React, { useEffect, useState } from "react";
+import { Text, TextInput } from "./Type";
 import {
   Pressable,
-  Text,
-  TextInput,
   ScrollView,
   SafeAreaView,
+  StatusBar,
   Switch,
   View,
 } from "react-native";
@@ -191,13 +191,14 @@ export function Connect() {
     );
   const field = {
     padding: 16,
-    borderRadius: 18,
-    backgroundColor: "white",
+    borderRadius: 15,
+    backgroundColor: c.surface,
     fontSize: 16,
-    color: c.ink,
+    color: c.text,
   };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
+      <StatusBar barStyle="light-content" backgroundColor={c.canvas} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -282,6 +283,9 @@ export function Connect() {
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
               <Switch
+                trackColor={{ false: c.line, true: c.lime }}
+                thumbColor={c.text}
+                ios_backgroundColor={c.line}
                 accessibilityLabel="Training consent"
                 value={training}
                 onValueChange={train}
@@ -292,6 +296,9 @@ export function Connect() {
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
               <Switch
+                trackColor={{ false: c.line, true: c.lime }}
+                thumbColor={c.text}
+                ios_backgroundColor={c.line}
                 accessibilityLabel="Journal consent"
                 value={nutrition}
                 onValueChange={food}
@@ -342,11 +349,11 @@ export function Connect() {
           accessibilityRole="button"
           disabled={busy}
           onPress={submit}
-          style={{ padding: 18, borderRadius: 28, backgroundColor: c.ink }}
+          style={{ padding: 18, borderRadius: 40, backgroundColor: c.lime }}
         >
           <Text
             style={{
-              color: c.lime,
+              color: c.dark,
               textAlign: "center",
               fontWeight: "800",
               fontSize: 17,

@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { Adapt } from "./Adapt";
 import { Buddy } from "./Buddy";
 import { evolution } from "../../packages/engine/rig";
@@ -12,10 +13,10 @@ import { Sets, type SetLog } from "./Sets";
 import { Library } from "./Library";
 import { Safety } from "./Safety";
 import React, { useState, useEffect } from "react";
+import { Text } from "./Type";
 import {
   SafeAreaView,
   View,
-  Text,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -228,7 +229,7 @@ export default function App({
   const moves = plan.moves.map((e, i) => ({
     ...(plan.eligible.find((x) => x.id === swaps[i]) ?? e),
     icon: [Footprints, StretchHorizontal, Wind][i],
-    color: ["#ffbe9d", c.iris, c.lime][i],
+    color: [c.shade, c.raised, c.surface][i],
   }));
   const move = moves[index];
   function checkIn(outcome: string) {
@@ -364,7 +365,7 @@ export default function App({
     />
   );
   const schedule = (
-    <View style={ui.row}>
+    <View style={[ui.row, { gap: 5 }]}>
       {week.map((d, i) => (
         <View
           key={i}
@@ -373,13 +374,15 @@ export default function App({
             gap: 7,
             paddingVertical: 12,
             alignItems: "center",
-            backgroundColor: plan.week.includes(i) ? c.lime : "white",
-            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: plan.week.includes(i) ? c.lime : c.line,
+            backgroundColor: plan.week.includes(i) ? c.shade : c.canvas,
+            borderRadius: 15,
           }}
         >
           <Text>{"MTWTFSS"[i]}</Text>
           {sessions.some((l) => l.date === date(d)) ? (
-            <Check size={20} />
+            <Check color={c.lime} size={20} />
           ) : (
             <Text style={ui.label}>{d.getDate()}</Text>
           )}
@@ -387,11 +390,37 @@ export default function App({
       ))}
     </View>
   );
+  const syncLabel = cloud ? (status ?? "") : guest ? "GUEST" : "LOCAL DEMO";
+  const weekly = (
+    <View style={ui.box}>
+      <View style={ui.row}>
+        <Text style={ui.head}>This week</Text>
+        <Text style={[ui.small, { color: c.lime }]}>
+          {days} of {profile.days} active days
+        </Text>
+      </View>
+      {schedule}
+      <View style={{ height: 5, borderRadius: 3, backgroundColor: c.raised }}>
+        <View
+          style={{
+            height: 5,
+            borderRadius: 3,
+            backgroundColor: c.lime,
+            width: `${Math.min(100, (days * 100) / profile.days)}%`,
+          }}
+        />
+      </View>
+      <Text style={ui.small}>
+        {mins} min logged · {sessions.length}{" "}
+        {sessions.length === 1 ? "session" : "sessions"}
+      </Text>
+    </View>
+  );
   const hold =
     training &&
     !moves.length &&
     (cloud?.holds.length ? (
-      <View style={[ui.box, { backgroundColor: c.iris }]}>
+      <View style={[ui.box, { backgroundColor: c.shade }]}>
         <Text style={ui.head} accessibilityRole="alert">
           Training paused
         </Text>
@@ -422,14 +451,21 @@ export default function App({
           { opacity: disabled || pressed ? 0.65 : 1 },
         ]}
       >
-        <Text style={[s.bold, { color: "white" }]}>{label}</Text>
+        <Text style={[s.bold, { color: c.text, flex: 1 }]}>{label}</Text>
         <ArrowRight color={c.lime} />
       </Pressable>
     );
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-      <StatusBar barStyle="dark-content" backgroundColor={c.paper} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
+      <LinearGradient
+        pointerEvents="none"
+        colors={["#222611", "#111214", c.canvas]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, height: 195 }}
+      />
+      <StatusBar barStyle="light-content" backgroundColor={c.canvas} />
       <View
         style={{
           flex: 1,
@@ -464,39 +500,45 @@ export default function App({
             "Blocked",
             "Emergency",
             "Safety",
-          ].includes(screen) && <Head screen={screen} go={go} back={back} />}
-          <View style={s.row}>
-            {[
-              "Move",
-              "Details",
-              "Feedback",
-              "Pain",
-              "Blocked",
-              "Recovery",
-            ].includes(screen) ? (
-              <Pressable
-                accessibilityRole="button"
-                style={{
-                  padding: 14,
-                  backgroundColor: "#ffbe9d",
-                  borderRadius: 24,
-                }}
-                onPress={() => {
-                  run(false);
-                  checkIn("Emergency");
-                }}
-              >
-                <Text style={s.bold}>Urgent help</Text>
-              </Pressable>
-            ) : (
-              <Pressable onPress={() => go("Offline")}>
-                <Text style={s.small}>
-                  {cloud ? status : guest ? "GUEST" : "LOCAL DEMO"}
-                </Text>
-              </Pressable>
-            )}
-          </View>
-          {error && <Text accessibilityRole="alert">{error}</Text>}
+          ].includes(screen) && (
+            <Head status={syncLabel} screen={screen} go={go} back={back} />
+          )}
+          {(!tabs.includes(screen) || screen === "Quick add") && (
+            <View style={s.row}>
+              {[
+                "Move",
+                "Details",
+                "Feedback",
+                "Pain",
+                "Blocked",
+                "Recovery",
+              ].includes(screen) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  style={{
+                    padding: 14,
+                    backgroundColor: c.danger,
+                    borderRadius: 15,
+                  }}
+                  onPress={() => {
+                    run(false);
+                    checkIn("Emergency");
+                  }}
+                >
+                  <Text style={s.bold}>Urgent help</Text>
+                </Pressable>
+              ) : (
+                <Pressable onPress={() => go("Offline")}>
+                  <Text style={[ui.small, { fontSize: 12 }]}>{syncLabel}</Text>
+                </Pressable>
+              )}
+            </View>
+          )}
+          {error && (
+            <Text accessibilityRole="alert" style={{ color: c.warning }}>
+              {error}
+            </Text>
+          )}
           {screen === "Weekly review" ? (
             <>
               <Text style={ui.title}>{mins} minutes of movement</Text>
@@ -649,10 +691,11 @@ export default function App({
               {screen === "Today" ? (
                 <Daily day={date(today)} cloud={cloud} go={go}>
                   {start}
+                  {weekly}
                 </Daily>
               ) : (
                 <>
-                  {schedule}
+                  {weekly}
                   {start}
                 </>
               )}
@@ -662,7 +705,7 @@ export default function App({
                   accessibilityRole="button"
                   style={[
                     s.inline,
-                    { backgroundColor: c.lime, borderRadius: 24, padding: 12 },
+                    { backgroundColor: c.shade, borderRadius: 15, padding: 12 },
                   ]}
                   onPress={() =>
                     !training
@@ -672,7 +715,7 @@ export default function App({
                         : go("Adapt")
                   }
                 >
-                  <SlidersHorizontal size={16} />
+                  <SlidersHorizontal color={c.lime} size={16} />
                   <Text style={s.bold}>Adapt</Text>
                 </Pressable>
               </View>
@@ -694,14 +737,14 @@ export default function App({
                         { backgroundColor: m.color, width: 50, height: 50 },
                       ]}
                     >
-                      <m.icon color={c.ink} />
+                      <m.icon color={c.lime} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={s.bold}>{m.title}</Text>
                       <Text style={s.detail}>{moveDuration(minutes)}</Text>
                     </View>
                   </View>
-                  <ChevronRight />
+                  <ChevronRight color={c.muted} />
                 </Pressable>
               ))}
               {resume && button("Discard interrupted session", clearDraft)}
@@ -730,7 +773,23 @@ export default function App({
             ].includes(screen) ? (
             <>
               {screen === "Progress" && (
-                <Text style={ui.title}>Keep it going.</Text>
+                <View style={[ui.row, ui.box]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={ui.head}>{mins} min</Text>
+                    <Text style={ui.small}>This week</Text>
+                  </View>
+                  <View
+                    style={{ height: 36, width: 1, backgroundColor: c.line }}
+                  />
+                  <View style={{ flex: 1, paddingLeft: 9 }}>
+                    <Text style={[ui.head, { color: c.lime }]}>
+                      {buddy.xp} XP
+                    </Text>
+                    <Text style={ui.small}>
+                      Buddy · Level {buddy.level + 1}
+                    </Text>
+                  </View>
+                </View>
               )}
               {screen === "Complete" && (
                 <>
@@ -758,7 +817,7 @@ export default function App({
                 />
               )}
               {screen === "Progress" && shortcut}
-              <View style={[s.card, { backgroundColor: c.lime }]}>
+              <View style={[s.card, { backgroundColor: c.surface }]}>
                 <Text style={s.small}>TOTAL TIME</Text>
                 <Text style={s.h}>
                   {logs.reduce((n, l) => n + l.minutes, 0)} min
@@ -1121,21 +1180,21 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  h: { fontFamily: "Bold", fontSize: 34, color: c.ink, letterSpacing: -1.7 },
+  h: { fontFamily: "Bold", fontSize: 34, color: c.text, letterSpacing: -1.3 },
   section: {
     fontWeight: "800",
     fontSize: 22,
-    color: c.ink,
+    color: c.text,
     letterSpacing: -0.8,
   },
-  bold: { fontFamily: "Bold", fontSize: 16, color: c.ink },
-  small: { fontWeight: "800", fontSize: 11, letterSpacing: 1, color: c.ink },
-  detail: { fontSize: 16, lineHeight: 24, color: "#555462" },
+  bold: { fontFamily: "Bold", fontSize: 16, color: c.text },
+  small: { fontWeight: "800", fontSize: 11, letterSpacing: 1, color: c.text },
+  detail: { fontSize: 16, lineHeight: 24, color: c.muted },
   button: {
     paddingHorizontal: 22,
     paddingVertical: 16,
-    backgroundColor: c.ink,
-    borderRadius: 18,
+    backgroundColor: c.raised,
+    borderRadius: 15,
   },
   card: { padding: 26, gap: 16, borderRadius: 24 },
 });

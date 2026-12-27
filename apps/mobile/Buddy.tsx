@@ -1,5 +1,7 @@
+import { palette as c } from "./theme";
 import React, { useEffect, useId, useState } from "react";
-import { AccessibilityInfo, View, Text, Pressable } from "react-native";
+import { Text } from "./Type";
+import { AccessibilityInfo, View, Pressable } from "react-native";
 import Svg, {
   Circle,
   Defs,
@@ -13,7 +15,7 @@ import { pose, patterns, type Point } from "../../packages/engine/rig";
 import { ui } from "./ui";
 
 const skins = [
-  ["#ffdf92", "#ff9145", "#be491f"],
+  ["#fbffc8", "#def632", "#7e9310"],
   ["#68667b", "#2e2d41", "#12111b"],
   ["#fff", "#fff2da", "#e4cdb6"],
   ["#fff3bd", "#ffbc39", "#cb650f"],
@@ -147,14 +149,14 @@ function Model({
           </RadialGradient>
         ))}
       </Defs>
-      <Circle cx="150" cy="102" r="91" fill="#ffdfc4" />
-      <Line x1="30" y1="194" x2="270" y2="194" stroke="#e6cfba" />
+      <Circle cx="150" cy="102" r="91" fill="#282e1c" />
+      <Line x1="30" y1="194" x2="270" y2="194" stroke="#515544" />
       <Ellipse
         cx={az.x}
         cy={shadow.y}
         rx={52}
         ry={7}
-        fill="#603020"
+        fill="#070808"
         opacity=".15"
       />
       {things.sort((a, b) => a.depth - b.depth).map((t) => t.shape)}
@@ -198,7 +200,7 @@ export function Buddy({
   if (name !== "Buddy" && !patterns[name])
     return <Text style={ui.small}>No motion guide for this move.</Text>;
   return (
-    <View style={[ui.box, { backgroundColor: "#fff2e4", padding: 10 }]}>
+    <View style={[ui.box, { backgroundColor: c.surface, padding: 10 }]}>
       <View style={{ height: 210 }}>
         <Model
           phase={phase}
@@ -215,7 +217,7 @@ export function Buddy({
           accessibilityRole="button"
           onPress={() => play(!playing)}
         >
-          {playing ? <Pause /> : <Play />}
+          {playing ? <Pause color={c.lime} /> : <Play color={c.lime} />}
           <Text style={ui.label}>{playing ? "Pause guide" : "Play guide"}</Text>
         </Pressable>
         <Pressable
@@ -225,7 +227,7 @@ export function Buddy({
             turn(angle === 0.35 ? 1.12 : angle === 1.12 ? -0.86 : 0.35)
           }
         >
-          <Rotate3D />
+          <Rotate3D color={c.lime} />
           <Text style={ui.label}>Rotate</Text>
         </Pressable>
       </View>

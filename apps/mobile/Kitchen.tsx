@@ -1,17 +1,10 @@
 import { Scanner } from "./Scanner";
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  Image,
-  Pressable,
-  ScrollView,
-} from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Image, Pressable, ScrollView } from "react-native";
 import {
   Utensils,
   Star,
-  Clock3,
   Bookmark,
   Search,
   Salad,
@@ -67,14 +60,14 @@ export function Options({
           onPress={() => select(s)}
           style={{
             padding: 12,
-            borderRadius: 18,
-            backgroundColor: selected === s ? c.ink : "white",
+            borderRadius: 15,
+            backgroundColor: selected === s ? c.lime : c.raised,
           }}
         >
           <Text
             style={[
               ui.label,
-              { fontSize: 14, color: selected === s ? "white" : c.ink },
+              { fontSize: 14, color: selected === s ? c.dark : c.text },
             ]}
           >
             {s}
@@ -217,7 +210,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
         }
         style={ui.icon}
       >
-        <Star fill={active ? c.lime : "transparent"} color={c.ink} />
+        <Star fill={active ? c.lime : "transparent"} color={c.text} />
       </Pressable>
     );
   }
@@ -259,7 +252,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
             style={ui.icon}
             onPress={() => change(parts.filter((x) => x !== p))}
           >
-            <Minus />
+            <Minus color={c.text} />
           </Pressable>
           <TextInput
             accessibilityLabel={p.name + " grams"}
@@ -267,7 +260,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
             maxLength={4}
             style={[
               ui.input,
-              { backgroundColor: c.paper, padding: 10, width: 66 },
+              { backgroundColor: c.canvas, padding: 10, width: 66 },
             ]}
             value={p.grams ? String(p.grams) : ""}
             onChangeText={(v) => {
@@ -348,7 +341,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
               onPress={() => choose(undefined)}
               style={ui.icon}
             >
-              <ChevronLeft />
+              <ChevronLeft color={c.text} />
             </Pressable>
             <Text style={[ui.head, { flex: 1 }]}>{dish.title}</Text>
             {star(dish)}
@@ -449,14 +442,19 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                 {
                   flex: 1,
                   paddingLeft: 14,
-                  backgroundColor: "white",
-                  borderRadius: 18,
+                  borderColor: c.line,
+                  borderWidth: 1,
+                  backgroundColor: c.surface,
+                  borderRadius: 15,
                 },
               ]}
             >
-              <Search size={20} />
+              <Search color={c.muted} size={20} />
               <TextInput
-                style={[ui.input, { flex: 1, paddingHorizontal: 2 }]}
+                style={[
+                  ui.input,
+                  { flex: 1, paddingHorizontal: 2, borderWidth: 0 },
+                ]}
                 value={query}
                 accessibilityLabel="Search recipes"
                 placeholder="Search recipes"
@@ -472,7 +470,10 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                 filter("All");
               }}
             >
-              <Bookmark fill={page === "Saved" ? c.lime : "transparent"} />
+              <Bookmark
+                color={c.text}
+                fill={page === "Saved" ? c.lime : "transparent"}
+              />
             </Pressable>
           </View>
           <ScrollView
@@ -504,11 +505,11 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                       {
                         height: 57,
                         width: 57,
-                        backgroundColor: category === n ? c.lime : "white",
+                        backgroundColor: category === n ? c.lime : c.surface,
                       },
                     ]}
                   >
-                    <I color={c.ink} fill={i === 1 ? "#a6bd8a" : c.iris} />
+                    <I color={category === n ? c.dark : c.text} />
                   </View>
                   <Text style={ui.small}>{n}</Text>
                 </Pressable>
@@ -535,40 +536,58 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
               No matches. Try another category or adjust filters.
             </Text>
           )}
-          {visible.slice(0, limit).map((r) => (
-            <View key={r.id} style={ui.box}>
-              <View style={ui.row}>
-                <Text style={[ui.head, { flex: 1 }]}>{r.title}</Text>
-                {star(r)}
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={"Open " + r.title}
-                onPress={() => {
-                  choose(r);
-                  slot(r.category);
-                  size(1);
-                  change(r.parts);
-                  find("");
-                }}
-                style={{ gap: 10 }}
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              rowGap: 13,
+            }}
+          >
+            {visible.slice(0, limit).map((r) => (
+              <View
+                key={r.id}
+                style={[ui.box, { width: "48.5%", padding: 9, gap: 7 }]}
               >
-                <View style={[ui.row, { justifyContent: "flex-start" }]}>
-                  <Clock3 size={16} color="#ad4515" />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Open " + r.title}
+                  onPress={() => {
+                    choose(r);
+                    slot(r.category);
+                    size(1);
+                    change(r.parts);
+                    find("");
+                  }}
+                  style={({ pressed }) => ({
+                    gap: 9,
+                    opacity: pressed ? 0.78 : 1,
+                    flex: 1,
+                  })}
+                >
+                  <Dish item={r} />
+                  <Text style={[ui.label, { fontSize: 16, lineHeight: 20 }]}>
+                    {r.title}
+                  </Text>
                   <Text style={ui.small}>
                     {r.minutes} min · {r.category}
                   </Text>
+                </Pressable>
+                <View style={[ui.row, { gap: 1 }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[ui.label, { color: c.lime, fontSize: 18 }]}>
+                      {Math.round(nutrients(r.parts).kcal)}
+                    </Text>
+                    <Text style={ui.small}>kcal</Text>
+                  </View>
+                  {star(r)}
                 </View>
-                <Dish item={r} />
-                <View style={ui.row}>
-                  <Text style={ui.small}>Serving illustration</Text>
-                  <Text style={ui.head}>
-                    ≈ {Math.round(nutrients(r.parts).kcal)} kcal
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          ))}
+              </View>
+            ))}
+          </View>
+          <Text style={ui.small}>
+            Serving illustrations · Nutrient values are estimates.
+          </Text>
           {visible.length > limit && (
             <Action label="More recipes" onPress={() => more(limit + 8)} />
           )}

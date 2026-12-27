@@ -6,7 +6,8 @@ import { Energy } from "./Energy";
 import { kitchenKey } from "./cloud";
 import { FoodSearch } from "./FoodSearch";
 import React, { useState, useEffect } from "react";
-import { Text, View, Pressable, TextInput } from "react-native";
+import { Text, TextInput } from "./Type";
+import { View, Pressable } from "react-native";
 import { demo, uid, type Cloud } from "./cloud";
 import Local from "./local";
 import { palette as c } from "./theme";
@@ -101,14 +102,14 @@ export function Habits({
       onPress={action}
       style={{
         padding: 16,
-        backgroundColor: c.ink,
+        backgroundColor: c.raised,
         opacity: disabled ? 0.5 : 1,
-        borderRadius: 26,
+        borderRadius: 15,
       }}
     >
       <Text
         style={{
-          color: c.paper,
+          color: c.text,
           textAlign: "center",
           fontWeight: "700",
           fontSize: 16,
@@ -119,9 +120,9 @@ export function Habits({
     </Pressable>
   );
   const field = {
-    borderRadius: 18,
+    borderRadius: 15,
     padding: 16,
-    backgroundColor: c.paper,
+    backgroundColor: c.canvas,
     fontSize: 16,
   };
   const water = today.filter(
@@ -139,7 +140,7 @@ export function Habits({
                 flex: 1,
                 height: 96,
                 borderRadius: 16,
-                backgroundColor: i < water.length ? c.lime : "#e6e0d6",
+                backgroundColor: i < water.length ? c.lime : c.raised,
               }}
             />
           ))}
@@ -263,8 +264,8 @@ export function Habits({
       {!adding && (
         <View
           style={{
-            backgroundColor: c.iris,
-            borderRadius: 28,
+            backgroundColor: c.shade,
+            borderRadius: 15,
             padding: 20,
             gap: 16,
           }}
@@ -283,9 +284,9 @@ export function Habits({
       )}
       <View
         style={{
-          backgroundColor: c.lime,
+          backgroundColor: c.shade,
           padding: 20,
-          borderRadius: 28,
+          borderRadius: 15,
           gap: 12,
         }}
       >

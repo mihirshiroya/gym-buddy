@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, Pressable, Platform } from "react-native";
+import { Text } from "./Type";
+import { View, Pressable, Platform } from "react-native";
 import { type Cloud, api } from "./cloud";
 import { readHealth, revokeHealth, type Metric } from "./health";
 import { palette as c } from "./theme";
@@ -70,17 +71,17 @@ export function Imports({ cloud }: { cloud: Cloud }) {
       key={label}
       disabled={busy}
       onPress={fn}
-      style={{ padding: 14, borderRadius: 18, backgroundColor: c.ink }}
+      style={{ padding: 14, borderRadius: 15, backgroundColor: c.raised }}
     >
-      <Text style={{ color: c.paper, fontWeight: "700" }}>{label}</Text>
+      <Text style={{ color: c.text, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
   return (
     <View
       style={{
         padding: 18,
-        borderRadius: 22,
-        backgroundColor: "white",
+        borderRadius: 15,
+        backgroundColor: c.surface,
         gap: 12,
       }}
     >

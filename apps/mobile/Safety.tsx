@@ -1,6 +1,7 @@
 import { ui } from "./ui";
 import React from "react";
-import { Text, Pressable, View, Linking } from "react-native";
+import { Text } from "./Type";
+import { Pressable, View, Linking } from "react-native";
 import { screening } from "../../packages/safety";
 import { palette as c } from "./theme";
 export function Safety({
@@ -17,13 +18,13 @@ export function Safety({
       accessibilityRole="button"
       style={{
         padding: 17,
-        backgroundColor: label.startsWith("Yes") ? "white" : c.ink,
-        borderRadius: 18,
+        backgroundColor: label.startsWith("Yes") ? c.surface : c.lime,
+        borderRadius: 15,
       }}
       onPress={action}
     >
       <Text
-        style={[ui.label, { color: label.startsWith("Yes") ? c.ink : c.paper }]}
+        style={[ui.label, { color: label.startsWith("Yes") ? c.text : c.dark }]}
       >
         {label}
       </Text>
@@ -41,8 +42,8 @@ export function Safety({
         style={{
           gap: 16,
           padding: 20,
-          borderRadius: 24,
-          backgroundColor: "#ffbe9d",
+          borderRadius: 15,
+          backgroundColor: c.danger,
         }}
       >
         {title("Stop exercising now")}

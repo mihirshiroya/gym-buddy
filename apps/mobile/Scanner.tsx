@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Image, Text } from "react-native";
+import { Text } from "./Type";
+import { Image } from "react-native";
 import { Action, ui } from "./ui";
 import { api, ApiError, type Cloud } from "./cloud";
 import type { Portion } from "../../packages/contracts/recipes";

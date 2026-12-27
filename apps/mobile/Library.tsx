@@ -2,7 +2,8 @@ import { Buddy } from "./Buddy";
 import { Dumbbell } from "lucide-react-native";
 import { Action, ui, Tile } from "./ui";
 import React, { useState } from "react";
-import { Text, TextInput, Pressable } from "react-native";
+import { Text, TextInput } from "./Type";
+import { Pressable } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({
@@ -49,7 +50,7 @@ export function Library({
       <Text style={ui.title}>Move library</Text>
       <TextInput
         style={{
-          backgroundColor: "white",
+          backgroundColor: c.surface,
           padding: 16,
           borderRadius: 16,
           fontSize: 16,
@@ -64,8 +65,8 @@ export function Library({
         accessibilityState={{ checked: seated }}
         onPress={() => toggle(!seated)}
         style={{
-          backgroundColor: seated ? c.lime : c.iris,
-          borderRadius: 20,
+          backgroundColor: seated ? c.shade : c.shade,
+          borderRadius: 15,
           padding: 14,
         }}
       >

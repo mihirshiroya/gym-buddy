@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Pressable, Image, Share, Platform } from "react-native";
+import { Text } from "./Type";
+import { View, Pressable, Image, Share, Platform } from "react-native";
 import {
   RefreshCw,
   House,
   Dumbbell,
+  Sparkles,
   ScanLine,
-  Salad,
+  Compass,
   ChartNoAxesColumn,
   Bell,
   CalendarDays,
@@ -38,40 +40,95 @@ import Local from "./local";
 export type Go = (screen: string) => void;
 export const tabs = ["Today", "Workout", "Quick add", "Discover", "Progress"];
 export function Dock({ screen, go }: { screen: string; go: Go }) {
+  const current =
+    (
+      {
+        Library: "Workout",
+        Details: "Workout",
+        Plan: "Workout",
+        Adapt: "Workout",
+        Recovery: "Workout",
+        History: "Progress",
+        Trends: "Progress",
+        "Weekly review": "Progress",
+        Complete: "Progress",
+        Habits: "Discover",
+        "Add food": "Discover",
+        "Meal scan": "Discover",
+        Water: "Discover",
+      } as Record<string, string>
+    )[screen] ?? screen;
   return (
     <View
       style={[
         ui.row,
         {
-          backgroundColor: c.ink,
-          paddingVertical: 10,
-          paddingHorizontal: 12,
+          paddingHorizontal: 6,
+          paddingVertical: 9,
+          borderTopColor: c.line,
+          borderTopWidth: 1,
+          backgroundColor: c.canvas,
           gap: 0,
         },
       ]}
     >
       {tabs.map((n, i) => {
-        const I = [House, Dumbbell, ScanLine, Salad, ChartNoAxesColumn][i];
+        const Icon = [House, Dumbbell, Sparkles, Compass, ChartNoAxesColumn][i];
+        const active = current === n;
+        const tint = i === 2 ? c.dark : active ? c.lime : c.muted;
         return (
           <Pressable
             key={n}
             accessibilityRole="tab"
             accessibilityLabel={n}
-            accessibilityState={{ selected: screen === n }}
+            accessibilityState={{ selected: active }}
             onPress={() => go(n)}
-            style={[
-              ui.icon,
-              {
-                width: 54,
-                height: 52,
-                backgroundColor: i === 2 ? c.lime : "transparent",
-              },
-            ]}
+            style={({ pressed }) => ({
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: 52,
+              opacity: pressed ? 0.62 : 1,
+            })}
           >
-            <I
-              color={i === 2 ? c.ink : screen === n ? c.lime : "white"}
-              size={24}
-            />
+            {i === 2 ? (
+              <LinearGradient
+                colors={["#FAFFD3", c.lime, "#BEDB11"]}
+                style={[
+                  ui.icon,
+                  {
+                    borderRadius: 25,
+                    width: 48,
+                    height: 48,
+                    borderColor: "#f7ffae",
+                  },
+                ]}
+              >
+                <Icon color={tint} size={22} />
+              </LinearGradient>
+            ) : (
+              <>
+                <Icon size={21} strokeWidth={active ? 2.3 : 1.6} color={tint} />
+                <Text
+                  style={{
+                    marginTop: 4,
+                    color: tint,
+                    fontSize: 11,
+                    fontFamily: active ? "Bold" : "Regular",
+                  }}
+                >
+                  {["Today", "Train", "", "Discover", "Progress"][i]}
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: active ? c.lime : "transparent",
+                    height: 2,
+                    width: 24,
+                    marginTop: 3,
+                  }}
+                />
+              </>
+            )}
           </Pressable>
         );
       })}
@@ -82,23 +139,87 @@ export function Head({
   screen,
   go,
   back,
+  status,
 }: {
+  status: string;
   screen: string;
   go: Go;
   back: () => void;
 }) {
   const main = tabs.includes(screen) && screen !== "Quick add",
-    L = main ? CalendarDays : ArrowLeft,
+    L = ArrowLeft,
     R = screen === "Today" ? Bell : UserRound;
+  if (main)
+    return (
+      <View style={[ui.row, { paddingVertical: 6 }]}>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => go("Offline")}
+            style={{
+              flexDirection: "row",
+              gap: 6,
+              alignItems: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <Text
+              style={[
+                ui.small,
+                { color: c.lime, fontSize: 11, letterSpacing: 1.1 },
+              ]}
+            >
+              GYM BUDDY
+            </Text>
+            <View
+              style={{
+                width: 4,
+                height: 4,
+                backgroundColor: status === "Synced" ? c.lime : c.muted,
+                borderRadius: 4,
+              }}
+            />
+            <Text style={[ui.small, { fontSize: 11 }]}>{status}</Text>
+          </Pressable>
+          <Text
+            accessibilityRole="header"
+            style={[ui.title, { fontSize: 27, lineHeight: 31 }]}
+          >
+            {screen === "Today"
+              ? "Today"
+              : screen === "Workout"
+                ? "Training profile"
+                : screen}
+          </Text>
+        </View>
+        <Pressable
+          style={[ui.icon, { borderRadius: 24 }]}
+          accessibilityLabel="Calendar"
+          accessibilityRole="button"
+          onPress={() => go("Calendar")}
+        >
+          <CalendarDays color={c.text} size={19} />
+        </Pressable>
+        <Pressable
+          style={[ui.icon, { borderRadius: 24 }]}
+          accessibilityRole="button"
+          accessibilityLabel={screen === "Today" ? "Notifications" : "Profile"}
+          onPress={() => go(screen === "Today" ? "Notifications" : "Profile")}
+        >
+          <R color={c.text} size={20} />
+        </Pressable>
+      </View>
+    );
   return (
     <View style={ui.row}>
       <Pressable
         accessibilityRole="button"
         style={ui.icon}
-        accessibilityLabel={main ? "Calendar" : "Back"}
-        onPress={() => (main ? go("Calendar") : back())}
+        accessibilityLabel="Back"
+        onPress={back}
       >
-        <L color={c.ink} size={21} />
+        <L color={c.text} size={21} />
       </Pressable>
       <Text style={[ui.label, { flex: 1, textAlign: "center" }]}>
         {(
@@ -121,7 +242,7 @@ export function Head({
         accessibilityLabel={screen === "Today" ? "Notifications" : "Profile"}
         onPress={() => go(screen === "Today" ? "Notifications" : "Profile")}
       >
-        <R color={c.ink} size={21} />
+        <R color={c.text} size={21} />
       </Pressable>
     </View>
   );
@@ -142,24 +263,31 @@ export function WorkoutCard({
       accessibilityRole="button"
       onPress={start}
       style={{
-        borderRadius: 24,
+        borderRadius: 15,
         overflow: "hidden",
-        backgroundColor: c.ink,
-        minHeight: 155,
+        backgroundColor: c.surface,
+        borderWidth: 1,
+        borderColor: c.line,
+        minHeight: 192,
       }}
     >
       <Image
         source={goal === "strength" ? art.gym : art.run}
-        style={{ position: "absolute", width: "76%", height: "100%", right: 0 }}
+        style={{
+          position: "absolute",
+          width: "100%",
+          height: "100%",
+          right: 0,
+        }}
       />
       <LinearGradient
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        colors={["#191713", "#191713dd", "#19171318"]}
+        colors={["#131418", "#131418CB", "#13141825"]}
         style={{ padding: 17, gap: 7, flex: 1, justifyContent: "center" }}
       >
         <Text
-          style={[ui.small, { color: c.iris, letterSpacing: 1, fontSize: 11 }]}
+          style={[ui.small, { color: c.lime, letterSpacing: 1, fontSize: 11 }]}
         >
           TODAY’S WORKOUT
         </Text>
@@ -170,13 +298,24 @@ export function WorkoutCard({
           ]}
         >
           {goal === "strength"
-            ? "Upper body strength"
+            ? "Strength training"
             : goal === "mobility"
               ? "Gentle mobility"
               : "Steady cardio"}
         </Text>
         <Text style={{ color: "white" }}>{minutes} min</Text>
-        <Text style={[ui.label, { color: c.lime }]}>{title}</Text>
+        <View
+          style={{
+            alignSelf: "flex-start",
+            borderRadius: 32,
+            paddingHorizontal: 20,
+            paddingVertical: 12,
+            backgroundColor: c.lime,
+            marginTop: 7,
+          }}
+        >
+          <Text style={[ui.label, { color: c.dark }]}>{title}</Text>
+        </View>
         <View
           style={[
             ui.icon,
@@ -185,11 +324,11 @@ export function WorkoutCard({
               bottom: 15,
               right: 15,
               borderRadius: 30,
-              backgroundColor: c.lime,
+              backgroundColor: "#0B0C0CC9",
             },
           ]}
         >
-          <Play fill={c.ink} color={c.ink} size={19} />
+          <Play fill={c.lime} color={c.lime} size={19} />
         </View>
       </LinearGradient>
     </Pressable>
@@ -235,6 +374,17 @@ export function Daily({
   ).length;
   return (
     <>
+      {children}
+      <View style={ui.row}>
+        <Text style={ui.head}>Nutrition</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => go("Discover")}
+          style={{ paddingVertical: 10 }}
+        >
+          <Text style={[ui.label, { color: c.lime }]}>Find recipes</Text>
+        </Pressable>
+      </View>
       {enabled && !error ? (
         <Energy items={entries} day={day} go={go} goal={target} />
       ) : (
@@ -249,15 +399,14 @@ export function Daily({
         accessibilityRole="button"
         onPress={() => go("Quick add")}
         style={{
-          backgroundColor: "#e9e5db",
+          backgroundColor: c.raised,
           borderRadius: 16,
           alignItems: "center",
           padding: 11,
         }}
       >
-        <Plus color={c.ink} />
+        <Plus color={c.text} />
       </Pressable>
-      {children}
       {enabled && (
         <Tile
           label="Hydration"
@@ -373,8 +522,8 @@ export function Shortcuts({
         " minutes this week";
       return (
         <>
-          <View style={[ui.box, { backgroundColor: c.lime }]}>
-            <Dumbbell />
+          <View style={[ui.box, { backgroundColor: c.shade }]}>
+            <Dumbbell color={c.lime} />
             <Text style={ui.title}>{message}</Text>
           </View>
           <Text style={ui.body}>Only this summary will be shared.</Text>

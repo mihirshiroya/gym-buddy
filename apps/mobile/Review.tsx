@@ -1,6 +1,7 @@
 import { trends } from "../../packages/engine/recovery";
 import React from "react";
-import { View, Text } from "react-native";
+import { Text } from "./Type";
+import { View } from "react-native";
 import { palette as c } from "./theme";
 import type { SetLog } from "./Sets";
 export function Review({
@@ -25,9 +26,16 @@ export function Review({
     records.set(s.move, Math.max(records.get(s.move) ?? 0, s.reps));
   return (
     <View
-      style={{ backgroundColor: c.ink, borderRadius: 24, padding: 20, gap: 14 }}
+      style={{
+        borderWidth: 1,
+        borderColor: c.line,
+        backgroundColor: c.surface,
+        borderRadius: 15,
+        padding: 20,
+        gap: 14,
+      }}
     >
-      <Text style={{ color: c.paper, fontWeight: "800", fontSize: 20 }}>
+      <Text style={{ color: c.text, fontWeight: "800", fontSize: 20 }}>
         This week
       </Text>
       <Text style={{ color: c.lime }}>
@@ -42,26 +50,26 @@ export function Review({
       >
         {totals.map((n, i) => (
           <View key={i} style={{ alignItems: "center", gap: 6 }}>
-            <Text style={{ color: c.paper }}>{n}</Text>
+            <Text style={{ color: c.text }}>{n}</Text>
             <View
               style={{
                 height: 6 + (64 * n) / Math.max(1, ...totals),
                 width: 20,
                 borderRadius: 12,
-                backgroundColor: n ? c.iris : "#575762",
+                backgroundColor: n ? c.lime : "#575762",
               }}
             />
-            <Text style={{ color: c.paper }}>{"MTWTFSS"[i]}</Text>
+            <Text style={{ color: c.text }}>{"MTWTFSS"[i]}</Text>
           </View>
         ))}
       </View>
-      <Text style={{ color: c.paper }}>Minutes per day</Text>
+      <Text style={{ color: c.text }}>Minutes per day</Text>
       {!!weeks.length && (
         <>
           <Text style={{ color: c.lime, fontWeight: "800", fontSize: 20 }}>
             Four-week review
           </Text>
-          <Text style={{ color: c.paper }}>
+          <Text style={{ color: c.text }}>
             Last 7 days vs previous 7 ·{" "}
             {weeks[0].minutes - weeks[1].minutes > 0 ? "+" : ""}
             {weeks[0].minutes - weeks[1].minutes} min ·{" "}
@@ -70,7 +78,7 @@ export function Review({
           </Text>
           {weeks.map((w, i) => (
             <View key={i} accessible style={{ gap: 6 }}>
-              <Text style={{ color: c.paper, fontWeight: "700" }}>
+              <Text style={{ color: c.text, fontWeight: "700" }}>
                 {i === 0
                   ? "Last 7 days"
                   : i === 1
@@ -89,12 +97,12 @@ export function Review({
                   style={{
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: i ? c.iris : c.lime,
+                    backgroundColor: i ? "#A1B556" : c.lime,
                     width: `${(100 * w.minutes) / Math.max(1, ...weeks.map((v) => v.minutes))}%`,
                   }}
                 />
               </View>
-              <Text style={{ color: c.paper }}>
+              <Text style={{ color: c.text }}>
                 {w.days} active {w.days === 1 ? "day" : "days"} · {w.sets}{" "}
                 {w.sets === 1 ? "set" : "sets"} · {w.reps}{" "}
                 {w.reps === 1 ? "rep" : "reps"} · {w.volume} kg
@@ -105,7 +113,7 @@ export function Review({
             Last 7 days · {weeks[0].complete} complete · {weeks[0].partial}{" "}
             partial · {weeks[0].skipped} skipped · {weeks[0].hard} hard
           </Text>
-          <Text style={{ color: c.paper }}>
+          <Text style={{ color: c.text }}>
             Volume counts reps × external kg. Partial sessions count toward
             work. Skipped sessions don’t.
           </Text>
@@ -117,7 +125,7 @@ export function Review({
         </Text>
       )}
       {Array.from(records, ([name, n]) => (
-        <Text key={name} style={{ color: c.paper }}>
+        <Text key={name} style={{ color: c.text }}>
           {name} · {n} reps
         </Text>
       ))}

@@ -6,7 +6,7 @@ Device-only actions, verified store prices, provider inference and pixel parity 
 
 | # | Prototype | App behavior and differences |
 |---|---|---|
-| 01 | Welcome | Hero photography and slide controls. The compact primary action omits the prototype arrow. |
+| 01 | Welcome | Citron welcome with a paired-athlete mark. The other two slides show workout and meal photography. |
 | 02 | Goals | Four selectable goals. The heading wraps differently in Expo. |
 | 03 | Experience | Three choices and a six-step progress indicator. Returning trainees use a conservative starting pace. |
 | 04 | Equipment | Home, bands and gym map to allowed equipment. Equipment can be changed in Edit plan. |
@@ -18,7 +18,7 @@ Device-only actions, verified store prices, provider inference and pixel parity 
 | 10 | Create account | Includes date-of-birth and consent controls. The guest path uses temporary local data. |
 | 11 | Sign in | An existing account opens its own synced plan. The guest path runs through onboarding. |
 | 12 | Recovery code | Single-use code and replacement password. Old sessions are revoked. |
-| 13 | Dashboard | Energy, macros, workout and water use account data. Empty states differ from the filled design. |
+| 13 | Dashboard | Training and weekly activity come first in Expo. Energy, macros and hydration use account data. |
 | 14 | Calendar | Planned dates open training. Logged minutes replace placeholder summaries. |
 | 15 | Notifications | Reminder setup, weekly review, workout and sync status. This is a shortcuts view. |
 | 16 | Quick add | Photo, meal, water, workout, readiness and journal shortcuts are available here. |
@@ -35,7 +35,7 @@ Device-only actions, verified store prices, provider inference and pixel parity 
 | 27 | Training paused | A persistent dashboard notice replaces the prototype page. Clearance requires review. |
 | 28 | Urgent help | Offline emergency instructions. The call action is India-specific and requires a phone. |
 | 29 | Coach | Local guidance and optional provider routing. Emergency symptoms open urgent help. |
-| 30 | Discover | Search, categories and a paged recipe collection. Calories are ingredient estimates. |
+| 30 | Discover | A two-column grid combines recipe photos, calorie estimates and saved state. Search and category filters narrow the list. |
 | 31 | Recipe | Serving illustration, ingredients, cooking method and editable weights. |
 | 32 | Saved | Saved state within discovery. Membership persists through account sync. |
 | 33 | Meal scan | Local camera or picker and manual entry. Provider suggestions require explicit consent. |
