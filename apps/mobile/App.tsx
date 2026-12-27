@@ -19,12 +19,7 @@ import {
   StatusBar,
 } from "react-native";
 import {
-  Zap,
-  House,
-  Droplet,
-  ChartNoAxesColumn,
   ArrowRight,
-  Timer,
   Check,
   SlidersHorizontal,
   Footprints,
@@ -34,7 +29,11 @@ import {
 } from "lucide-react-native";
 import { uid, type Cloud } from "./cloud";
 import Local from "@react-native-async-storage/async-storage";
-import Runner from "./Runner";
+import { Daily, Head, Dock, WorkoutCard, Shortcuts, tabs } from "./Dash";
+import { Action, Tile, ui } from "./ui";
+import { Imports } from "./Imports";
+import { Subscription } from "./Subscription";
+import { reminder } from "./reminder";
 import { palette as c } from "./theme";
 
 import { generate } from "../../packages/engine";
@@ -68,7 +67,7 @@ export default function App({
   const Storage = cloud ?? Local;
   const training = !cloud || cloud.consent.training;
 
-  const [screen, go] = useState("Today"),
+  const [screen, display] = useState("Today"),
     [minutes, setMinutes] = useState(6),
     [index, setIndex] = useState(0);
   useEffect(() => {
@@ -244,13 +243,133 @@ export default function App({
       setLogs(next);
       clearDraft();
       warn("");
-      go("Progress");
+      go(next[0]?.outcome === "complete" ? "Complete" : "Progress");
     } catch {
       warn("Could not save on this device. Try again.");
     } finally {
       enable(true);
     }
   }
+  const [previous, rememberScreen] = useState<string[]>([]);
+  function go(next: string) {
+    run(false);
+    if (screen === next) return;
+    if (
+      ["Move", "Feedback"].includes(screen) &&
+      ![
+        "Feedback",
+        "Move",
+        "Pain",
+        "Emergency",
+        "Progress",
+        "Complete",
+        "Today",
+      ].includes(next)
+    )
+      return;
+    if (["Plan", "Adapt"].includes(next) && resume) next = "Safety";
+    if (!training && ["Plan", "Recovery", "Adapt"].includes(next))
+      next = "Privacy";
+    rememberScreen((path) =>
+      tabs.includes(next) ? [] : [...path.slice(-12), screen],
+    );
+    display(next);
+  }
+  function back() {
+    if (
+      [
+        "Move",
+        "Feedback",
+        "Emergency",
+        "Blocked",
+        "Safety",
+        "Complete",
+        "Pain",
+      ].includes(screen)
+    ) {
+      go("Today");
+      return;
+    }
+    const target = previous.at(-1);
+    if (
+      !target ||
+      [
+        "Move",
+        "Feedback",
+        "Safety",
+        "Complete",
+        "Emergency",
+        "Blocked",
+        "Pain",
+      ].includes(target)
+    ) {
+      go("Today");
+      return;
+    }
+    rememberScreen(previous.slice(0, -1));
+    display(target);
+  }
+  const sessions = logs.filter(
+    (l) => l.outcome !== "skipped" && week.map(date).includes(l.date),
+  );
+  const days = new Set(sessions.map((l) => l.date)).size;
+  const mins = sessions.reduce((n, l) => n + l.minutes, 0);
+  const shortcut = (
+    <Shortcuts name={screen} go={go} cloud={cloud} days={days} mins={mins} />
+  );
+  const start = (
+    <WorkoutCard
+      title={
+        !training
+          ? "Training settings"
+          : resume && moves.length
+            ? "Resume session"
+            : moves.length
+              ? "Start session"
+              : "Edit plan"
+      }
+      minutes={minutes}
+      goal={profile.goal}
+      start={() => {
+        if (ready) go(!training ? "Privacy" : moves.length ? "Safety" : "Plan");
+      }}
+    />
+  );
+  const schedule = (
+    <View style={ui.row}>
+      {week.map((d, i) => (
+        <View
+          key={i}
+          style={{
+            flex: 1,
+            gap: 7,
+            paddingVertical: 12,
+            alignItems: "center",
+            backgroundColor: plan.week.includes(i) ? c.lime : "white",
+            borderRadius: 18,
+          }}
+        >
+          <Text>{"MTWTFSS"[i]}</Text>
+          {sessions.some((l) => l.date === date(d)) ? (
+            <Check size={20} />
+          ) : (
+            <Text style={ui.label}>{d.getDate()}</Text>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+  const hold =
+    training &&
+    !moves.length &&
+    (cloud?.holds.length ? (
+      <Text accessibilityRole="alert" selectable>
+        Training paused · Seek professional assessment. After review, reopen
+        online. Report reference · {cloud.holds.join(", ")}
+      </Text>
+    ) : (
+      <Text>No compatible published session available.</Text>
+    ));
   function button(label: string, action: () => void, disabled = false) {
     return (
       <Pressable
@@ -280,16 +399,20 @@ export default function App({
           paddingTop: StatusBar.currentHeight ?? 0,
         }}
       >
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
+        <ScrollView
+          key={screen}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ padding: 17, gap: 13 }}
+        >
+          {![
+            "Move",
+            "Feedback",
+            "Pain",
+            "Blocked",
+            "Emergency",
+            "Safety",
+          ].includes(screen) && <Head screen={screen} go={go} back={back} />}
           <View style={s.row}>
-            <View style={s.inline}>
-              <View style={[s.icon, { backgroundColor: c.ink }]}>
-                <Zap fill={c.lime} color={c.lime} />
-              </View>
-              <Text style={[s.bold, { fontSize: 22, letterSpacing: -1 }]}>
-                Gym Buddy
-              </Text>
-            </View>
             {[
               "Move",
               "Details",
@@ -313,114 +436,103 @@ export default function App({
                 <Text style={s.bold}>Urgent help</Text>
               </Pressable>
             ) : (
-              <Text style={s.small}>{cloud ? status : "LOCAL DEMO"}</Text>
+              <Pressable onPress={() => go("Offline")}>
+                <Text style={s.small}>{cloud ? status : "LOCAL DEMO"}</Text>
+              </Pressable>
             )}
           </View>
           {error && <Text accessibilityRole="alert">{error}</Text>}
-          {screen === "Today" ? (
+          {screen === "Calendar" ? (
             <>
-              <View style={s.row}>
-                <Text style={s.h}>Today</Text>
-                <Text style={s.bold}>{date(today)}</Text>
-              </View>
-              <View style={s.row}>
-                {week.map((d) => {
-                  const active = date(d) === date(today),
-                    done = logs.some(
-                      (l) => l.outcome !== "skipped" && l.date === date(d),
-                    );
-                  return (
-                    <View
-                      key={date(d)}
-                      style={{
-                        alignItems: "center",
-                        gap: 8,
-                        paddingVertical: 10,
-                        width: "13%",
-                        borderRadius: 25,
-                        backgroundColor: active
-                          ? c.ink
-                          : done
-                            ? c.lime
-                            : "#eeede8",
-                      }}
-                    >
-                      <Text
-                        style={[s.small, { color: active ? c.lime : c.ink }]}
-                      >
-                        {"SMTWTFS"[d.getDay()]}
-                      </Text>
-                      {done ? (
-                        <Check size={20} color={active ? c.lime : c.ink} />
-                      ) : (
-                        <Text
-                          style={[s.bold, { color: active ? "white" : c.ink }]}
-                        >
-                          {d.getDate()}
-                        </Text>
-                      )}
-                    </View>
-                  );
-                })}
-              </View>
-              <View
-                style={{
-                  backgroundColor: c.iris,
-                  borderRadius: 30,
-                  padding: 20,
-                  gap: 14,
-                  overflow: "hidden",
-                }}
-              >
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    width: "60%",
-                    right: -6,
-                    top: 0,
-                    height: 202,
-                  }}
-                >
-                  <Runner />
-                </View>
-                <Text style={s.small}>DAILY RESET</Text>
-                <Text style={[s.h, { lineHeight: 39 }]}>Move &{"\n"}reset</Text>
-                <View style={s.inline}>
-                  <Timer size={18} color={c.ink} />
-                  <Text style={s.bold}>{minutes} min</Text>
-                </View>
-                <Text style={{ color: c.ink }}>
-                  {moves.some((e) => e.equipment === "band")
-                    ? "Resistance band"
-                    : "No equipment"}
-                </Text>
-                {training &&
-                  !moves.length &&
-                  (cloud?.holds.length ? (
-                    <Text accessibilityRole="alert" selectable>
-                      Training paused · Seek professional assessment. After
-                      review, reopen online. Report reference ·{" "}
-                      {cloud.holds.join(", ")}
+              {schedule}
+              <Text style={ui.head}>This week · {days} active days</Text>
+              {plan.week.map((i) => (
+                <Tile
+                  key={i}
+                  label={date(week[i])}
+                  sub={minutes + " min · " + profile.goal}
+                  onPress={() => go("Workout")}
+                />
+              ))}
+              <Action label="Your week" onPress={() => go("Plan")} />
+            </>
+          ) : [
+              "Notifications",
+              "Quick add",
+              "Profile",
+              "Support",
+              "Share",
+              "Offline",
+            ].includes(screen) ? (
+            shortcut
+          ) : screen === "Reminders" ? (
+            <>
+              <Text style={ui.title}>Daily reminders</Text>
+              {[8, 12, 18, null].map((h) => (
+                <Action
+                  key={String(h)}
+                  light
+                  label={h ? h + ":00" : "Turn off"}
+                  onPress={() =>
+                    reminder(h)
+                      .then(warn)
+                      .catch(() => warn("Could not update reminders."))
+                  }
+                />
+              ))}
+            </>
+          ) : [
+              "Health data",
+              "Plus",
+              "Restore",
+              "Offer",
+              "Subscription",
+            ].includes(screen) ? (
+            <>
+              {cloud ? (
+                screen === "Health data" ? (
+                  <>
+                    <Text style={ui.body}>
+                      Optional imports require Plus and a native device.
                     </Text>
-                  ) : (
-                    <Text>No compatible published session available.</Text>
-                  ))}
-                {button(
-                  !training
-                    ? "Training settings"
-                    : resume && moves.length
-                      ? "Resume session"
-                      : moves.length
-                        ? "Start session"
-                        : "Edit plan",
-                  () =>
-                    go(
-                      !training ? "Privacy" : moves.length ? "Safety" : "Plan",
-                    ),
-                  !ready,
-                )}
-              </View>
+                    <Imports cloud={cloud} />
+                  </>
+                ) : (
+                  <>
+                    <Subscription cloud={cloud} mode={screen} />
+                    <Action
+                      label="Restore purchases"
+                      light
+                      onPress={() => go("Restore")}
+                    />
+                    <Action
+                      label="Check available offers"
+                      light
+                      onPress={() => go("Offer")}
+                    />
+                    <Action
+                      label="Continue free"
+                      onPress={() => go("Progress")}
+                    />
+                  </>
+                )
+              ) : (
+                <Text>Sign in to use this feature.</Text>
+              )}
+            </>
+          ) : screen === "Today" || screen === "Workout" ? (
+            <>
+              {hold}
+              {screen === "Today" ? (
+                <Daily day={date(today)} cloud={cloud} go={go}>
+                  {start}
+                </Daily>
+              ) : (
+                <>
+                  {schedule}
+                  {start}
+                </>
+              )}
               <View style={s.row}>
                 <Text style={s.section}>Your session</Text>
                 <Pressable
@@ -479,15 +591,31 @@ export default function App({
               {button("Move library", () => go("Library"))}
               {button("Session guide", () => go("Coach"))}
             </>
-          ) : screen === "Habits" ? (
+          ) : ["Habits", "Water", "Discover", "Add food", "Meal scan"].includes(
+              screen,
+            ) ? (
             cloud && !cloud.consent.nutrition ? (
               button("Enable journal in settings", () => go("Privacy"))
             ) : (
               <Habits day={date(today)} cloud={cloud} />
             )
-          ) : screen === "Progress" ? (
+          ) : [
+              "Progress",
+              "History",
+              "Weekly review",
+              "Trends",
+              "Complete",
+            ].includes(screen) ? (
             <>
-              <Text style={s.h}>Progress</Text>
+              {screen === "Complete" && (
+                <>
+                  <Text style={ui.title}>Nice work!</Text>
+                  <Text style={ui.body}>
+                    {logs[0]?.sets?.length} sets · {logs[0]?.effort} effort
+                  </Text>
+                  <Action label="See progress" onPress={() => go("Progress")} />
+                </>
+              )}
               <View style={[s.card, { backgroundColor: c.lime }]}>
                 <Text style={s.small}>TOTAL TIME</Text>
                 <Text style={s.h}>
@@ -503,6 +631,7 @@ export default function App({
                 dates={week.map(date)}
                 goal={profile.days}
               />
+              {screen !== "History" && shortcut}
               {!logs.length ? (
                 <Text style={s.detail}>
                   Completed sessions will appear here.
@@ -792,47 +921,14 @@ export default function App({
             </>
           )}
         </ScrollView>
-        {["Today", "Habits", "Progress"].includes(screen) && (
-          <View
-            style={[
-              s.row,
-              {
-                margin: 14,
-                marginTop: 0,
-                borderRadius: 36,
-                backgroundColor: c.ink,
-                padding: 7,
-              },
-            ]}
-          >
-            {["Today", "Habits", "Progress"].map((t, i) => {
-              const Icon = i === 1 ? Droplet : i ? ChartNoAxesColumn : House,
-                active = screen === t,
-                color = active ? c.ink : "white";
-              return (
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  key={t}
-                  onPress={() => go(t)}
-                  style={[
-                    s.inline,
-                    {
-                      flex: 1,
-                      justifyContent: "center",
-                      paddingVertical: 14,
-                      borderRadius: 32,
-                      backgroundColor: active ? c.lime : c.ink,
-                    },
-                  ]}
-                >
-                  {active && <Icon color={color} size={18} />}
-                  <Text style={[s.bold, { color }]}>{t}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
+        {![
+          "Move",
+          "Feedback",
+          "Safety",
+          "Pain",
+          "Emergency",
+          "Blocked",
+        ].includes(screen) && <Dock screen={screen} go={go} />}
       </View>
     </SafeAreaView>
   );
@@ -851,21 +947,21 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  h: { fontWeight: "900", fontSize: 39, color: c.ink, letterSpacing: -1.7 },
+  h: { fontFamily: "Bold", fontSize: 34, color: c.ink, letterSpacing: -1.7 },
   section: {
     fontWeight: "800",
     fontSize: 22,
     color: c.ink,
     letterSpacing: -0.8,
   },
-  bold: { fontWeight: "700", fontSize: 16, color: c.ink },
+  bold: { fontFamily: "Bold", fontSize: 16, color: c.ink },
   small: { fontWeight: "800", fontSize: 11, letterSpacing: 1, color: c.ink },
   detail: { fontSize: 16, lineHeight: 24, color: "#555462" },
   button: {
     paddingHorizontal: 22,
     paddingVertical: 16,
     backgroundColor: c.ink,
-    borderRadius: 32,
+    borderRadius: 18,
   },
   card: { padding: 26, gap: 16, borderRadius: 24 },
 });

@@ -6,7 +6,7 @@ import { Text, View, Pressable, TextInput } from "react-native";
 import { uid, type Cloud } from "./cloud";
 import Local from "@react-native-async-storage/async-storage";
 import { palette as c } from "./theme";
-type Item = {
+export type Item = {
   label?: { source: string; productId: string; nutrients: Nutrition };
   id?: string;
   day: string;

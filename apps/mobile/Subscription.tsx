@@ -9,11 +9,29 @@ const storeKey =
     : Platform.OS === "android"
       ? process.env.EXPO_PUBLIC_RC_GOOGLE
       : undefined;
-export function Subscription({ cloud }: { cloud: Cloud }) {
+export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
   const [packages, list] = useState<PurchasesPackage[]>([]),
     [busy, wait] = useState(false),
     [status, notify] = useState("");
-  if (!storeKey) return null;
+  if (!storeKey)
+    return (
+      <View
+        style={{
+          padding: 16,
+          gap: 10,
+          borderRadius: 20,
+          backgroundColor: c.iris,
+        }}
+      >
+        <Text style={{ fontSize: 22, fontWeight: "700" }}>Gym Buddy Plus</Text>
+        <Text>
+          Training trends, recovery insights and health imports.{" "}
+          {mode === "Offer"
+            ? "No store offers available."
+            : "Purchases and restores require a configured native store."}
+        </Text>
+      </View>
+    );
   async function run(
     action: "offers" | "restore" | "buy",
     offer?: PurchasesPackage,
@@ -30,7 +48,9 @@ export function Subscription({ cloud }: { cloud: Cloud }) {
         await store.logIn(appUserID);
       if ((await store.getAppUserID()) !== appUserID) throw Error();
       if (action === "offers") {
-        const current = (await store.getOfferings()).current;
+        const offerings = await store.getOfferings();
+        const current =
+          mode === "Offer" ? offerings.all["exit_offer"] : offerings.current;
         const available = [current?.monthly, current?.annual].filter(
           (p): p is PurchasesPackage => !!p,
         );
@@ -91,7 +111,7 @@ export function Subscription({ cloud }: { cloud: Cloud }) {
           () => run("buy", p),
         ),
       )}
-      {button("Restore purchases", () => run("restore"))}
+      {button("Restore from store", () => run("restore"))}
       {button("Manage subscriptions", () =>
         Linking.openURL(
           Platform.OS === "ios"

@@ -22,11 +22,9 @@ import App from "./App";
 import { palette as c } from "./theme";
 import { Welcome } from "./Welcome";
 import type { Profile } from "../../packages/engine";
-import {
-  useFonts,
-  DMSans_400Regular,
-  DMSans_700Bold,
-} from "@expo-google-fonts/dm-sans";
+import { useFonts } from "expo-font";
+import DMSans_400Regular from "./art/DMSans_400Regular.ttf";
+import DMSans_700Bold from "./art/DMSans_700Bold.ttf";
 import { ui } from "./ui";
 export function Connect() {
   const [fonts, fontError] = useFonts({

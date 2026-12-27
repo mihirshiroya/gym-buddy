@@ -14,6 +14,11 @@ with sync_playwright() as runner:
     handle, password = "test_"+token_hex(6), token_hex(16)
 
     def tap(label):
+        if label in ("Progress","Today","Workout","Discover","Quick add"):
+            page.get_by_role("tab",name=label,exact=True).click()
+            return
+        if label=="Habits":
+            tap("Quick add")
         page.get_by_text(label, exact=True).first.click()
 
     def credentials():

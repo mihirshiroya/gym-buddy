@@ -32,6 +32,9 @@ with sync_playwright() as runner:
             "outcome":"complete","effort":"Easy","sets":[dict(move="Palm press",reps=12,kg=0,rir=2)]}})
         assert result.status == 201
     def tap(text):
+        if text in ("Progress","Today"):
+            page.get_by_role("tab",name=text,exact=True).click()
+            return
         page.get_by_text(text, exact=True).first.click()
     page.goto(url)
     tap("Already a member? Sign in")
