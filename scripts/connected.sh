@@ -34,3 +34,4 @@ done
 run_suite connected
 run_suite plus editor
 run_suite kitchen guest
+run_suite navigation

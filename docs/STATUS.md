@@ -22,7 +22,7 @@ The default app uses the API. The signed-off production release is still pending
 
 ## Mobile prototype coverage
 
-The [prototype inventory](../prototype/FEATURES.md) groups 55 screen states. The Expo app uses shared forms, sheets and conditionally rendered views. Visual matching still needs an on-device comparison across the inventory. The inventory labels food and water as nine screens but lists eight names. Saved recipes and the filter sheet are separate states.
+The [screen review](SCREENS.md) follows all 55 states in the [prototype index](../prototype/main.jsx), including Diet preferences. The Expo app uses shared forms, sheets and conditional views. The comparison used Chromium at 390 × 844. The connected suite also checks key destinations at 320 × 700. Physical iOS and Android comparisons are still needed.
 
 | Flow | Where to verify in apps/mobile | Data and remaining checks |
 |---|---|---|
