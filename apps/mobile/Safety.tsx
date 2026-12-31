@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import { ui } from "./ui";
 import React from "react";
 import { Text } from "./Type";
@@ -19,12 +20,15 @@ export function Safety({
       style={{
         padding: 17,
         backgroundColor: label.startsWith("Yes") ? c.surface : c.accent,
-        borderRadius: 15,
+        borderRadius: 9,
       }}
       onPress={action}
     >
       <Text
-        style={[ui.label, { color: label.startsWith("Yes") ? c.text : c.onAccent }]}
+        style={[
+          ui.label,
+          { color: label.startsWith("Yes") ? c.text : c.onAccent },
+        ]}
       >
         {label}
       </Text>
@@ -42,7 +46,7 @@ export function Safety({
         style={{
           gap: 16,
           padding: 20,
-          borderRadius: 15,
+          borderRadius: 9,
           backgroundColor: c.danger,
         }}
       >
@@ -59,7 +63,7 @@ export function Safety({
   if (state === "Blocked")
     return (
       <>
-        {title("Take a break")}
+        <Intro section="Training paused" title="Take a break" />
         <Text>
           End this session. Please seek professional assessment before
           exercising. During pregnancy or recent postpartum Gym Buddy cannot
@@ -80,7 +84,7 @@ export function Safety({
     );
   return (
     <>
-      {title("Before you move")}
+      <Intro section="Safety check" title="Before you move" />
       <Text>
         Do you have chest pain or pressure, fainting, confusion or severe or
         unusual breathlessness?

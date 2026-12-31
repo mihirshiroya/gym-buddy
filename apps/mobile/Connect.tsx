@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import Local, { clearGuest } from "./local";
 import type { Exercise } from "../../packages/contracts/catalogue";
 import React, { useEffect, useState } from "react";
@@ -191,7 +192,9 @@ export function Connect() {
     );
   const field = {
     padding: 16,
-    borderRadius: 15,
+    borderRadius: 8,
+    borderColor: c.line,
+    borderWidth: 1,
     backgroundColor: c.surface,
     fontSize: 16,
     color: c.text,
@@ -205,8 +208,8 @@ export function Connect() {
           width: "100%",
           maxWidth: 480,
           alignSelf: "center",
-          padding: 24,
-          gap: 14,
+          padding: 14,
+          gap: 11,
         }}
       >
         <Pressable
@@ -219,13 +222,23 @@ export function Connect() {
         >
           <Text style={ui.label}>← Gym Buddy</Text>
         </Pressable>
-        <Text style={ui.title}>
-          {reset
-            ? "Reset password"
-            : joining
-              ? "Create account"
-              : "Welcome back"}
-        </Text>
+        <Intro
+          section={
+            reset
+              ? "Account recovery"
+              : joining
+                ? "Your profile"
+                : "Member access"
+          }
+          title={
+            reset
+              ? "Reset password"
+              : joining
+                ? "Create account"
+                : "Welcome back"
+          }
+        />
+        <Text style={ui.label}>Username</Text>
         <TextInput
           accessibilityLabel="Username"
           placeholder="Username"
@@ -235,6 +248,7 @@ export function Connect() {
           value={handle}
           onChangeText={name}
         />
+        <Text style={ui.label}>{reset ? "New password" : "Password"}</Text>
         <TextInput
           accessibilityLabel="Password"
           placeholder={reset ? "New password" : "Password"}
@@ -349,7 +363,7 @@ export function Connect() {
           accessibilityRole="button"
           disabled={busy}
           onPress={submit}
-          style={{ padding: 18, borderRadius: 40, backgroundColor: c.accent }}
+          style={{ padding: 18, borderRadius: 8, backgroundColor: c.accent }}
         >
           <Text
             style={{

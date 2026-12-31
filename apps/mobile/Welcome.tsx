@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import Svg, { Path } from "react-native-svg";
 import { athlete } from "./design";
 import React, { useState } from "react";
@@ -331,7 +332,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                   >
                     <View
                       style={{
-                        height: 8,
+                        height: 5,
                         borderRadius: 8,
                         width: (((step + 1) * 100) / 6 + "%") as `${number}%`,
                         backgroundColor: c.accent,
@@ -344,8 +345,19 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
             </View>
             {q ? (
               <>
-                <Text style={ui.title}>{q[0]}</Text>
-                <Text style={ui.body}>{q[1]}</Text>
+                <Intro
+                  section={
+                    [
+                      "Your goal",
+                      "Training history",
+                      "Equipment",
+                      "Weekly schedule",
+                      "Session length",
+                    ][step]
+                  }
+                  title={q[0]}
+                  detail={q[1]}
+                />
                 {q[2].map((x, i) => (
                   <Tile
                     key={x}
@@ -368,7 +380,10 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
               />
             ) : step === 6 ? (
               <>
-                <Text style={ui.title}>{steps[0][2][focus]}</Text>
+                <Intro
+                  section="Your training plan"
+                  title={steps[0][2][focus]}
+                />
                 <Text style={ui.body}>
                   {steps[1][2][level]} · {steps[2][2][equipment]}
                 </Text>
@@ -386,7 +401,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                             flex: 1,
                             alignItems: "center",
                             backgroundColor: planned ? c.shade : c.surface,
-                            borderRadius: 15,
+                            borderRadius: 9,
                             paddingVertical: 12,
                             gap: 5,
                           }}
@@ -456,7 +471,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 >
                   <Bell size={44} color={c.onAccent} />
                 </View>
-                <Text style={ui.title}>A little nudge?</Text>
+                <Intro section="Optional reminders" title="A little nudge?" />
                 <Text style={ui.body}>
                   Choose an optional daily check-in on this device.
                 </Text>

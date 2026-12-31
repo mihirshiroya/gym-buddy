@@ -66,7 +66,7 @@ export const ui = StyleSheet.create({
     fontFamily: "Regular",
     minWidth: 0,
   },
-  page: { padding: 18, gap: 14, flexGrow: 1 },
+  page: { padding: 14, gap: 12, flexGrow: 1 },
 });
 export function Action({
   label,
@@ -133,7 +133,8 @@ export function Tile({
         ui.box,
         ui.row,
         {
-          padding: 11,
+          paddingVertical: 10,
+          paddingHorizontal: 14,
           borderWidth: 1,
           borderColor: selected ? c.accent : c.line,
           backgroundColor: selected ? c.shade : c.surface,
@@ -143,10 +144,14 @@ export function Tile({
       <View
         style={[
           ui.icon,
-          { backgroundColor: selected ? c.accent : c.raised, borderWidth: 0 },
+          {
+            backgroundColor: selected ? c.accent : "#EAF3FF",
+            borderWidth: 0,
+            borderRadius: 22,
+          },
         ]}
       >
-        <Icon color={selected ? c.onAccent : c.text} size={22} />
+        <Icon color={selected ? c.onAccent : "#2864A5"} size={22} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={ui.label}>{label}</Text>
@@ -158,5 +163,64 @@ export function Tile({
         <ChevronRight size={18} color={c.muted} />
       )}
     </Pressable>
+  );
+}
+
+export function Intro({
+  title,
+  detail,
+  section,
+}: {
+  title: string;
+  detail?: string;
+  section?: string;
+}) {
+  return (
+    <View style={[ui.box, { gap: 7, padding: 18 }]}>
+      {section && (
+        <Text
+          style={[
+            ui.small,
+            {
+              color: c.accent,
+              letterSpacing: 1,
+              fontFamily: "Bold",
+              fontSize: 11,
+            },
+          ]}
+        >
+          {section.toUpperCase()}
+        </Text>
+      )}
+      <Text
+        accessibilityRole="header"
+        style={[ui.title, { fontSize: 25, lineHeight: 30 }]}
+      >
+        {title}
+      </Text>
+      {detail && <Text style={ui.body}>{detail}</Text>}
+    </View>
+  );
+}
+export function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={[ui.box, { padding: 0, overflow: "hidden", gap: 0 }]}>
+      <Text
+        accessibilityRole="header"
+        style={[
+          ui.label,
+          { textAlign: "center", padding: 15, backgroundColor: c.raised },
+        ]}
+      >
+        {title}
+      </Text>
+      <View style={{ gap: 12, padding: 14 }}>{children}</View>
+    </View>
   );
 }
