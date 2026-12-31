@@ -39,7 +39,17 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
   }
   const header = (
     <>
-      <Text style={ui.head}>{title}</Text>
+      <View
+        style={{
+          padding: 15,
+          backgroundColor: c.raised,
+          borderRadius: 8,
+          gap: 5,
+        }}
+      >
+        <Text style={[ui.small, { color: c.accent }]}>MEMBERSHIP</Text>
+        <Text style={ui.head}>{title}</Text>
+      </View>
       <Text style={ui.label}>{cloud.plus ? "Plus active" : "Free plan"}</Text>
       <Text style={ui.body}>
         {mode === "Restore"
@@ -127,7 +137,7 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
     <View
       style={{
         backgroundColor: c.surface,
-        borderRadius: 15,
+        borderRadius: 9,
         padding: 18,
         gap: 10,
       }}

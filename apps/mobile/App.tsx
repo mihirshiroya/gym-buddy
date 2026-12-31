@@ -611,7 +611,11 @@ export default function App({
             shortcut
           ) : screen === "Reminders" ? (
             <>
-              <Text style={ui.title}>Daily reminders</Text>
+              <Intro
+                section="Device settings"
+                title="Daily reminders"
+                detail="Choose a time in your local time zone."
+              />
               {[8, 12, 18, null].map((h) => (
                 <Action
                   key={String(h)}
@@ -636,7 +640,10 @@ export default function App({
               {cloud ? (
                 screen === "Health data" ? (
                   <>
-                    <Text style={ui.title}>Choose what to sync</Text>
+                    <Intro
+                      section="Health connections"
+                      title="Choose what to sync"
+                    />
                     <Text style={ui.body}>
                       Import steps, sleep, weight or workout time individually
                       from Apple Health or Health Connect. Requires Plus and

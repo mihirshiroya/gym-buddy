@@ -1,3 +1,4 @@
+import { Intro, Group } from "./ui";
 import type { Nutrition } from "../../packages/contracts/foods";
 import { Kitchen, Options, meals } from "./Kitchen";
 import type { Portion } from "../../packages/contracts/recipes";
@@ -104,7 +105,7 @@ export function Habits({
         padding: 16,
         backgroundColor: c.raised,
         opacity: disabled ? 0.5 : 1,
-        borderRadius: 15,
+        borderRadius: 9,
       }}
     >
       <Text
@@ -120,9 +121,11 @@ export function Habits({
     </Pressable>
   );
   const field = {
-    borderRadius: 15,
+    borderRadius: 9,
     padding: 16,
-    backgroundColor: c.canvas,
+    backgroundColor: c.surface,
+    borderColor: c.line,
+    borderWidth: 1,
     fontSize: 16,
   };
   const water = today.filter(
@@ -131,21 +134,27 @@ export function Habits({
   if (screen === "Water")
     return (
       <>
-        <Text style={ui.title}>{water.length * 250} ml</Text>
-        <View style={ui.row}>
-          {Array.from({ length: 8 }, (_, i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                height: 96,
-                borderRadius: 16,
-                backgroundColor: i < water.length ? c.accent : c.raised,
-              }}
-            />
-          ))}
-        </View>
-        <Text style={ui.body}>{water.length} glasses today · 250 ml each</Text>
+        <Group title="Water today">
+          <Text style={[ui.title, { color: c.blue, textAlign: "center" }]}>
+            {water.length * 250} ml
+          </Text>
+          <View style={ui.row}>
+            {Array.from({ length: 8 }, (_, i) => (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  height: 96,
+                  borderRadius: 9,
+                  backgroundColor: i < water.length ? c.blue : c.raised,
+                }}
+              />
+            ))}
+          </View>
+          <Text style={ui.body}>
+            {water.length} glasses today · 250 ml each
+          </Text>
+        </Group>
         <Action
           disabled={!ready}
           label="Add a glass · 250 ml"
@@ -191,9 +200,10 @@ export function Habits({
   const [kcal, proteinG, carbsG, fatG] = macros.map(Number);
   return (
     <>
-      <Text style={{ fontSize: 36, fontWeight: "900" }}>
-        {adding ? "Log a portion" : "Daily habits"}
-      </Text>
+      <Intro
+        section={adding ? "Food journal" : "Today"}
+        title={adding ? "Log a portion" : "Daily habits"}
+      />
       <Text>
         {cloud
           ? "Private journal · Account sync"
@@ -264,8 +274,8 @@ export function Habits({
       {!adding && (
         <View
           style={{
-            backgroundColor: c.shade,
-            borderRadius: 15,
+            backgroundColor: "#EDF6FF",
+            borderRadius: 9,
             padding: 20,
             gap: 16,
           }}
@@ -284,9 +294,9 @@ export function Habits({
       )}
       <View
         style={{
-          backgroundColor: c.shade,
+          backgroundColor: "#EDF6FF",
           padding: 20,
-          borderRadius: 15,
+          borderRadius: 9,
           gap: 12,
         }}
       >

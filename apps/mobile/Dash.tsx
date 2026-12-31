@@ -448,6 +448,7 @@ export function Shortcuts({
   mins: number;
 }) {
   const [feedback, say] = useState("");
+  useEffect(() => say(""), [name]);
   const link = (
     label: string,
     to: string,
@@ -527,8 +528,16 @@ export function Shortcuts({
               label="Retry sync"
               onPress={() =>
                 cloud
-                  .flush()
-                  .then(() => say("Synced"))
+                  .verifySync()
+                  .then(({ workouts, entries }) =>
+                    say(
+                      "Server records · " +
+                        workouts +
+                        " workouts · " +
+                        entries +
+                        " journal entries",
+                    ),
+                  )
                   .catch(() => say("Check your connection and try again."))
               }
             />

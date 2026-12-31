@@ -71,7 +71,7 @@ export function Imports({ cloud }: { cloud: Cloud }) {
       key={label}
       disabled={busy}
       onPress={fn}
-      style={{ padding: 14, borderRadius: 15, backgroundColor: c.raised }}
+      style={{ padding: 14, borderRadius: 9, backgroundColor: c.raised }}
     >
       <Text style={{ color: c.text, fontWeight: "700" }}>{label}</Text>
     </Pressable>
@@ -80,7 +80,7 @@ export function Imports({ cloud }: { cloud: Cloud }) {
     <View
       style={{
         padding: 18,
-        borderRadius: 15,
+        borderRadius: 9,
         backgroundColor: c.surface,
         gap: 12,
       }}

@@ -1,3 +1,4 @@
+import { Intro, Group } from "./ui";
 import { Scanner } from "./Scanner";
 import React, { useState, useEffect } from "react";
 import { Text, TextInput } from "./Type";
@@ -60,7 +61,7 @@ export function Options({
           onPress={() => select(s)}
           style={{
             padding: 12,
-            borderRadius: 15,
+            borderRadius: 9,
             backgroundColor: selected === s ? c.accent : c.raised,
           }}
         >
@@ -222,10 +223,26 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
     <>
       <View style={ui.box}>
         <Text style={ui.title}>{Math.round(summary.kcal)} kcal</Text>
-        <Text style={ui.label}>
-          {summary.proteinG} g protein · {summary.carbsG} g carbs ·{" "}
-          {summary.fatG} g fat
-        </Text>
+        <View style={ui.row}>
+          {[
+            ["Protein", summary.proteinG],
+            ["Carbs", summary.carbsG],
+            ["Fat", summary.fatG],
+          ].map(([title, n]) => (
+            <View
+              key={title}
+              style={{
+                backgroundColor: c.raised,
+                borderRadius: 7,
+                padding: 8,
+                flex: 1,
+              }}
+            >
+              <Text style={ui.small}>{title}</Text>
+              <Text style={ui.label}>{n} g</Text>
+            </View>
+          ))}
+        </View>
         <Text style={ui.small}>
           Estimate for all selected portions. Generic foods vary by brand and
           preparation. Check ingredients for allergens.
@@ -350,12 +367,16 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
           <Text style={ui.small}>
             Serving illustration · {dish.minutes} min
           </Text>
-          <Text style={ui.head}>Ingredients</Text>
-          <Text style={ui.body}>
-            {dish.parts.map((p) => p.name + " · " + p.grams + " g").join(", ")}
-          </Text>
-          <Text style={ui.head}>Method</Text>
-          <Text style={ui.body}>{dish.method}</Text>
+          <Group title="Ingredients">
+            <Text style={ui.body}>
+              {dish.parts
+                .map((p) => p.name + " · " + p.grams + " g")
+                .join(", ")}
+            </Text>
+          </Group>
+          <Group title="Method">
+            <Text style={ui.body}>{dish.method}</Text>
+          </Group>
           {details}
         </>
       ) : page === "Confirm meal" ? (
@@ -372,7 +393,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
         </>
       ) : page === "Filters" ? (
         <>
-          <Text style={ui.title}>Your preferences</Text>
+          <Intro section="Discover" title="Your preferences" />
           <Text style={ui.label}>Diet</Text>
           {["All", "Vegan", "Vegetarian"].map((s) => (
             <Tile
@@ -445,7 +466,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                   borderColor: c.line,
                   borderWidth: 1,
                   backgroundColor: c.surface,
-                  borderRadius: 15,
+                  borderRadius: 9,
                 },
               ]}
             >
@@ -528,7 +549,9 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                 open("Filters");
               }}
             >
-              <Text style={ui.label}>Filters</Text>
+              <Text style={[ui.label, { color: c.accent, padding: 10 }]}>
+                Filters
+              </Text>
             </Pressable>
           </View>
           {!visible.length && (

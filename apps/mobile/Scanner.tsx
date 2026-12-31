@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import React, { useEffect, useState } from "react";
 import { Text } from "./Type";
 import { Image } from "react-native";
@@ -85,12 +86,12 @@ export function Scanner({
   }
   return (
     <>
-      <Text style={ui.title}>Scan your plate</Text>
+      <Intro section="Food journal" title="Scan your plate" />
       {jpeg ? (
         <>
           <Image
             source={{ uri: "data:image/jpeg;base64," + jpeg }}
-            style={{ width: "100%", height: 245, borderRadius: 24 }}
+            style={{ width: "100%", height: 245, borderRadius: 9 }}
           />
           {provider && (
             <>

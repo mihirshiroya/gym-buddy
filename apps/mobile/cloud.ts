@@ -140,6 +140,17 @@ export class Cloud {
   get plus() {
     return this.cache.plus && this.cache.plusUntil > Date.now();
   }
+  async verifySync() {
+    await this.flush();
+    const snapshot = await api<Snapshot>("sync", this.session);
+    if (this.closed || snapshot.member !== this.session.member || this.pending)
+      throw Error();
+    this.status("Synced");
+    return {
+      workouts: snapshot.workouts.length,
+      entries: snapshot.foods.length,
+    };
+  }
   async refreshAccess() {
     const access = await api<{ plus: boolean; plusUntil: number }>(
       "entitlements",

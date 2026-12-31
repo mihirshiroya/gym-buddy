@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import { ui, Action } from "./ui";
 import { kitchenKey } from "./cloud";
 import { Imports } from "./Imports";
@@ -39,7 +40,7 @@ export function Privacy({
     <Pressable
       accessibilityRole="button"
       disabled={busy}
-      style={{ backgroundColor: c.raised, padding: 16, borderRadius: 24 }}
+      style={{ backgroundColor: c.raised, padding: 16, borderRadius: 9 }}
       onPress={async () => {
         disable(true);
         try {
@@ -87,6 +88,7 @@ export function Privacy({
   if (exporting)
     return (
       <View style={ui.box}>
+        <Text style={ui.small}>PRIVATE COPY</Text>
         <Text style={ui.title}>Export your data</Text>
         <Text style={ui.body}>
           The file can include workouts, meal history, health imports and safety
@@ -99,7 +101,8 @@ export function Privacy({
     );
   if (confirm)
     return (
-      <View style={ui.box}>
+      <View style={[ui.box, { borderColor: c.warning }]}>
+        <Text style={[ui.label, { color: c.warning }]}>Permanent removal</Text>
         <Text style={ui.title}>
           {cloud ? "Delete account?" : "Clear local data?"}
         </Text>
@@ -136,7 +139,7 @@ export function Privacy({
     );
   return (
     <>
-      <Text style={{ fontSize: 32, fontWeight: "900" }}>Your data</Text>
+      <Intro section="Privacy controls" title="Your data" />
       <Text>
         {cloud
           ? "Server exports contain account entries. Drafts stay on this device. Native storage uses SQLCipher. Web changes must sync before closing this tab."
@@ -224,8 +227,8 @@ export function Privacy({
         style={{
           padding: 18,
           gap: 12,
-          borderRadius: 15,
-          backgroundColor: c.shade,
+          borderRadius: 9,
+          backgroundColor: c.surface,
         }}
       >
         <Text style={{ fontSize: 20, fontWeight: "800" }}>

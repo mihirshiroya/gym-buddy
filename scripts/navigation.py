@@ -44,6 +44,8 @@ with sync_playwright() as runner:
     icon("Notifications")
     tap("Sync status")
     check("Retry sync")
+    tap("Retry sync")
+    check("Server records · 0 workouts · 0 journal entries")
     tab("Workout")
     check("Your session")
     tab("Progress")
