@@ -342,6 +342,7 @@ export default function App({
     display(target);
   }
   const buddy = evolution(logs);
+  const loggedCount = logs.filter((l) => l.outcome !== "skipped").length;
   const sessions = logs.filter(
     (l) => l.outcome !== "skipped" && week.map(date).includes(l.date),
   );
@@ -549,8 +550,8 @@ export default function App({
                 goal={profile.days}
               />
               <Text style={ui.body}>
-                {days} active days this week. Plan your next session around the
-                time you have available.
+                {days} active {days === 1 ? "day" : "days"} this week. Plan your
+                next session around the time you have available.
               </Text>
               <Action label="Adjust next week" onPress={() => go("Plan")} />
               <Action
@@ -581,7 +582,9 @@ export default function App({
             <>
               <Group title="Your schedule">{schedule}</Group>
               {hold}
-              <Text style={ui.head}>This week · {days} active days</Text>
+              <Text style={ui.head}>
+                This week · {days} active {days === 1 ? "day" : "days"}
+              </Text>
               {plan.week.map((i) => (
                 <Tile
                   key={i}
@@ -827,7 +830,8 @@ export default function App({
                 <>
                   <Intro section="Workout complete" title="Nice work!" />
                   <Text style={ui.head}>
-                    {logs[0]?.minutes} min · {days} active days this week
+                    {logs[0]?.minutes} min · {days} active{" "}
+                    {days === 1 ? "day" : "days"} this week
                   </Text>
                   <Action
                     light
@@ -835,7 +839,9 @@ export default function App({
                     onPress={() => go("Share")}
                   />
                   <Text style={ui.body}>
-                    {logs[0]?.sets?.length} sets · {logs[0]?.effort} effort
+                    {logs[0]?.sets?.length ?? 0}{" "}
+                    {logs[0]?.sets?.length === 1 ? "set" : "sets"} ·{" "}
+                    {logs[0]?.effort} effort
                   </Text>
                   <Action label="See progress" onPress={() => go("Progress")} />
                 </>
@@ -855,7 +861,7 @@ export default function App({
                   {logs.reduce((n, l) => n + l.minutes, 0)} min
                 </Text>
                 <Text style={s.bold}>
-                  {logs.filter((l) => l.outcome !== "skipped").length} sessions
+                  {loggedCount} {loggedCount === 1 ? "session" : "sessions"}
                 </Text>
               </View>
               {["Progress", "Complete"].includes(screen) && (
@@ -1036,11 +1042,15 @@ export default function App({
                   <Intro
                     section="Session review"
                     title="How did it feel?"
-                    detail={sets.length + " logged sets · " + minutes + " min"}
+                    detail={
+                      sets.length +
+                      (sets.length === 1
+                        ? " logged set · "
+                        : " logged sets · ") +
+                      minutes +
+                      " min"
+                    }
                   />
-                  <Text style={ui.body}>
-                    {sets.length} sets recorded · {minutes} min
-                  </Text>
                   <Text>
                     {cloud
                       ? "Save to your account. Offline entries sync when connected."

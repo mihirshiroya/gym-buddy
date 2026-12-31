@@ -229,16 +229,21 @@ export function Activity({
             )}
             {unknown > 0 && (
               <Text style={ui.small}>
-                {unknown} sets without muscle data excluded.
+                {unknown} {unknown === 1 ? "set" : "sets"} without muscle data
+                excluded.
               </Text>
             )}
           </View>
         </View>
       ) : tab === "Workouts" ? (
         <View style={ui.box}>
-          <Text style={ui.head}>{sessions.length} logged workouts</Text>
+          <Text style={ui.head}>
+            {sessions.length} logged{" "}
+            {sessions.length === 1 ? "workout" : "workouts"}
+          </Text>
           <Text style={ui.body}>
-            {moves} different exercises across {count} active days
+            {moves} {moves === 1 ? "exercise" : "different exercises"} across{" "}
+            {count} active {count === 1 ? "day" : "days"}
           </Text>
           <Action label="View all sessions" onPress={() => go("History")} />
         </View>

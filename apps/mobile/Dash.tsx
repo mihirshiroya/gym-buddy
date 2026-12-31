@@ -549,9 +549,9 @@ export function Shortcuts({
       const message =
         "Gym Buddy · " +
         days +
-        " active days and " +
+        (days === 1 ? " active day and " : " active days and ") +
         mins +
-        " minutes this week";
+        (mins === 1 ? " minute this week" : " minutes this week");
       return (
         <>
           <View style={[ui.box, { backgroundColor: c.shade }]}>

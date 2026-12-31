@@ -152,7 +152,8 @@ export function Habits({
             ))}
           </View>
           <Text style={ui.body}>
-            {water.length} glasses today · 250 ml each
+            {water.length} {water.length === 1 ? "glass" : "glasses"} today ·
+            250 ml each
           </Text>
         </Group>
         <Action

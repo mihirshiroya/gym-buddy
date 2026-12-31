@@ -1,3 +1,11 @@
+import {
+  ChartNoAxesColumn,
+  HeartPulse,
+  CalendarDays,
+  RefreshCw,
+  ShieldCheck,
+  Zap,
+} from "lucide-react-native";
 import React, { useState } from "react";
 import { Text } from "./Type";
 import { View, Platform, Linking, Pressable } from "react-native";
@@ -37,6 +45,12 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
       wait(false);
     }
   }
+  const Mark =
+    mode === "Restore"
+      ? RefreshCw
+      : mode === "Subscription"
+        ? ShieldCheck
+        : Zap;
   const header = (
     <>
       <View
@@ -47,7 +61,10 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
           gap: 5,
         }}
       >
-        <Text style={[ui.small, { color: c.accent }]}>MEMBERSHIP</Text>
+        <View style={[ui.row, { justifyContent: "flex-start" }]}>
+          <Mark size={18} color={c.accent} />
+          <Text style={[ui.small, { color: c.accent }]}>MEMBERSHIP</Text>
+        </View>
         <Text style={ui.head}>{title}</Text>
       </View>
       <Text style={ui.label}>{cloud.plus ? "Plus active" : "Free plan"}</Text>
@@ -60,6 +77,22 @@ export function Subscription({ cloud, mode }: { cloud: Cloud; mode?: string }) {
               ? "Manage renewal or cancellation from the store account used to subscribe."
               : "See four weeks of training trends, review recovery and import selected health data."}
       </Text>
+      {mode && mode !== "Restore" && (
+        <View style={{ gap: 10, paddingVertical: 6 }}>
+          {(
+            [
+              [ChartNoAxesColumn, "Four-week training trends"],
+              [CalendarDays, "Personal set targets"],
+              [HeartPulse, "Health imports on mobile"],
+            ] as const
+          ).map(([Icon, name]) => (
+            <View key={name} style={[ui.row, { justifyContent: "flex-start" }]}>
+              <Icon size={20} color={c.blue} />
+              <Text style={{ flex: 1 }}>{name}</Text>
+            </View>
+          ))}
+        </View>
+      )}
     </>
   );
   if (!storeKey)
