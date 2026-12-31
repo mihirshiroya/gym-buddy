@@ -463,3 +463,15 @@ test("catalogue has distinct identities and continuous animated guides", () => {
     );
   }
 });
+import { matchesQuery } from "../packages/engine/discovery.ts";
+test("exercise discovery matches equipment, common aliases and multiple words", () => {
+  const find = (q) =>
+    samples
+      .filter((e) => matchesQuery(e, muscleKeywords(e.title), q))
+      .map((e) => e.title);
+  assert.ok(find("pushups").includes("Push-up"));
+  assert.ok(find("chest dumbbells").includes("Dumbbell floor press"));
+  assert.ok(find("band glutes").includes("Banded glute bridge"));
+  assert.ok(find("chair shoulders").includes("Seated lateral raise"));
+  assert.ok(!find("seated").includes("Standing toe raise"));
+});

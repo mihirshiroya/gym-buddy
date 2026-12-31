@@ -1,11 +1,12 @@
+import { matchesQuery } from "../../packages/engine/discovery";
 import { Intro } from "./ui";
 import { muscleNames, muscleKeywords } from "../../packages/engine/activity";
 import { MotionGuide } from "./MotionGuide";
-import { Dumbbell } from "lucide-react-native";
+import { Dumbbell, Check, SlidersHorizontal } from "lucide-react-native";
 import { Action, ui, Tile } from "./ui";
 import React, { useState } from "react";
 import { Text, TextInput } from "./Type";
-import { Pressable, ScrollView } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({
@@ -23,16 +24,21 @@ export function Library({
   const [query, search] = useState(initialQuery),
     [seated, toggle] = useState(false);
   const [filter, setFilter] = useState("");
-  const results = catalogue.filter(
+  const [muscle, pick] = useState(""),
+    [show, expand] = useState(false),
+    [usable, restrict] = useState(false);
+  const available = catalogue.filter((e) => valid(e) && e.published);
+  const options = Array.from(
+    new Set(available.flatMap((e) => muscleNames(e.title))),
+  ).sort();
+  const ids = new Set(eligible?.map((e) => e.id));
+  const results = available.filter(
     (e) =>
-      valid(e) &&
-      e.published &&
+      (!usable || ids.has(e.id)) &&
+      (!muscle || muscleNames(e.title).includes(muscle)) &&
       (!filter || filter === e.equipment) &&
       (!seated || e.seated) &&
-      [e.title, e.region, e.equipment, e.pattern, muscleKeywords(e.title)]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      matchesQuery(e, muscleKeywords(e.title), query),
   );
   if (selected)
     return (
@@ -60,7 +66,12 @@ export function Library({
     );
   return (
     <>
-      <Intro section={results.length + " exercises"} title="Move library" />
+      <Intro
+        section={
+          results.length + (results.length === 1 ? " exercise" : " exercises")
+        }
+        title="Move library"
+      />
       <TextInput
         style={{
           backgroundColor: c.surface,
@@ -107,26 +118,96 @@ export function Library({
           </Pressable>
         ))}
       </ScrollView>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: seated }}
-        onPress={() => toggle(!seated)}
-        style={{
-          backgroundColor: seated ? c.shade : c.surface,
-          borderRadius: 8,
-          padding: 14,
-        }}
-      >
-        <Text>{seated ? "Seated only" : "All positions"}</Text>
-      </Pressable>
-      {results.length === 0 && <Text>No matching moves.</Text>}
+      <View style={[ui.box, { padding: 12 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: show }}
+          style={[ui.row, { minHeight: 44 }]}
+          onPress={() => expand(!show)}
+        >
+          <SlidersHorizontal size={18} color={c.text} />
+          <Text style={[ui.label, { flex: 1 }]}>{muscle || "All muscles"}</Text>
+          <Text style={[ui.small, { color: c.accent }]}>
+            {show ? "Close" : "Choose"}
+          </Text>
+        </Pressable>
+        {show && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {["", ...options].map((m) => (
+              <Pressable
+                key={m}
+                accessibilityRole="button"
+                accessibilityState={{ selected: muscle === m }}
+                style={{
+                  padding: 12,
+                  borderRadius: 8,
+                  backgroundColor: m === muscle ? c.shade : c.raised,
+                }}
+                onPress={() => {
+                  pick(m);
+                  expand(false);
+                }}
+              >
+                <Text style={ui.small}>{m || "Any muscle"}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        <View style={ui.row}>
+          {(
+            [
+              ["Seated only", seated, toggle],
+              ["Fits my plan", usable, restrict],
+            ] as const
+          ).map(([title, on, set]) => (
+            <Pressable
+              key={title}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: on }}
+              onPress={() => set(!on)}
+              style={{
+                flex: 1,
+                minHeight: 44,
+                paddingHorizontal: 6,
+                backgroundColor: on ? c.shade : c.raised,
+                borderRadius: 8,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 4,
+              }}
+            >
+              {on && <Check size={14} color={c.accent} />}
+              <Text style={ui.small}>{title}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      {results.length === 0 && (
+        <>
+          <Text>No matching moves.</Text>
+          <Action
+            label="Reset filters"
+            onPress={() => {
+              setFilter("");
+              pick("");
+              search("");
+              restrict(false);
+              toggle(false);
+              expand(false);
+            }}
+          />
+        </>
+      )}
       {results.map((e) => (
         <Tile
           key={e.id}
           icon={Dumbbell}
           label={e.title}
           sub={
-            (muscleNames(e.title).join(" · ") || e.region) + " · " + e.equipment
+            (muscleNames(e.title).join(" · ") || e.region) +
+            " · " +
+            (e.equipment === "none" ? "Bodyweight" : e.equipment)
           }
           onPress={() => preview(e)}
         />
