@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { Adapt } from "./Adapt";
 import { Buddy } from "./Buddy";
 import { evolution } from "../../packages/engine/rig";
@@ -375,14 +374,14 @@ export default function App({
             paddingVertical: 12,
             alignItems: "center",
             borderWidth: 1,
-            borderColor: plan.week.includes(i) ? c.lime : c.line,
+            borderColor: plan.week.includes(i) ? c.accent : c.line,
             backgroundColor: plan.week.includes(i) ? c.shade : c.canvas,
             borderRadius: 15,
           }}
         >
           <Text>{"MTWTFSS"[i]}</Text>
           {sessions.some((l) => l.date === date(d)) ? (
-            <Check color={c.lime} size={20} />
+            <Check color={c.accent} size={20} />
           ) : (
             <Text style={ui.label}>{d.getDate()}</Text>
           )}
@@ -395,7 +394,7 @@ export default function App({
     <View style={ui.box}>
       <View style={ui.row}>
         <Text style={ui.head}>This week</Text>
-        <Text style={[ui.small, { color: c.lime }]}>
+        <Text style={[ui.small, { color: c.accent }]}>
           {days} of {profile.days} active days
         </Text>
       </View>
@@ -405,7 +404,7 @@ export default function App({
           style={{
             height: 5,
             borderRadius: 3,
-            backgroundColor: c.lime,
+            backgroundColor: c.accent,
             width: `${Math.min(100, (days * 100) / profile.days)}%`,
           }}
         />
@@ -452,20 +451,13 @@ export default function App({
         ]}
       >
         <Text style={[s.bold, { color: c.text, flex: 1 }]}>{label}</Text>
-        <ArrowRight color={c.lime} />
+        <ArrowRight color={c.accent} />
       </Pressable>
     );
   }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={["#222611", "#111214", c.canvas]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={{ position: "absolute", top: 0, left: 0, right: 0, height: 195 }}
-      />
-      <StatusBar barStyle="light-content" backgroundColor={c.canvas} />
+      <StatusBar barStyle="dark-content" backgroundColor={c.canvas} />
       <View
         style={{
           flex: 1,
@@ -478,7 +470,7 @@ export default function App({
         <ScrollView
           key={screen}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 17, gap: 13 }}
+          contentContainerStyle={{ padding: 12, gap: 11 }}
         >
           {guest && exit && screen === "Today" && (
             <View style={ui.box}>
@@ -715,7 +707,7 @@ export default function App({
                         : go("Adapt")
                   }
                 >
-                  <SlidersHorizontal color={c.lime} size={16} />
+                  <SlidersHorizontal color={c.accent} size={16} />
                   <Text style={s.bold}>Adapt</Text>
                 </Pressable>
               </View>
@@ -737,7 +729,7 @@ export default function App({
                         { backgroundColor: m.color, width: 50, height: 50 },
                       ]}
                     >
-                      <m.icon color={c.lime} />
+                      <m.icon color={c.accent} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={s.bold}>{m.title}</Text>
@@ -782,7 +774,7 @@ export default function App({
                     style={{ height: 36, width: 1, backgroundColor: c.line }}
                   />
                   <View style={{ flex: 1, paddingLeft: 9 }}>
-                    <Text style={[ui.head, { color: c.lime }]}>
+                    <Text style={[ui.head, { color: c.accent }]}>
                       {buddy.xp} XP
                     </Text>
                     <Text style={ui.small}>

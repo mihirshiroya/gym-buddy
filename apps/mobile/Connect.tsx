@@ -198,7 +198,7 @@ export function Connect() {
   };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
-      <StatusBar barStyle="light-content" backgroundColor={c.canvas} />
+      <StatusBar barStyle="dark-content" backgroundColor={c.canvas} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -283,7 +283,7 @@ export function Connect() {
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
               <Switch
-                trackColor={{ false: c.line, true: c.lime }}
+                trackColor={{ false: c.line, true: c.accent }}
                 thumbColor={c.text}
                 ios_backgroundColor={c.line}
                 accessibilityLabel="Training consent"
@@ -296,7 +296,7 @@ export function Connect() {
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
               <Switch
-                trackColor={{ false: c.line, true: c.lime }}
+                trackColor={{ false: c.line, true: c.accent }}
                 thumbColor={c.text}
                 ios_backgroundColor={c.line}
                 accessibilityLabel="Journal consent"
@@ -349,11 +349,11 @@ export function Connect() {
           accessibilityRole="button"
           disabled={busy}
           onPress={submit}
-          style={{ padding: 18, borderRadius: 40, backgroundColor: c.lime }}
+          style={{ padding: 18, borderRadius: 40, backgroundColor: c.accent }}
         >
           <Text
             style={{
-              color: c.dark,
+              color: c.onAccent,
               textAlign: "center",
               fontWeight: "800",
               fontSize: 17,

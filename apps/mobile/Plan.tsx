@@ -28,7 +28,7 @@ export function Plan({
       key={label}
       style={{
         borderWidth: 1,
-        borderColor: on ? c.lime : c.line,
+        borderColor: on ? c.accent : c.line,
         backgroundColor: on ? c.shade : c.surface,
         borderRadius: 15,
         padding: 16,

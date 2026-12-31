@@ -127,12 +127,12 @@ function Gauge({ value }) {
             height="58"
             rx="10"
             transform={"rotate(" + (-91 + i * 14) + " 170 172)"}
-            fill={i < Math.round((value * 14) / 2000) ? "var(--lime)" : "var(--line)"}
+            fill={i < Math.round((value * 14) / 2000) ? "var(--accent)" : "var(--line)"}
           />
         ))}
       </svg>
       <div>
-        <Zap fill="var(--lime)" color="var(--lime)" size={19} />
+        <Zap fill="var(--accent)" color="var(--accent)" size={19} />
         <small>Today · 20 Aug</small>
         <h1>{value} kcal</h1>
         <span>Goal 2,000 kcal</span>
@@ -236,7 +236,7 @@ function Discover() {
                 })
               }
             >
-              <Star fill={d.saved.includes(n) ? "var(--lime)" : "none"} />
+              <Star fill={d.saved.includes(n) ? "var(--accent)" : "none"} />
             </button>
           </div>
           <small>
@@ -494,7 +494,7 @@ export function Experience({ name }) {
             <i
               style={{
                 height: 6 + v * 3,
-                background: v ? "var(--lime)" : "var(--line)",
+                background: v ? "var(--accent)" : "var(--line)",
               }}
             />
             {"MTWTFSS"[i]}

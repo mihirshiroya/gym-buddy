@@ -340,7 +340,7 @@ test("every recipe resolves to known ingredients and scales with servings", () =
   assert.throws(() => nutrients([{ name: "unknown", grams: 10 }]));
 });
 
-test("Citron text and controls maintain WCAG AA contrast", () => {
+test("Light theme text and controls maintain WCAG AA contrast", () => {
   const light = (hex) => {
     assert.match(hex, /^#[0-9a-f]{6}$/i);
     const linear = hex
@@ -361,9 +361,9 @@ test("Citron text and controls maintain WCAG AA contrast", () => {
     );
   }
   for (const bg of ["canvas", "surface", "raised", "shade"]) {
-    for (const fg of ["text", "muted", "lime"]) readable(fg, bg);
+    for (const fg of ["text", "muted", "accent"]) readable(fg, bg);
   }
-  readable("dark", "lime");
+  readable("onAccent", "accent");
   readable("warning", "danger");
   readable("text", "danger");
 });

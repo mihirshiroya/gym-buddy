@@ -15,7 +15,7 @@ import { pose, patterns, type Point } from "../../packages/engine/rig";
 import { ui } from "./ui";
 
 const skins = [
-  ["#fbffc8", "#def632", "#7e9310"],
+  ["#ffcdd6", "#ed405b", "#97203a"],
   ["#68667b", "#2e2d41", "#12111b"],
   ["#fff", "#fff2da", "#e4cdb6"],
   ["#fff3bd", "#ffbc39", "#cb650f"],
@@ -149,8 +149,8 @@ function Model({
           </RadialGradient>
         ))}
       </Defs>
-      <Circle cx="150" cy="102" r="91" fill="#282e1c" />
-      <Line x1="30" y1="194" x2="270" y2="194" stroke="#515544" />
+      <Circle cx="150" cy="102" r="91" fill="#eaf3ff" />
+      <Line x1="30" y1="194" x2="270" y2="194" stroke="#abb8cb" />
       <Ellipse
         cx={az.x}
         cy={shadow.y}
@@ -217,7 +217,7 @@ export function Buddy({
           accessibilityRole="button"
           onPress={() => play(!playing)}
         >
-          {playing ? <Pause color={c.lime} /> : <Play color={c.lime} />}
+          {playing ? <Pause color={c.accent} /> : <Play color={c.accent} />}
           <Text style={ui.label}>{playing ? "Pause guide" : "Play guide"}</Text>
         </Pressable>
         <Pressable
@@ -227,7 +227,7 @@ export function Buddy({
             turn(angle === 0.35 ? 1.12 : angle === 1.12 ? -0.86 : 0.35)
           }
         >
-          <Rotate3D color={c.lime} />
+          <Rotate3D color={c.accent} />
           <Text style={ui.label}>Rotate</Text>
         </Pressable>
       </View>

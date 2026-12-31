@@ -24,9 +24,9 @@ export function Text({ style, ...props }: TextProps) {
 export function TextInput({ style, ...props }: TextInputProps) {
   return (
     <NativeInput
-      selectionColor={c.lime}
+      selectionColor={c.accent}
       placeholderTextColor={c.muted}
-      keyboardAppearance="dark"
+      keyboardAppearance="light"
       {...props}
       style={[
         {

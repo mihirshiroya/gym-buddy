@@ -117,19 +117,19 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
   return (
     <SafeAreaView
       style={{
-        backgroundColor: opening ? c.lime : c.canvas,
+        backgroundColor: opening ? c.accent : c.canvas,
         flex: 1,
         paddingTop: StatusBar.currentHeight ?? 0,
       }}
     >
       <StatusBar
-        barStyle={opening ? "dark-content" : "light-content"}
-        backgroundColor={opening ? c.lime : c.canvas}
+        barStyle={opening ? "light-content" : "dark-content"}
+        backgroundColor={opening ? c.accent : c.canvas}
       />
       {opening && (
         <LinearGradient
           pointerEvents="none"
-          colors={["#ECFF51", c.lime, "#CDE903"]}
+          colors={["#E8495F", c.accent, "#971D3B"]}
           style={{ position: "absolute", inset: 0, overflow: "hidden" }}
         >
           <Svg
@@ -143,7 +143,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
               d="M0 0H245 Q162 132 0 172Z M0 844 Q236 818 390 657V844Z"
             />
             <Path
-              fill="#a1bf071b"
+              fill="#ffffff18"
               d="M0 0H164Q106 100 0 114Z M0 642Q129 784 281 790L0 844Z"
             />
           </Svg>
@@ -170,9 +170,9 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 }}
               >
                 <Svg width={184} height={110} viewBox="0 0 210 124">
-                  <Path fill={c.dark} d={athlete} />
+                  <Path fill={c.onAccent} d={athlete} />
                   <Path
-                    fill={c.dark}
+                    fill={c.onAccent}
                     d={athlete}
                     transform="translate(210 0) scale(-1 1)"
                   />
@@ -181,7 +181,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                   accessibilityRole="header"
                   style={{
                     fontFamily: "Bold",
-                    color: c.dark,
+                    color: c.onAccent,
                     fontSize: 43,
                     letterSpacing: -2.5,
                   }}
@@ -241,7 +241,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                   {
                     textAlign: "center",
                     fontSize: 16,
-                    color: opening ? c.dark : c.muted,
+                    color: opening ? c.onAccent : c.muted,
                     paddingHorizontal: 18,
                   },
                 ]}
@@ -271,8 +271,8 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                         backgroundColor:
                           slide === i
                             ? opening
-                              ? c.dark
-                              : c.lime
+                              ? c.onAccent
+                              : c.accent
                             : opening
                               ? "#0003"
                               : c.line,
@@ -297,7 +297,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                     {
                       textAlign: "center",
                       fontSize: 14,
-                      color: opening ? c.dark : c.text,
+                      color: opening ? c.onAccent : c.text,
                     },
                   ]}
                 >
@@ -334,7 +334,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                         height: 8,
                         borderRadius: 8,
                         width: (((step + 1) * 100) / 6 + "%") as `${number}%`,
-                        backgroundColor: c.lime,
+                        backgroundColor: c.accent,
                       }}
                     />
                   </View>
@@ -393,7 +393,7 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                         >
                           <Text style={ui.small}>{day}</Text>
                           {planned ? (
-                            <Dumbbell size={16} color={c.lime} />
+                            <Dumbbell size={16} color={c.accent} />
                           ) : (
                             <Text>–</Text>
                           )}
@@ -451,10 +451,10 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
                 <View
                   style={[
                     ui.icon,
-                    { width: 96, height: 96, backgroundColor: c.lime },
+                    { width: 96, height: 96, backgroundColor: c.accent },
                   ]}
                 >
-                  <Bell size={44} color={c.dark} />
+                  <Bell size={44} color={c.onAccent} />
                 </View>
                 <Text style={ui.title}>A little nudge?</Text>
                 <Text style={ui.body}>

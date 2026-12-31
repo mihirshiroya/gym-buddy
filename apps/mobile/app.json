@@ -30,9 +30,9 @@
       ]
     ],
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0C0D10",
-    "splash": { "backgroundColor": "#DEF632" },
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#E9EBEF",
+    "splash": { "backgroundColor": "#BD2342" },
     "web": {
       "bundler": "metro"
     },

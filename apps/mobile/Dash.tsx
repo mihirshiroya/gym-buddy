@@ -5,10 +5,10 @@ import {
   RefreshCw,
   House,
   Dumbbell,
-  Sparkles,
+  CirclePlus,
   ScanLine,
   Compass,
-  ChartNoAxesColumn,
+  CircleUserRound,
   Bell,
   CalendarDays,
   Plus,
@@ -67,15 +67,15 @@ export function Dock({ screen, go }: { screen: string; go: Go }) {
           paddingVertical: 9,
           borderTopColor: c.line,
           borderTopWidth: 1,
-          backgroundColor: c.canvas,
+          backgroundColor: c.surface,
           gap: 0,
         },
       ]}
     >
       {tabs.map((n, i) => {
-        const Icon = [House, Dumbbell, Sparkles, Compass, ChartNoAxesColumn][i];
+        const Icon = [House, Dumbbell, CirclePlus, Compass, CircleUserRound][i];
         const active = current === n;
-        const tint = i === 2 ? c.dark : active ? c.lime : c.muted;
+        const tint = active ? c.accent : c.text;
         return (
           <Pressable
             key={n}
@@ -91,44 +91,27 @@ export function Dock({ screen, go }: { screen: string; go: Go }) {
               opacity: pressed ? 0.62 : 1,
             })}
           >
-            {i === 2 ? (
-              <LinearGradient
-                colors={["#FAFFD3", c.lime, "#BEDB11"]}
-                style={[
-                  ui.icon,
-                  {
-                    borderRadius: 25,
-                    width: 48,
-                    height: 48,
-                    borderColor: "#f7ffae",
-                  },
-                ]}
+            <>
+              <Icon size={24} strokeWidth={active ? 1.9 : 1.4} color={tint} />
+              <Text
+                style={{
+                  marginTop: 4,
+                  color: tint,
+                  fontSize: 11,
+                  fontFamily: active ? "Bold" : "Regular",
+                }}
               >
-                <Icon color={tint} size={22} />
-              </LinearGradient>
-            ) : (
-              <>
-                <Icon size={21} strokeWidth={active ? 2.3 : 1.6} color={tint} />
-                <Text
-                  style={{
-                    marginTop: 4,
-                    color: tint,
-                    fontSize: 11,
-                    fontFamily: active ? "Bold" : "Regular",
-                  }}
-                >
-                  {["Today", "Train", "", "Discover", "Progress"][i]}
-                </Text>
-                <View
-                  style={{
-                    backgroundColor: active ? c.lime : "transparent",
-                    height: 2,
-                    width: 24,
-                    marginTop: 3,
-                  }}
-                />
-              </>
-            )}
+                {["Today", "Train", "Log", "Discover", "Profile"][i]}
+              </Text>
+              <View
+                style={{
+                  backgroundColor: active ? c.accent : "transparent",
+                  height: 2,
+                  width: 24,
+                  marginTop: 3,
+                }}
+              />
+            </>
           </Pressable>
         );
       })}
@@ -151,7 +134,18 @@ export function Head({
     R = screen === "Today" ? Bell : UserRound;
   if (main)
     return (
-      <View style={[ui.row, { paddingVertical: 6 }]}>
+      <View
+        style={[
+          ui.row,
+          {
+            paddingVertical: 12,
+            paddingHorizontal: 16,
+            marginHorizontal: -12,
+            marginTop: -12,
+            backgroundColor: c.surface,
+          },
+        ]}
+      >
         <View style={{ flex: 1, gap: 3 }}>
           <Pressable
             accessibilityRole="button"
@@ -167,7 +161,7 @@ export function Head({
             <Text
               style={[
                 ui.small,
-                { color: c.lime, fontSize: 11, letterSpacing: 1.1 },
+                { color: c.accent, fontSize: 11, letterSpacing: 1.1 },
               ]}
             >
               GYM BUDDY
@@ -176,7 +170,7 @@ export function Head({
               style={{
                 width: 4,
                 height: 4,
-                backgroundColor: status === "Synced" ? c.lime : c.muted,
+                backgroundColor: status === "Synced" ? c.accent : c.muted,
                 borderRadius: 4,
               }}
             />
@@ -190,7 +184,9 @@ export function Head({
               ? "Today"
               : screen === "Workout"
                 ? "Training profile"
-                : screen}
+                : screen === "Progress"
+                  ? "Profile"
+                  : screen}
           </Text>
         </View>
         <Pressable
@@ -287,7 +283,10 @@ export function WorkoutCard({
         style={{ padding: 17, gap: 7, flex: 1, justifyContent: "center" }}
       >
         <Text
-          style={[ui.small, { color: c.lime, letterSpacing: 1, fontSize: 11 }]}
+          style={[
+            ui.small,
+            { color: "#FFBACA", letterSpacing: 1, fontSize: 11 },
+          ]}
         >
           TODAY’S WORKOUT
         </Text>
@@ -310,11 +309,11 @@ export function WorkoutCard({
             borderRadius: 32,
             paddingHorizontal: 20,
             paddingVertical: 12,
-            backgroundColor: c.lime,
+            backgroundColor: c.accent,
             marginTop: 7,
           }}
         >
-          <Text style={[ui.label, { color: c.dark }]}>{title}</Text>
+          <Text style={[ui.label, { color: c.onAccent }]}>{title}</Text>
         </View>
         <View
           style={[
@@ -324,11 +323,11 @@ export function WorkoutCard({
               bottom: 15,
               right: 15,
               borderRadius: 30,
-              backgroundColor: "#0B0C0CC9",
+              backgroundColor: "#ffffffef",
             },
           ]}
         >
-          <Play fill={c.lime} color={c.lime} size={19} />
+          <Play fill={c.accent} color={c.accent} size={19} />
         </View>
       </LinearGradient>
     </Pressable>
@@ -382,7 +381,7 @@ export function Daily({
           onPress={() => go("Discover")}
           style={{ paddingVertical: 10 }}
         >
-          <Text style={[ui.label, { color: c.lime }]}>Find recipes</Text>
+          <Text style={[ui.label, { color: c.accent }]}>Find recipes</Text>
         </Pressable>
       </View>
       {enabled && !error ? (
@@ -455,7 +454,7 @@ export function Shortcuts({
       return (
         <>
           {link("Workout reminders", "Reminders", Bell)}
-          {link("Your weekly review", "Weekly review", ChartNoAxesColumn)}
+          {link("Your weekly review", "Weekly review", CircleUserRound)}
           {link("Next workout", "Workout", Dumbbell)}
           {link(
             "Sync status",
@@ -523,7 +522,7 @@ export function Shortcuts({
       return (
         <>
           <View style={[ui.box, { backgroundColor: c.shade }]}>
-            <Dumbbell color={c.lime} />
+            <Dumbbell color={c.accent} />
             <Text style={ui.title}>{message}</Text>
           </View>
           <Text style={ui.body}>Only this summary will be shared.</Text>

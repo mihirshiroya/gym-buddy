@@ -42,7 +42,7 @@ export function Energy({
               transform={"rotate(" + (-91 + i * 14) + " 170 172)"}
               fill={
                 goal && i < Math.round((sum.kcal * 14) / goal)
-                  ? c.lime
+                  ? c.accent
                   : c.raised
               }
             />
@@ -57,12 +57,12 @@ export function Energy({
             gap: 2,
           }}
         >
-          <Zap color={c.lime} fill={c.lime} size={17} />
+          <Zap color={c.accent} fill={c.accent} size={17} />
           <Text style={ui.small}>{day}</Text>
           <Text style={[ui.head, { fontSize: 26 }]}>
             {Math.round(sum.kcal)} kcal
           </Text>
-          <Text style={[ui.small, { color: c.lime }]}>
+          <Text style={[ui.small, { color: c.accent }]}>
             {goal ? "Goal " + goal + " kcal" : "Labelled meals"}
           </Text>
         </View>
@@ -81,7 +81,7 @@ export function Energy({
             >
               <View
                 style={{
-                  backgroundColor: c.lime,
+                  backgroundColor: c.accent,
                   borderRadius: 5,
                   height: 5,
                   width: ((100 * +v) /

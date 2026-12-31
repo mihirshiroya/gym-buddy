@@ -61,13 +61,13 @@ export function Options({
           style={{
             padding: 12,
             borderRadius: 15,
-            backgroundColor: selected === s ? c.lime : c.raised,
+            backgroundColor: selected === s ? c.accent : c.raised,
           }}
         >
           <Text
             style={[
               ui.label,
-              { fontSize: 14, color: selected === s ? c.dark : c.text },
+              { fontSize: 14, color: selected === s ? c.onAccent : c.text },
             ]}
           >
             {s}
@@ -210,7 +210,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
         }
         style={ui.icon}
       >
-        <Star fill={active ? c.lime : "transparent"} color={c.text} />
+        <Star fill={active ? c.accent : "transparent"} color={c.text} />
       </Pressable>
     );
   }
@@ -472,7 +472,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
             >
               <Bookmark
                 color={c.text}
-                fill={page === "Saved" ? c.lime : "transparent"}
+                fill={page === "Saved" ? c.accent : "transparent"}
               />
             </Pressable>
           </View>
@@ -505,11 +505,11 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                       {
                         height: 57,
                         width: 57,
-                        backgroundColor: category === n ? c.lime : c.surface,
+                        backgroundColor: category === n ? c.accent : c.surface,
                       },
                     ]}
                   >
-                    <I color={category === n ? c.dark : c.text} />
+                    <I color={category === n ? c.onAccent : c.text} />
                   </View>
                   <Text style={ui.small}>{n}</Text>
                 </Pressable>
@@ -575,7 +575,7 @@ export function Kitchen({ cloud, day, log, journal, scan }: Props) {
                 </Pressable>
                 <View style={[ui.row, { gap: 1 }]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[ui.label, { color: c.lime, fontSize: 18 }]}>
+                    <Text style={[ui.label, { color: c.accent, fontSize: 18 }]}>
                       {Math.round(nutrients(r.parts).kcal)}
                     </Text>
                     <Text style={ui.small}>kcal</Text>

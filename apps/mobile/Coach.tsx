@@ -77,7 +77,7 @@ export function Coach({
         onPress={submit}
         style={{ backgroundColor: c.raised, padding: 16, borderRadius: 19 }}
       >
-        <Text style={{ color: c.lime }}>
+        <Text style={{ color: c.accent }}>
           {busy
             ? "Checking…"
             : enabled

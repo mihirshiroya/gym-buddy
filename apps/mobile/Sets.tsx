@@ -101,7 +101,7 @@ export function Sets({
         disabled={!valid}
         style={{
           padding: 14,
-          backgroundColor: valid ? c.lime : c.raised,
+          backgroundColor: valid ? c.accent : c.raised,
           borderRadius: 16,
         }}
         onPress={() => {
@@ -113,7 +113,7 @@ export function Sets({
         <Text
           style={{
             textAlign: "center",
-            color: valid ? c.dark : c.muted,
+            color: valid ? c.onAccent : c.muted,
             fontWeight: "700",
           }}
         >

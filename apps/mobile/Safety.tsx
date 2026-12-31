@@ -18,13 +18,13 @@ export function Safety({
       accessibilityRole="button"
       style={{
         padding: 17,
-        backgroundColor: label.startsWith("Yes") ? c.surface : c.lime,
+        backgroundColor: label.startsWith("Yes") ? c.surface : c.accent,
         borderRadius: 15,
       }}
       onPress={action}
     >
       <Text
-        style={[ui.label, { color: label.startsWith("Yes") ? c.text : c.dark }]}
+        style={[ui.label, { color: label.startsWith("Yes") ? c.text : c.onAccent }]}
       >
         {label}
       </Text>

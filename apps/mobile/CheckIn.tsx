@@ -39,7 +39,7 @@ export function CheckIn({
   const toggle = (label: string, value: boolean, set: (v: boolean) => void) => (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
       <Switch
-        trackColor={{ false: c.line, true: c.lime }}
+        trackColor={{ false: c.line, true: c.accent }}
         thumbColor={c.text}
         ios_backgroundColor={c.line}
         disabled={saved || busy}
@@ -159,7 +159,7 @@ export function CheckIn({
             opacity: disabled ? 0.5 : 1,
           }}
         >
-          <Text style={{ color: c.lime, fontWeight: "800" }}>
+          <Text style={{ color: c.accent, fontWeight: "800" }}>
             Save check-in
           </Text>
         </Pressable>

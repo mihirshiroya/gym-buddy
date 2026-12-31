@@ -38,7 +38,7 @@ export function Review({
       <Text style={{ color: c.text, fontWeight: "800", fontSize: 20 }}>
         This week
       </Text>
-      <Text style={{ color: c.lime }}>
+      <Text style={{ color: c.accent }}>
         {active} active {active === 1 ? "day" : "days"} · goal {goal}
       </Text>
       <View
@@ -56,7 +56,7 @@ export function Review({
                 height: 6 + (64 * n) / Math.max(1, ...totals),
                 width: 20,
                 borderRadius: 12,
-                backgroundColor: n ? c.lime : "#575762",
+                backgroundColor: n ? c.accent : "c.line",
               }}
             />
             <Text style={{ color: c.text }}>{"MTWTFSS"[i]}</Text>
@@ -66,7 +66,7 @@ export function Review({
       <Text style={{ color: c.text }}>Minutes per day</Text>
       {!!weeks.length && (
         <>
-          <Text style={{ color: c.lime, fontWeight: "800", fontSize: 20 }}>
+          <Text style={{ color: c.accent, fontWeight: "800", fontSize: 20 }}>
             Four-week review
           </Text>
           <Text style={{ color: c.text }}>
@@ -90,14 +90,14 @@ export function Review({
                 style={{
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: "#575762",
+                  backgroundColor: "c.line",
                 }}
               >
                 <View
                   style={{
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: i ? "#A1B556" : c.lime,
+                    backgroundColor: i ? "c.blue" : c.accent,
                     width: `${(100 * w.minutes) / Math.max(1, ...weeks.map((v) => v.minutes))}%`,
                   }}
                 />
@@ -109,7 +109,7 @@ export function Review({
               </Text>
             </View>
           ))}
-          <Text style={{ color: c.lime }}>
+          <Text style={{ color: c.accent }}>
             Last 7 days · {weeks[0].complete} complete · {weeks[0].partial}{" "}
             partial · {weeks[0].skipped} skipped · {weeks[0].hard} hard
           </Text>
@@ -120,7 +120,7 @@ export function Review({
         </>
       )}
       {records.size > 0 && (
-        <Text style={{ color: c.lime, fontWeight: "800" }}>
+        <Text style={{ color: c.accent, fontWeight: "800" }}>
           Best reps in one set
         </Text>
       )}

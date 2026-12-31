@@ -1,19 +1,21 @@
 // Shared by the OpenUI reference and Expo.
 export const colors = {
-  canvas: "#0C0D10",
-  surface: "#16171B",
-  raised: "#232429",
-  line: "#36373D",
-  text: "#F6F7F8",
-  muted: "#B2B4BC",
-  lime: "#DEF632",
-  shade: "#292F18",
-  dark: "#0C0E08",
-  warning: "#FFAC94",
-  danger: "#412324",
+  canvas: "#E9EBEF",
+  surface: "#FFFFFF",
+  raised: "#F4F6F8",
+  line: "#DDE1E7",
+  text: "#1D2025",
+  muted: "#555E6C",
+  accent: "#BD2342",
+  shade: "#FFEFF2",
+  onAccent: "#FFFFFF",
+  slate: "#657080",
+  blue: "#347FCF",
+  warning: "#A32230",
+  danger: "#FFE5E7",
 } as const;
-export const radius = { field: 12, panel: 16, round: 99 } as const;
-export const spacing = { small: 8, gap: 12, inset: 16, page: 20 } as const;
+export const radius = { field: 8, panel: 9, round: 99 } as const;
+export const spacing = { small: 8, gap: 12, inset: 16, page: 12 } as const;
 
 // Draw one athlete and reflect across the centerline for the partner.
 export const athlete =

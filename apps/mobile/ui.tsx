@@ -13,7 +13,7 @@ export const ui = StyleSheet.create({
     color: c.text,
     fontSize: 31,
     lineHeight: 35,
-    letterSpacing: -1.45,
+    letterSpacing: -0.8,
   },
   head: {
     fontFamily: "Bold",
@@ -87,13 +87,13 @@ export function Action({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: inverse ? c.dark : light ? c.raised : c.lime,
+        backgroundColor: inverse ? c.onAccent : light ? c.raised : c.accent,
         padding: 16,
         minHeight: 50,
         justifyContent: "center",
         borderWidth: 1,
-        borderColor: inverse ? c.dark : light ? c.line : c.lime,
-        borderRadius: radius.round,
+        borderColor: inverse ? c.onAccent : light ? c.line : c.accent,
+        borderRadius: radius.field,
         opacity: disabled ? 0.4 : pressed ? 0.76 : 1,
       })}
     >
@@ -102,7 +102,7 @@ export function Action({
           ui.label,
           {
             textAlign: "center",
-            color: inverse ? c.lime : light ? c.text : c.dark,
+            color: inverse ? c.accent : light ? c.text : c.onAccent,
           },
         ]}
       >
@@ -135,7 +135,7 @@ export function Tile({
         {
           padding: 11,
           borderWidth: 1,
-          borderColor: selected ? c.lime : c.line,
+          borderColor: selected ? c.accent : c.line,
           backgroundColor: selected ? c.shade : c.surface,
         },
       ]}
@@ -143,17 +143,17 @@ export function Tile({
       <View
         style={[
           ui.icon,
-          { backgroundColor: selected ? c.lime : c.raised, borderWidth: 0 },
+          { backgroundColor: selected ? c.accent : c.raised, borderWidth: 0 },
         ]}
       >
-        <Icon color={selected ? c.dark : c.text} size={22} />
+        <Icon color={selected ? c.onAccent : c.text} size={22} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={ui.label}>{label}</Text>
         {sub && <Text style={ui.small}>{sub}</Text>}
       </View>
       {selected ? (
-        <Check size={19} color={c.lime} />
+        <Check size={19} color={c.accent} />
       ) : (
         <ChevronRight size={18} color={c.muted} />
       )}

@@ -140,7 +140,7 @@ export function Habits({
                 flex: 1,
                 height: 96,
                 borderRadius: 16,
-                backgroundColor: i < water.length ? c.lime : c.raised,
+                backgroundColor: i < water.length ? c.accent : c.raised,
               }}
             />
           ))}
