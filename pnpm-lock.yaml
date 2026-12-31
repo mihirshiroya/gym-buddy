@@ -133,6 +133,9 @@ importers:
       react-native:
         specifier: 0.81.5
         version: 0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1)
+      react-native-body-highlighter:
+        specifier: 3.2.0
+        version: 3.2.0(react-native@0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0)
       react-native-health-connect:
         specifier: 4.0.0
         version: 4.0.0(@expo/config-plugins@54.0.6(supports-color@8.1.1))(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0)
@@ -3769,6 +3772,12 @@ packages:
 
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
+
+  react-native-body-highlighter@3.2.0:
+    resolution: {integrity: sha512-BxWwcX8PtbKr3X0bW0n4OyPT6b+2R9IUqDyMgq8PP6IhJouSt9ik10a3c7PRYOlA2DdrBjLFiwamqhsMS2BfeQ==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
 
   react-native-health-connect@4.0.0:
     resolution: {integrity: sha512-dFHVLktMZO31YNgXSUoeU84YEolaPOCEnfIO6WxQ83ihZYMK9nONqRwYc31Q3fzqdQkNPR3RHkIyG90/vLdzNQ==}
@@ -8923,6 +8932,12 @@ snapshots:
       scheduler: 0.26.0
 
   react-is@18.3.1: {}
+
+  react-native-body-highlighter@3.2.0(react-native@0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0):
+    dependencies:
+      react: 19.1.0
+      react-native: 0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1)
+      react-native-svg: 15.12.1(react-native@0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0)
 
   react-native-health-connect@4.0.0(@expo/config-plugins@54.0.6(supports-color@8.1.1))(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0):
     dependencies:

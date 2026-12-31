@@ -367,3 +367,33 @@ test("Light theme text and controls maintain WCAG AA contrast", () => {
   readable("warning", "danger");
   readable("text", "danger");
 });
+
+import { activity } from "../packages/engine/activity.ts";
+test("activity covers the catalogue and counts each set once", () => {
+  const log = { date: "today", sets: samples.map((e) => ({ move: e.title })) };
+  const all = activity([log], ["today"]);
+  assert.equal(all.unknown, 0);
+  assert.equal(all.total, samples.filter((e) => e.pattern !== "rest").length);
+  assert.ok(Math.abs(all.groups.reduce((n, g) => n + g.share, 0) - 1) < 1e-9);
+  const now = {
+    date: "today",
+    sets: ["Dumbbell squat", "Calf raise", "unmapped"].map((move) => ({
+      move,
+    })),
+  };
+  const logs = [
+    now,
+    { ...log, outcome: "skipped" },
+    { ...log, date: "earlier" },
+  ];
+  const week = activity(logs, ["today"]);
+  assert.equal(week.unknown, 1);
+  assert.equal(week.total, 2);
+  assert.equal(week.groups.find((g) => g.slug === "gluteal").share, 0.25);
+  assert.deepEqual(week.groups[0].moves, [["Calf raise", 1]]);
+  assert.equal(
+    activity(logs, ["today", "earlier"]).total,
+    2 + samples.filter((e) => e.pattern !== "rest").length,
+  );
+  assert.deepEqual(activity([], []).groups, []);
+});

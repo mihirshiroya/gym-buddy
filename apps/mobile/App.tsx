@@ -1,3 +1,4 @@
+import { Activity as BodyActivity } from "./Activity";
 import { Adapt } from "./Adapt";
 import { Buddy } from "./Buddy";
 import { evolution } from "../../packages/engine/rig";
@@ -765,23 +766,39 @@ export default function App({
             ].includes(screen) ? (
             <>
               {screen === "Progress" && (
-                <View style={[ui.row, ui.box]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={ui.head}>{mins} min</Text>
-                    <Text style={ui.small}>This week</Text>
-                  </View>
-                  <View
-                    style={{ height: 36, width: 1, backgroundColor: c.line }}
+                <>
+                  {" "}
+                  <BodyActivity
+                    logs={logs}
+                    go={go}
+                    dates={Array.from({ length: 30 }, (_, i) =>
+                      date(
+                        new Date(
+                          today.getFullYear(),
+                          today.getMonth(),
+                          today.getDate() - i,
+                        ),
+                      ),
+                    )}
                   />
-                  <View style={{ flex: 1, paddingLeft: 9 }}>
-                    <Text style={[ui.head, { color: c.accent }]}>
-                      {buddy.xp} XP
-                    </Text>
-                    <Text style={ui.small}>
-                      Buddy · Level {buddy.level + 1}
-                    </Text>
+                  <View style={[ui.row, ui.box]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={ui.head}>{mins} min</Text>
+                      <Text style={ui.small}>This week</Text>
+                    </View>
+                    <View
+                      style={{ height: 36, width: 1, backgroundColor: c.line }}
+                    />
+                    <View style={{ flex: 1, paddingLeft: 9 }}>
+                      <Text style={[ui.head, { color: c.accent }]}>
+                        {buddy.xp} XP
+                      </Text>
+                      <Text style={ui.small}>
+                        Buddy · Level {buddy.level + 1}
+                      </Text>
+                    </View>
                   </View>
-                </View>
+                </>
               )}
               {screen === "Complete" && (
                 <>

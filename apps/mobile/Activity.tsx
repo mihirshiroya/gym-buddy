@@ -1,0 +1,277 @@
+import React, { useState } from "react";
+import { View, Pressable, useWindowDimensions } from "react-native";
+import Body, { type Slug } from "react-native-body-highlighter";
+import { activity, type ActivityLog } from "../../packages/engine/activity";
+import { Text } from "./Type";
+import { palette as c } from "./theme";
+import { ui, Action } from "./ui";
+
+const names: Record<string, string> = {
+  gluteal: "Glutes",
+  hamstring: "Hamstrings",
+  quadriceps: "Quads",
+  deltoids: "Shoulders",
+  tibialis: "Shins",
+  "upper-back": "Upper back",
+  abs: "Core",
+};
+const label = (key: string) =>
+  names[key] ?? key[0].toUpperCase() + key.slice(1);
+const colors = ["#C9DFF5", "#88BFF2", "#428FE0"];
+export function Activity({
+  logs,
+  dates,
+  go,
+}: {
+  logs: ActivityLog[];
+  dates: string[];
+  go: (s: string) => void;
+}) {
+  const [days, setDays] = useState(7),
+    [focus, select] = useState(""),
+    [tab, choose] = useState("Overview");
+  const width = useWindowDimensions().width;
+  const { groups, total, unknown } = activity(logs, dates.slice(0, days));
+  const selected = groups.find((g) => g.slug === focus);
+  const data = groups.map(({ slug, share }) => ({
+    slug: slug as Slug,
+    intensity: share >= 0.2 ? 3 : share >= 0.1 ? 2 : 1,
+    color: selected ? (focus === slug ? "#1163B7" : "#C9DFF5") : undefined,
+  }));
+  const sessions = logs.filter((l) => l.outcome !== "skipped");
+  const count = new Set(sessions.map((l) => l.date)).size;
+  const moves = new Set(
+    sessions.flatMap((l) => l.sets?.map((s) => s.move) ?? []),
+  ).size;
+  function toggle(slug: string) {
+    select(slug === focus ? "" : slug);
+  }
+  return (
+    <>
+      <View
+        style={[
+          ui.row,
+          {
+            backgroundColor: c.surface,
+            marginHorizontal: -12,
+            marginTop: -11,
+            paddingHorizontal: 12,
+          },
+        ]}
+      >
+        {["Overview", "Workouts", "Achievements"].map((t) => (
+          <Pressable
+            key={t}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: t === tab }}
+            onPress={() => choose(t)}
+            style={{
+              paddingVertical: 13,
+              borderBottomWidth: 2,
+              borderColor: t === tab ? c.accent : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                fontSize: width < 355 ? 13 : 15,
+                color: t === tab ? c.text : c.muted,
+              }}
+            >
+              {t}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {tab === "Overview" ? (
+        <View style={[ui.box, { padding: 0, overflow: "hidden", gap: 0 }]}>
+          <Text
+            style={{
+              backgroundColor: c.raised,
+              textAlign: "center",
+              padding: 19,
+              fontSize: 18,
+              fontFamily: "Bold",
+            }}
+          >
+            Body Activity
+          </Text>
+          <View style={{ padding: 16, gap: 16 }}>
+            <View
+              style={{
+                backgroundColor: c.raised,
+                borderRadius: 30,
+                flexDirection: "row",
+                marginHorizontal: 5,
+              }}
+            >
+              {[30, 7].map((n) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: n === days }}
+                  key={n}
+                  onPress={() => {
+                    setDays(n);
+                    select("");
+                  }}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 14,
+                    borderRadius: 30,
+                    backgroundColor: n === days ? c.slate : "transparent",
+                  }}
+                >
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      fontSize: 11,
+                      letterSpacing: 1.2,
+                      color: n === days ? c.surface : c.muted,
+                    }}
+                  >
+                    LAST {n} DAYS
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "center" }}>
+              {(["front", "back"] as const).map((side) => (
+                <Body
+                  key={side}
+                  side={side}
+                  data={data}
+                  colors={colors}
+                  scale={Math.min(0.81, (width - 64) / 400)}
+                  defaultFill="#E4E7EC"
+                  border="none"
+                  defaultStroke="#FFFFFF"
+                  defaultStrokeWidth={3}
+                  onBodyPartPress={({ slug }) => {
+                    if (slug && groups.some((g) => g.slug === slug))
+                      toggle(slug);
+                  }}
+                />
+              ))}
+            </View>
+            {total ? (
+              <>
+                <View
+                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}
+                >
+                  {data.map(({ slug, intensity }, i) => (
+                    <Pressable
+                      key={slug}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: slug === focus }}
+                      onPress={() => toggle(slug)}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 6,
+                        backgroundColor: slug === focus ? "#E3F1FF" : c.raised,
+                        padding: 9,
+                        borderRadius: 6,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13 }}>{label(slug)}</Text>
+                      <Text style={ui.small}>
+                        {Math.round(groups[i].share * 100) || "<1"}%
+                      </Text>
+                      <View style={{ flexDirection: "row", gap: 2 }}>
+                        {Array.from({ length: intensity }, (_, j) => (
+                          <View
+                            key={j}
+                            style={{
+                              width: 4,
+                              height: 11,
+                              borderRadius: 1,
+                              backgroundColor: colors[intensity - 1],
+                            }}
+                          />
+                        ))}
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+                {selected && (
+                  <View style={ui.box}>
+                    <Text style={ui.label}>{label(focus)}</Text>
+                    {selected.moves.map(([move, n]) => (
+                      <View style={ui.row} key={move}>
+                        <Text>{move}</Text>
+                        <Text style={ui.small}>
+                          {n} {n === 1 ? "set" : "sets"}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+                <Text style={ui.small}>
+                  {total} mapped {total === 1 ? "set" : "sets"} · Each set is
+                  split equally across its target muscles. Tap a group to see
+                  exercises.
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={[ui.label, { textAlign: "center" }]}>
+                  No mapped sets in the last {days} days
+                </Text>
+                <Action label="Find a workout" onPress={() => go("Workout")} />
+              </>
+            )}
+            {unknown > 0 && (
+              <Text style={ui.small}>
+                {unknown} sets without muscle data excluded.
+              </Text>
+            )}
+          </View>
+        </View>
+      ) : tab === "Workouts" ? (
+        <View style={ui.box}>
+          <Text style={ui.head}>{sessions.length} logged workouts</Text>
+          <Text style={ui.body}>
+            {moves} different exercises across {count} active days
+          </Text>
+          <Action label="View all sessions" onPress={() => go("History")} />
+        </View>
+      ) : (
+        <View style={ui.box}>
+          <Text style={ui.head}>Personal milestones</Text>
+          {(
+            [
+              ["First active day", count, 1],
+              ["Explore exercises", moves, 5],
+              ["Ten active days", count, 10],
+              ["Thirty active days", count, 30],
+            ] as const
+          ).map(([title, value, target]) => (
+            <View key={title} style={{ gap: 7 }}>
+              <View style={ui.row}>
+                <Text>{title}</Text>
+                <Text style={ui.small}>
+                  {value >= target ? "Earned" : value + " / " + target}
+                </Text>
+              </View>
+              <View
+                style={{
+                  height: 6,
+                  borderRadius: 4,
+                  backgroundColor: c.raised,
+                }}
+              >
+                <View
+                  style={{
+                    width: `${Math.min(100, (value * 100) / target)}%`,
+                    height: 6,
+                    backgroundColor: c.blue,
+                    borderRadius: 4,
+                  }}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+    </>
+  );
+}
