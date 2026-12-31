@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import React, { useState } from "react";
 import { Text } from "./Type";
 import { View } from "react-native";
@@ -28,7 +29,7 @@ export function Adapt({
   const [gear, choose] = useState(equipment);
   return (
     <>
-      <Text style={ui.title}>Make it fit</Text>
+      <Intro section="Adjust workout" title="Make it fit" />
       <Text style={ui.body}>
         Choose the time and equipment for this workout. Your saved plan stays
         the same.

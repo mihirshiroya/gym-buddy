@@ -31,7 +31,7 @@ export function Sets({
       style={{
         padding: 16,
         gap: 10,
-        borderRadius: 15,
+        borderRadius: 9,
         backgroundColor: c.surface,
       }}
     >
@@ -40,7 +40,7 @@ export function Sets({
         <View
           style={{
             backgroundColor: c.shade,
-            borderRadius: 14,
+            borderRadius: 9,
             padding: 14,
             gap: 8,
           }}
@@ -102,7 +102,7 @@ export function Sets({
         style={{
           padding: 14,
           backgroundColor: valid ? c.accent : c.raised,
-          borderRadius: 16,
+          borderRadius: 9,
         }}
         onPress={() => {
           add({ ...extra, move: name, reps: Number(reps), kg: Number(kg) });

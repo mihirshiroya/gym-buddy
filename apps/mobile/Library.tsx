@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import { muscleNames, muscleKeywords } from "../../packages/engine/activity";
 import { Buddy } from "./Buddy";
 import { Dumbbell } from "lucide-react-native";
@@ -34,7 +35,7 @@ export function Library({
   if (selected)
     return (
       <>
-        <Text style={ui.title}>{selected.title}</Text>
+        <Intro section={selected.pattern} title={selected.title} />
         <Text style={ui.label}>
           {muscleNames(selected.title).join(" · ") || selected.region}
         </Text>
@@ -53,7 +54,7 @@ export function Library({
     );
   return (
     <>
-      <Text style={ui.title}>Move library</Text>
+      <Intro section={results.length + " exercises"} title="Move library" />
       <TextInput
         style={{
           backgroundColor: c.surface,

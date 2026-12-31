@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import { api, type Cloud } from "./cloud";
 import React, { useState, useEffect } from "react";
 import { Text, TextInput } from "./Type";
@@ -57,7 +58,7 @@ export function Coach({
   const response = reply ?? answer(question);
   return (
     <>
-      <Text style={{ fontSize: 34, fontWeight: "900" }}>Session guide</Text>
+      <Intro section="Coach" title="Session guide" />
       <Text>
         {enabled
           ? "Optional AI topic matching. Your question goes to the server. Only selected fitness keywords go to the provider. Do not enter personal details."
@@ -88,7 +89,7 @@ export function Coach({
       <View
         style={{
           backgroundColor: c.shade,
-          borderRadius: 15,
+          borderRadius: 9,
           padding: 24,
           gap: 14,
         }}
@@ -103,7 +104,7 @@ export function Coach({
       {response.kind === "short" && (
         <Pressable
           accessibilityRole="button"
-          style={{ backgroundColor: c.shade, borderRadius: 15, padding: 16 }}
+          style={{ backgroundColor: c.shade, borderRadius: 9, padding: 16 }}
           onPress={shorten}
         >
           <Text>Confirm 3-minute session</Text>
@@ -116,7 +117,7 @@ export function Coach({
             accessibilityRole="button"
             style={{
               padding: 16,
-              borderRadius: 15,
+              borderRadius: 9,
               backgroundColor: q === question ? c.shade : c.surface,
             }}
             onPress={() => {

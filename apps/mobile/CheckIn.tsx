@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import React, { useState } from "react";
 import { Text, TextInput } from "./Type";
 import { View, Pressable, Switch } from "react-native";
@@ -81,9 +82,10 @@ export function CheckIn({
   const disabled = busy || (pain && (!region.trim() || severity === 0));
   return (
     <>
-      <Text style={{ fontSize: 32, fontWeight: "900" }}>
-        {pain ? "Session ended" : "Recovery check-in"}
-      </Text>
+      <Intro
+        section={pain ? "Safety report" : "Readiness"}
+        title={pain ? "Session ended" : "Recovery check-in"}
+      />
       {pain ? (
         <>
           <Text accessibilityRole="alert">
@@ -98,7 +100,7 @@ export function CheckIn({
             editable={!saved && !busy}
             style={{
               padding: 16,
-              borderRadius: 15,
+              borderRadius: 9,
               backgroundColor: c.surface,
             }}
             value={region}
@@ -116,7 +118,7 @@ export function CheckIn({
                 style={{
                   padding: 16,
                   minWidth: 46,
-                  borderRadius: 15,
+                  borderRadius: 9,
                   backgroundColor: i === severity ? c.shade : c.surface,
                 }}
               >
@@ -154,7 +156,7 @@ export function CheckIn({
           onPress={save}
           style={{
             padding: 18,
-            borderRadius: 15,
+            borderRadius: 9,
             backgroundColor: c.raised,
             opacity: disabled ? 0.5 : 1,
           }}
@@ -169,7 +171,7 @@ export function CheckIn({
           style={{
             backgroundColor: c.shade,
             padding: 18,
-            borderRadius: 15,
+            borderRadius: 9,
             gap: 14,
           }}
         >
@@ -182,7 +184,7 @@ export function CheckIn({
             onPress={shorten}
             style={{
               padding: 16,
-              borderRadius: 15,
+              borderRadius: 9,
               backgroundColor: c.surface,
             }}
           >

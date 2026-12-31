@@ -1,3 +1,5 @@
+import { Intro } from "./ui";
+import { Group } from "./ui";
 import { Activity as BodyActivity } from "./Activity";
 import { Adapt } from "./Adapt";
 import { Buddy } from "./Buddy";
@@ -378,8 +380,8 @@ export default function App({
             alignItems: "center",
             borderWidth: 1,
             borderColor: plan.week.includes(i) ? c.accent : c.line,
-            backgroundColor: plan.week.includes(i) ? c.shade : c.canvas,
-            borderRadius: 15,
+            backgroundColor: plan.week.includes(i) ? c.shade : c.raised,
+            borderRadius: 9,
           }}
         >
           <Text>{"MTWTFSS"[i]}</Text>
@@ -513,7 +515,7 @@ export default function App({
                   style={{
                     padding: 14,
                     backgroundColor: c.danger,
-                    borderRadius: 15,
+                    borderRadius: 9,
                   }}
                   onPress={() => {
                     run(false);
@@ -536,7 +538,10 @@ export default function App({
           )}
           {screen === "Weekly review" ? (
             <>
-              <Text style={ui.title}>{mins} minutes of movement</Text>
+              <Intro
+                section="Weekly review"
+                title={mins + " minutes of movement"}
+              />
               {schedule}
               <Review
                 logs={sessions}
@@ -557,7 +562,7 @@ export default function App({
           ) : screen === "Trends" ? (
             cloud?.plus ? (
               <>
-                <Text style={ui.title}>Training trends</Text>
+                <Intro section="Four weeks" title="Training trends" />
                 <Review
                   end={date(today)}
                   logs={logs}
@@ -574,7 +579,7 @@ export default function App({
             )
           ) : screen === "Calendar" ? (
             <>
-              {schedule}
+              <Group title="Your schedule">{schedule}</Group>
               {hold}
               <Text style={ui.head}>This week · {days} active days</Text>
               {plan.week.map((i) => (
@@ -694,13 +699,18 @@ export default function App({
                   {start}
                 </>
               )}
-              <View style={s.row}>
+              <View
+                style={[
+                  s.row,
+                  { backgroundColor: c.surface, padding: 12, borderRadius: 9 },
+                ]}
+              >
                 <Text style={s.section}>Your session</Text>
                 <Pressable
                   accessibilityRole="button"
                   style={[
                     s.inline,
-                    { backgroundColor: c.shade, borderRadius: 15, padding: 12 },
+                    { backgroundColor: c.shade, borderRadius: 9, padding: 12 },
                   ]}
                   onPress={() =>
                     !training
@@ -808,7 +818,7 @@ export default function App({
               )}
               {screen === "Complete" && (
                 <>
-                  <Text style={ui.title}>Nice work!</Text>
+                  <Intro section="Workout complete" title="Nice work!" />
                   <Text style={ui.head}>
                     {logs[0]?.minutes} min · {days} active days this week
                   </Text>
@@ -875,6 +885,8 @@ export default function App({
                     <Pressable
                       accessibilityRole="button"
                       key={i}
+                      style={ui.box}
+                      accessibilityState={{ expanded: detail === i }}
                       onPress={() => expand(i === detail ? -1 : i)}
                     >
                       <View style={s.row}>
@@ -1014,7 +1026,11 @@ export default function App({
                 />
               ) : screen === "Feedback" ? (
                 <>
-                  <Text style={s.h}>How did it feel?</Text>
+                  <Intro
+                    section="Session review"
+                    title="How did it feel?"
+                    detail={sets.length + " logged sets · " + minutes + " min"}
+                  />
                   <Text style={ui.body}>
                     {sets.length} sets recorded · {minutes} min
                   </Text>
@@ -1046,9 +1062,11 @@ export default function App({
                 </>
               ) : (
                 <>
-                  <Text style={s.small}>MOVE {index + 1} / 3</Text>
-                  <Text style={s.h}>{move.title}</Text>
-                  <Text style={s.detail}>{move.cue}</Text>
+                  <Intro
+                    section={"Move " + (index + 1) + " / 3"}
+                    title={move.title}
+                    detail={move.cue}
+                  />
                   <Buddy
                     key={move.id}
                     name={move.title}
@@ -1067,8 +1085,23 @@ export default function App({
                   )}
                   {screen === "Move" && (
                     <>
-                      <View style={[s.card, { backgroundColor: move.color }]}>
+                      <View style={[ui.box, { alignItems: "center" }]}>
                         <Text style={ui.label}>Movement timer</Text>
+                        <View
+                          style={{
+                            width: "100%",
+                            height: 5,
+                            backgroundColor: c.raised,
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: `${Math.max(0, 100 - (seconds * 100) / (minutes * 20))}%`,
+                              height: 5,
+                              backgroundColor: c.blue,
+                            }}
+                          />
+                        </View>
                         <Text style={s.h}>
                           {Math.floor(seconds / 60)}:
                           {String(seconds % 60).padStart(2, "0")}
@@ -1192,7 +1225,7 @@ const s = StyleSheet.create({
   icon: {
     width: 36,
     height: 36,
-    borderRadius: 15,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1210,7 +1243,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 22,
     paddingVertical: 16,
     backgroundColor: c.raised,
-    borderRadius: 15,
+    borderRadius: 9,
   },
-  card: { padding: 26, gap: 16, borderRadius: 24 },
+  card: { padding: 17, gap: 12, borderRadius: 9 },
 });

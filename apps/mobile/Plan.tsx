@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import React from "react";
 import { Text } from "./Type";
 import { View, Pressable } from "react-native";
@@ -30,7 +31,7 @@ export function Plan({
         borderWidth: 1,
         borderColor: on ? c.accent : c.line,
         backgroundColor: on ? c.shade : c.surface,
-        borderRadius: 15,
+        borderRadius: 9,
         padding: 16,
       }}
       onPress={() => set({ ...p, ...change })}
@@ -40,13 +41,13 @@ export function Plan({
   );
   return (
     <>
-      <Text style={{ fontSize: 32, fontWeight: "900" }}>Your week</Text>
+      <Intro section="Training plan" title="Your week" />
       <View
         style={{
           padding: 22,
-          borderRadius: 15,
+          borderRadius: 9,
           gap: 10,
-          backgroundColor: c.shade,
+          backgroundColor: c.surface,
         }}
       >
         <Text style={{ fontSize: 21, fontWeight: "800" }}>

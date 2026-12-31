@@ -1,3 +1,4 @@
+import { Intro } from "./ui";
 import React, { useEffect, useState } from "react";
 import { Text } from "./Type";
 import { View, Pressable, Image, Share, Platform } from "react-native";
@@ -190,7 +191,7 @@ export function Head({
           </Text>
         </View>
         <Pressable
-          style={[ui.icon, { borderRadius: 24 }]}
+          style={[ui.icon, { borderRadius: 9 }]}
           accessibilityLabel="Calendar"
           accessibilityRole="button"
           onPress={() => go("Calendar")}
@@ -198,7 +199,7 @@ export function Head({
           <CalendarDays color={c.text} size={19} />
         </Pressable>
         <Pressable
-          style={[ui.icon, { borderRadius: 24 }]}
+          style={[ui.icon, { borderRadius: 9 }]}
           accessibilityRole="button"
           accessibilityLabel={screen === "Today" ? "Notifications" : "Profile"}
           onPress={() => go(screen === "Today" ? "Notifications" : "Profile")}
@@ -208,7 +209,19 @@ export function Head({
       </View>
     );
   return (
-    <View style={ui.row}>
+    <View
+      style={[
+        ui.row,
+        {
+          backgroundColor: c.surface,
+          marginHorizontal: -12,
+          marginTop: -12,
+          padding: 12,
+          borderBottomWidth: 1,
+          borderBottomColor: c.line,
+        },
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         style={ui.icon}
@@ -217,9 +230,13 @@ export function Head({
       >
         <L color={c.text} size={21} />
       </Pressable>
-      <Text style={[ui.label, { flex: 1, textAlign: "center" }]}>
+      <Text
+        accessibilityRole="header"
+        style={[ui.head, { flex: 1, textAlign: "center", fontSize: 18 }]}
+      >
         {(
           {
+            Profile: "Account & settings",
             Today: "Dashboard",
             Workout: "Training",
             Habits: "Journal",
@@ -259,7 +276,7 @@ export function WorkoutCard({
       accessibilityRole="button"
       onPress={start}
       style={{
-        borderRadius: 15,
+        borderRadius: 9,
         overflow: "hidden",
         backgroundColor: c.surface,
         borderWidth: 1,
@@ -399,7 +416,7 @@ export function Daily({
         onPress={() => go("Quick add")}
         style={{
           backgroundColor: c.raised,
-          borderRadius: 16,
+          borderRadius: 9,
           alignItems: "center",
           padding: 11,
         }}
@@ -441,6 +458,7 @@ export function Shortcuts({
     case "Quick add":
       return (
         <>
+          <Intro title="Quick actions" section="Training and nutrition" />
           {link("Scan a meal", "Meal scan", ScanLine)}
           {link("Log food", "Add food", Utensils)}
           {link("Add water", "Water", Droplets)}
@@ -453,6 +471,7 @@ export function Shortcuts({
     case "Notifications":
       return (
         <>
+          <Intro title="Updates" section="Your week" />
           {link("Workout reminders", "Reminders", Bell)}
           {link("Your weekly review", "Weekly review", CircleUserRound)}
           {link("Next workout", "Workout", Dumbbell)}
@@ -467,6 +486,7 @@ export function Shortcuts({
     case "Profile":
       return (
         <>
+          <Intro title="Account settings" section="Gym Buddy" />
           {link("Edit plan", "Plan", Dumbbell)}
           {link("Reminders", "Reminders", Bell)}
           {link("Health connections", "Health data", HeartPulse)}
@@ -483,6 +503,7 @@ export function Shortcuts({
     case "Support":
       return (
         <>
+          <Intro title="How can we help?" section="Support" />
           {link("Emergency guidance", "Emergency", HeartPulse)}
           {link("Sync troubleshooting", "Offline", CloudOff)}
           {link("Restore purchases", "Restore", RefreshCw)}
@@ -492,7 +513,10 @@ export function Shortcuts({
     case "Offline":
       return (
         <>
-          <Text style={ui.title}>{cloud?.pending ?? 0} pending</Text>
+          <Intro
+            section="Sync status"
+            title={(cloud?.pending ?? 0) + " pending"}
+          />
           <Text style={ui.body}>
             {cloud
               ? "Keep this device connected until all changes have synced."
@@ -523,6 +547,7 @@ export function Shortcuts({
         <>
           <View style={[ui.box, { backgroundColor: c.shade }]}>
             <Dumbbell color={c.accent} />
+            <Text style={ui.small}>WEEKLY HIGHLIGHT</Text>
             <Text style={ui.title}>{message}</Text>
           </View>
           <Text style={ui.body}>Only this summary will be shared.</Text>

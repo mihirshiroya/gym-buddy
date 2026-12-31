@@ -30,7 +30,7 @@ export function Review({
         borderWidth: 1,
         borderColor: c.line,
         backgroundColor: c.surface,
-        borderRadius: 15,
+        borderRadius: 9,
         padding: 20,
         gap: 14,
       }}
@@ -56,7 +56,7 @@ export function Review({
                 height: 6 + (64 * n) / Math.max(1, ...totals),
                 width: 20,
                 borderRadius: 12,
-                backgroundColor: n ? c.accent : "c.line",
+                backgroundColor: n ? c.accent : c.line,
               }}
             />
             <Text style={{ color: c.text }}>{"MTWTFSS"[i]}</Text>
@@ -90,14 +90,14 @@ export function Review({
                 style={{
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: "c.line",
+                  backgroundColor: c.line,
                 }}
               >
                 <View
                   style={{
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: i ? "c.blue" : c.accent,
+                    backgroundColor: i ? c.blue : c.accent,
                     width: `${(100 * w.minutes) / Math.max(1, ...weeks.map((v) => v.minutes))}%`,
                   }}
                 />

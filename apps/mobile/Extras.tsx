@@ -67,10 +67,15 @@ export function Extras({
               <View
                 style={[
                   ui.box,
-                  { backgroundColor: c.shade, alignItems: "center" },
+                  { backgroundColor: c.surface, alignItems: "center" },
                 ]}
               >
-                <Text style={[ui.title, { fontSize: 56, lineHeight: 67 }]}>
+                <Text
+                  style={[
+                    ui.title,
+                    { color: c.blue, fontSize: 56, lineHeight: 67 },
+                  ]}
+                >
                   {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
                 </Text>
                 <Text style={ui.label}>Rest timer</Text>
@@ -122,7 +127,7 @@ export function Extras({
           />
         ))}
       <Pressable
-        style={{ backgroundColor: c.shade, padding: 14, borderRadius: 16 }}
+        style={{ backgroundColor: c.shade, padding: 14, borderRadius: 9 }}
         accessibilityRole="button"
         onPress={() => {
           pause();
