@@ -1,3 +1,4 @@
+import { directory } from "../../packages/contracts/directory";
 import { catalogue } from "./plans";
 import { visionInfo, recognize } from "./vision";
 import { recipes } from "../../packages/contracts/recipes";
@@ -59,8 +60,38 @@ export async function start(port: number, authenticate = verify) {
   };
   const db = connect();
   const products = readFoods();
+  const summaries = directory.map(
+    ({
+      id,
+      name,
+      category,
+      level,
+      equipment,
+      primaryMuscles,
+      secondaryMuscles,
+    }) => ({
+      id,
+      name,
+      category,
+      level,
+      equipment,
+      primaryMuscles,
+      secondaryMuscles,
+    }),
+  );
+  const byId = new Map(directory.map((move) => [move.id, move]));
   @Controller("v1")
   class Routes {
+    @Get("directory")
+    directoryIndex() {
+      return summaries;
+    }
+    @Get("directory/:id")
+    directoryEntry(@Param("id") id: string) {
+      const movement = byId.get(id);
+      if (!movement) throw new NotFoundException();
+      return movement;
+    }
     @Get("preview/exercises")
     async previewExercises() {
       return transaction(db, catalogue);

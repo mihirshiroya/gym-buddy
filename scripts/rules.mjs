@@ -475,3 +475,19 @@ test("exercise discovery matches equipment, common aliases and multiple words", 
   assert.ok(find("chair shoulders").includes("Seated lateral raise"));
   assert.ok(!find("seated").includes("Standing toe raise"));
 });
+
+import { directory } from "../packages/contracts/directory.ts";
+test("all reference records have unique keys, muscles and usable steps", () => {
+  assert.equal(new Set(directory.map((e) => e.id)).size, 897);
+  assert.equal(directory.length, 897);
+  for (const e of directory) {
+    assert.ok(
+      e.name && e.level && e.equipment && e.primaryMuscles.length,
+      e.id,
+    );
+    assert.ok(
+      e.instructions.length && e.instructions.every((step) => step.trim()),
+      e.id,
+    );
+  }
+});
