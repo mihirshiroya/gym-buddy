@@ -21,7 +21,7 @@ import { adjust } from "../../packages/engine/recovery";
 import { permission } from "./db";
 import { reconcile, entitled, expiration } from "./billing";
 import { premium } from "../../packages/config";
-import { valid } from "../../packages/contracts/catalogue";
+import { samples, valid } from "../../packages/contracts/catalogue";
 import { ForbiddenException, BadRequestException } from "@nestjs/common";
 import "reflect-metadata";
 import {
@@ -313,6 +313,16 @@ export async function start(port: number, authenticate = verify) {
       ).rows
         .map((r) => r.metadata)
         .filter((e) => valid(e) && e.published === true);
+    }
+    @Get("admin/templates")
+    async templates(@Headers("authorization") auth: string) {
+      const subject = await identity(auth);
+      if (
+        !process.env.CATALOGUE_EDITOR_UID ||
+        subject !== process.env.CATALOGUE_EDITOR_UID
+      )
+        throw new ForbiddenException();
+      return samples.map((move) => ({ ...move, published: false }));
     }
     @Get("admin/exercises")
     async drafts(@Headers("authorization") auth: string) {

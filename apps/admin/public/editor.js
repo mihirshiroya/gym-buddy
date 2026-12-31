@@ -27,7 +27,7 @@ for (const name of fields) {
     seated: ["No", "Yes"],
     impact: ["low", "high"],
     pattern: ["mobility", "strength", "cardio", "rest"],
-    equipment: ["none", "band"],
+    equipment: ["none", "band", "weights", "machine"],
   }[name];
   const field = document.createElement(choices ? "select" : "input");
   if (choices) for (const value of choices) field.add(new Option(value, value));
@@ -73,12 +73,28 @@ function show() {
 }
 select.onchange = show;
 async function refresh() {
-  rows = await request("admin/exercises");
+  const [saved, templates] = await Promise.all([
+    request("admin/exercises"),
+    request("admin/templates"),
+  ]);
+  const ids = new Set(saved.map((row) => row.metadata.id));
+  rows = [
+    ...saved,
+    ...templates
+      .filter((move) => !ids.has(move.id))
+      .map((metadata) => ({ metadata, version: 0 })),
+  ];
   select.replaceChildren(new Option("New move", ""));
   rows.forEach(({ version, metadata: e }) =>
     select.add(
       new Option(
-        (e.published ? "Live" : "Draft") + " · " + e.title + " · v" + version,
+        version === 0
+          ? "Template · " + e.title
+          : (e.published ? "Live" : "Draft") +
+              " · " +
+              e.title +
+              " · v" +
+              version,
         e.id,
       ),
     ),

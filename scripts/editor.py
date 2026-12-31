@@ -33,6 +33,11 @@ with sync_playwright() as runner:
     page.get_by_text("Publish reviewed version").click()
     page.get_by_text("Saved version 2").wait_for()
     assert page.request.get(url+'/v1/exercises').json()[0]['id']=='test-id'
+    page.locator("#moves").select_option("plus-cable-shrug")
+    assert page.locator('select[name="equipment"]').input_value() == "machine"
+    page.get_by_text("Save draft").click()
+    page.locator('#moves option[value="plus-cable-shrug"]').filter(has_text="Draft").wait_for(state="attached")
+    assert len(page.request.get(url+'/v1/exercises').json())==1
     page.get_by_text('Sign out').click()
     page.get_by_text("Sign in",exact=True).wait_for()
     browser.close()
