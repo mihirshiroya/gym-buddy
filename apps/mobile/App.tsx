@@ -279,6 +279,7 @@ export default function App({
     }
   }
   const [previous, rememberScreen] = useState<string[]>([]);
+  const [libraryQuery, filterMoves] = useState("");
   function go(next: string) {
     run(false);
     if (screen === next) return;
@@ -301,6 +302,7 @@ export default function App({
     rememberScreen((path) =>
       tabs.includes(next) ? [] : [...path.slice(-12), screen],
     );
+    if (next !== "Library") filterMoves("");
     display(next);
   }
   function back() {
@@ -769,6 +771,10 @@ export default function App({
                 <>
                   {" "}
                   <BodyActivity
+                    browse={(muscle) => {
+                      filterMoves(muscle);
+                      go("Library");
+                    }}
                     logs={logs}
                     go={go}
                     dates={Array.from({ length: 30 }, (_, i) =>
@@ -953,6 +959,7 @@ export default function App({
                 />
               ) : screen === "Library" ? (
                 <Library
+                  initialQuery={libraryQuery}
                   catalogue={catalogue}
                   eligible={
                     resume || !moves.length

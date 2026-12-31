@@ -1,3 +1,4 @@
+import { muscleNames, muscleKeywords } from "../../packages/engine/activity";
 import { Buddy } from "./Buddy";
 import { Dumbbell } from "lucide-react-native";
 import { Action, ui, Tile } from "./ui";
@@ -8,22 +9,24 @@ import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({
   catalogue,
+  initialQuery = "",
   select,
   eligible,
 }: {
   catalogue: Exercise[];
+  initialQuery?: string;
   eligible?: Exercise[];
   select?: (move: Exercise) => void;
 }) {
   const [selected, preview] = useState<Exercise>();
-  const [query, search] = useState(""),
+  const [query, search] = useState(initialQuery),
     [seated, toggle] = useState(false);
   const results = catalogue.filter(
     (e) =>
       valid(e) &&
       e.published &&
       (!seated || e.seated) &&
-      [e.title, e.region, e.equipment, e.pattern]
+      [e.title, e.region, e.equipment, e.pattern, muscleKeywords(e.title)]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -32,6 +35,9 @@ export function Library({
     return (
       <>
         <Text style={ui.title}>{selected.title}</Text>
+        <Text style={ui.label}>
+          {muscleNames(selected.title).join(" · ") || selected.region}
+        </Text>
         <Buddy
           name={selected.title}
           equipment={selected.equipment}
@@ -52,7 +58,7 @@ export function Library({
         style={{
           backgroundColor: c.surface,
           padding: 16,
-          borderRadius: 16,
+          borderRadius: 8,
           fontSize: 16,
         }}
         accessibilityLabel="Search moves"
@@ -65,8 +71,8 @@ export function Library({
         accessibilityState={{ checked: seated }}
         onPress={() => toggle(!seated)}
         style={{
-          backgroundColor: seated ? c.shade : c.shade,
-          borderRadius: 15,
+          backgroundColor: seated ? c.shade : c.surface,
+          borderRadius: 8,
           padding: 14,
         }}
       >
@@ -78,7 +84,9 @@ export function Library({
           key={e.id}
           icon={Dumbbell}
           label={e.title}
-          sub={e.region + " · " + e.equipment}
+          sub={
+            (muscleNames(e.title).join(" · ") || e.region) + " · " + e.equipment
+          }
           onPress={() => preview(e)}
         />
       ))}

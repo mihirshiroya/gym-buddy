@@ -1,29 +1,29 @@
 import React, { useState } from "react";
 import { View, Pressable, useWindowDimensions } from "react-native";
 import Body, { type Slug } from "react-native-body-highlighter";
-import { activity, type ActivityLog } from "../../packages/engine/activity";
+import {
+  muscleName as label,
+  activity,
+  type ActivityLog,
+} from "../../packages/engine/activity";
 import { Text } from "./Type";
 import { palette as c } from "./theme";
 import { ui, Action } from "./ui";
 
-const names: Record<string, string> = {
-  gluteal: "Glutes",
-  hamstring: "Hamstrings",
-  quadriceps: "Quads",
-  deltoids: "Shoulders",
-  tibialis: "Shins",
-  "upper-back": "Upper back",
-  abs: "Core",
-};
-const label = (key: string) =>
-  names[key] ?? key[0].toUpperCase() + key.slice(1);
+// The SVG assets carry their own dark fills. Explicit entries clear them.
+const regions: Slug[] =
+  "abs adductors ankles biceps calves chest deltoids feet forearm gluteal hair hamstring hands head knees lower-back neck obliques quadriceps tibialis trapezius triceps upper-back".split(
+    " ",
+  ) as Slug[];
 const colors = ["#C9DFF5", "#88BFF2", "#428FE0"];
 export function Activity({
   logs,
+  browse,
   dates,
   go,
 }: {
   logs: ActivityLog[];
+  browse: (muscle: string) => void;
   dates: string[];
   go: (s: string) => void;
 }) {
@@ -38,6 +38,9 @@ export function Activity({
     intensity: share >= 0.2 ? 3 : share >= 0.1 ? 2 : 1,
     color: selected ? (focus === slug ? "#1163B7" : "#C9DFF5") : undefined,
   }));
+  const diagram = regions.map(
+    (slug) => data.find((g) => g.slug === slug) ?? { slug, color: "#E4E7EC" },
+  );
   const sessions = logs.filter((l) => l.outcome !== "skipped");
   const count = new Set(sessions.map((l) => l.date)).size;
   const moves = new Set(
@@ -138,9 +141,9 @@ export function Activity({
                 <Body
                   key={side}
                   side={side}
-                  data={data}
+                  data={diagram}
                   colors={colors}
-                  scale={Math.min(0.81, (width - 64) / 400)}
+                  scale={Math.min(0.85, (width - 64) / 400)}
                   defaultFill="#E4E7EC"
                   border="none"
                   defaultStroke="#FFFFFF"
@@ -203,6 +206,11 @@ export function Activity({
                         </Text>
                       </View>
                     ))}
+                    <Action
+                      light
+                      label="Explore related moves"
+                      onPress={() => browse(label(focus))}
+                    />
                   </View>
                 )}
                 <Text style={ui.small}>

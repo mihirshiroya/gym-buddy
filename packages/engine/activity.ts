@@ -74,3 +74,21 @@ export function activity(logs: ActivityLog[], dates: string[]) {
     })).sort((a, b) => b.share - a.share),
   };
 }
+
+const names: Record<string, string> = {
+  gluteal: "Glutes",
+  hamstring: "Hamstrings",
+  quadriceps: "Quads",
+  deltoids: "Shoulders",
+  tibialis: "Shins",
+  "upper-back": "Upper back",
+  abs: "Core",
+};
+export const muscleName = (key: string) =>
+  names[key] ?? key[0].toUpperCase() + key.slice(1);
+export function muscleNames(title: string) {
+  return (targets.get(title) ?? []).map(muscleName);
+}
+export function muscleKeywords(title: string) {
+  return [...(targets.get(title) ?? []), ...muscleNames(title)].join(" ");
+}

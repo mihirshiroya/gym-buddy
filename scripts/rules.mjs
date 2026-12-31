@@ -368,7 +368,7 @@ test("Light theme text and controls maintain WCAG AA contrast", () => {
   readable("text", "danger");
 });
 
-import { activity } from "../packages/engine/activity.ts";
+import { activity, muscleKeywords } from "../packages/engine/activity.ts";
 test("activity covers the catalogue and counts each set once", () => {
   const log = { date: "today", sets: samples.map((e) => ({ move: e.title })) };
   const all = activity([log], ["today"]);
@@ -396,4 +396,10 @@ test("activity covers the catalogue and counts each set once", () => {
     2 + samples.filter((e) => e.pattern !== "rest").length,
   );
   assert.deepEqual(activity([], []).groups, []);
+});
+test("library indexes anatomical and everyday muscle names", () => {
+  const squat = muscleKeywords("Bodyweight squat").toLowerCase();
+  for (const term of ["glutes", "quads", "gluteal", "quadriceps"])
+    assert.ok(squat.includes(term));
+  assert.equal(muscleKeywords("unknown"), "");
 });
