@@ -1,4 +1,4 @@
-import { machines } from "../contracts/catalogue.ts";
+import { expanded, machines } from "../contracts/catalogue.ts";
 // World coordinates in centimetre-like units. Y points up, Z faces the camera.
 export type Point = [number, number, number];
 export const patterns: Record<string, string> = {
@@ -34,6 +34,7 @@ export const patterns: Record<string, string> = {
   "Overhead reach": "reach",
   "Standing leg curl": "legcurl",
 };
+for (const [name, motion] of expanded) patterns[name] = motion;
 for (const [name, motion] of machines) patterns[name] = motion;
 export function evolution(
   logs: {
@@ -58,26 +59,164 @@ export function evolution(
   const level = thresholds.filter((n) => xp >= n).length - 1;
   return { xp, level, next: thresholds[level + 1], days: daily.size };
 }
+const matMoves = new Set([
+  "bridge",
+  "bridgeMarch",
+  "bridgeCalf",
+  "bridgeBand",
+  "slide",
+  "deadbug",
+  "toetap",
+  "leglower",
+  "reverseCrunch",
+  "pushup",
+  "kneepush",
+  "climber",
+  "planklift",
+  "floorPress",
+  "floorFly",
+]);
+export const onMat = (kind: string) => matMoves.has(kind);
+
+function matPose(kind: string, phase: number) {
+  const wave = Math.sin(phase * 2 * Math.PI),
+    a = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
+  const prone = ["pushup", "kneepush", "climber", "planklift"].includes(kind);
+  const lift =
+    kind === "bridgeMarch" || kind === "bridgeCalf"
+      ? 1
+      : kind.startsWith("bridge")
+        ? a
+        : 0;
+  const press = kind === "pushup" || kind === "kneepush";
+  const height = press ? 56 - 34 * a : 56;
+  const hips = prone
+    ? kind === "kneepush"
+      ? 8 + (height - 8) * 0.45
+      : 8 + (height - 8) * 0.63
+    : 12 + lift * 26 + (kind === "reverseCrunch" ? a * 9 : 0);
+  const root: Point = [0, hips, 0];
+  const chest: Point = [
+    0,
+    prone ? height : 13,
+    -Math.sqrt(50 ** 2 - (hips - (prone ? height : 13)) ** 2),
+  ];
+  const head: Point = [0, prone ? height + 4 : 15, chest[2] - 24];
+  const limbs = ([-1, 1] as const).map((s) => {
+    const t = Math.max(0, s * wave),
+      other = Math.max(0, -s * wave);
+    const hip: Point = [10 * s, hips, 0];
+    const knee: Point = [
+      s * 12,
+      prone ? (kind === "kneepush" ? 7 : 7 + (hips - 7) / 2) : 47,
+      prone ? 39 : 22,
+    ];
+    const ankle: Point = [s * 12, prone ? 14 : 7, prone ? 78 : 45];
+    if (prone) {
+      if (kind === "kneepush") ankle[1] = 29;
+      if (kind === "planklift") {
+        ankle[1] += t * 27;
+        knee[1] += t * 13;
+      }
+      if (kind === "climber") {
+        knee[2] -= t * 62;
+        knee[1] -= t * 15;
+        ankle[2] -= t * 62;
+        ankle[1] += t * 6;
+      }
+    } else if (
+      ["deadbug", "toetap", "leglower", "reverseCrunch"].includes(kind)
+    ) {
+      const angle = kind === "reverseCrunch" ? -0.52 * a : 1.03 * t;
+      knee[1] = hips + 41 * Math.cos(angle);
+      knee[2] = 41 * Math.sin(angle);
+      const shin =
+        kind === "leglower"
+          ? angle + 0.15
+          : kind === "deadbug"
+            ? Math.PI / 2 - 0.42 * t
+            : kind === "reverseCrunch"
+              ? Math.PI / 2 + angle
+              : Math.PI / 2 + angle;
+      ankle[1] = knee[1] + 41 * Math.cos(shin);
+      ankle[2] = knee[2] + 41 * Math.sin(shin);
+    } else {
+      if (kind === "slide") ankle[2] += 35 * t;
+      if (kind === "bridgeMarch") ankle[1] += 15 * t;
+      if (kind === "bridgeCalf") ankle[1] += 7 * a;
+      const dy = ankle[1] - hips,
+        dz = ankle[2],
+        d = Math.hypot(dy, dz),
+        h = Math.sqrt(Math.max(0, 41 ** 2 - (d * d) / 4));
+      knee[1] = hips + dy / 2 + (dz * h) / d;
+      knee[2] = dz / 2 - (dy * h) / d;
+    }
+    const toe: Point = [
+      s * 12,
+      prone ? ankle[1] - 10 : Math.max(4, ankle[1] - 4),
+      ankle[2] + 11,
+    ];
+    const shoulder: Point = [s * 18, chest[1], chest[2]];
+    const elbow: Point = [s * 22, 9, chest[2] + 27],
+      hand: Point = [s * 24, 7, chest[2] + 52];
+    if (prone) {
+      hand[1] = 5;
+      hand[2] = -48;
+      elbow[1] = (5 + height) / 2;
+      elbow[2] =
+        (chest[2] - 48) / 2 +
+        Math.sqrt(Math.max(0, 26 ** 2 - ((height - 5) / 2) ** 2));
+    } else if (kind === "floorPress") {
+      elbow[0] = s * (43 - 22 * a);
+      elbow[1] = 10 + 28 * a;
+      elbow[2] = chest[2] + 6;
+      hand[0] = elbow[0];
+      hand[1] = elbow[1] + 26;
+      hand[2] = elbow[2];
+    } else if (kind === "deadbug" || kind === "floorFly") {
+      const fly = kind === "floorFly",
+        angle = fly ? 1.42 * a : 1.35 * other;
+      for (const [part, len] of [
+        [elbow, 27],
+        [hand, 52],
+      ] as const) {
+        part[1] = 13 + len * Math.cos(angle);
+        part[2] = chest[2] - (fly ? 0 : len * Math.sin(angle));
+        part[0] = s * (18 + (fly ? len * Math.sin(angle) : 0));
+      }
+    }
+    return { ankle, knee, toe, shoulder, elbow, hand, hip };
+  });
+  return { limbs, head, chest, root, chair: false };
+}
+
 export function pose(
   kind: string,
   phase: number,
   level: number,
   seated = false,
 ) {
+  if (onMat(kind)) return matPose(kind, phase);
   const smith = kind === "smith";
   if (smith) kind = "squat";
   const tau = phase * 2 * Math.PI,
     wave = Math.sin(tau),
     a = (1 - Math.cos(tau)) / 2;
   const chair = seated || ["tap", "ankle", "extend", "chair"].includes(kind);
-  const squat = kind === "squat" ? a : 0,
+  const squat = ["squat", "wide"].includes(kind)
+      ? a
+      : kind === "mini"
+        ? a * 0.42
+        : kind === "squatCalf"
+          ? Math.max(0, wave)
+          : 0,
     hip = kind === "hinge" ? a : 0;
-  const lean = ["row", "fly", "kick"].includes(kind)
+  const lean = ["row", "fly", "kick", "altRow"].includes(kind)
     ? 0.84
     : hip * 0.95 + squat * 0.42 + (kind === "wall" ? 0.16 + 0.18 * a : 0);
-  const y = chair
-    ? 48
-    : 89 - squat * 26 - hip * 6 + (kind === "calf" ? a * 7 : 0);
+  const heel =
+    kind === "calf" ? a : kind === "squatCalf" ? Math.max(0, -wave) : 0;
+  const y = chair ? 48 : 89 - squat * 26 - hip * 6 + heel * 7;
   const z = chair ? -32 : -squat * 22 - hip * 16;
   const chest: Point = [0, y + 50 * Math.cos(lean), z + 50 * Math.sin(lean)];
   const head: Point = [
@@ -85,13 +224,24 @@ export function pose(
     chest[1] + 25 * Math.cos(lean * 0.6),
     chest[2] + 25 * Math.sin(lean * 0.6),
   ];
+  if (kind === "bend") {
+    chest[0] = wave * 15;
+    head[0] = wave * 22;
+  }
   const limbs = ([-1, 1] as const).map((s) => {
     const lift = Math.max(0, s * wave),
-      march = ["march", "chair"].includes(kind) ? lift : 0;
-    const footX = s * (12 + (kind === "side" ? lift * 22 : 0));
+      march = ["march", "chair", "carry"].includes(kind) ? lift : 0;
+    const footX =
+      s *
+      (12 +
+        (["side", "jack"].includes(kind)
+          ? lift * 22
+          : kind === "wide"
+            ? 12
+            : 0));
     const ankle: Point = [
       footX,
-      7 + (kind === "calf" ? 7 * a : 0) + march * 22,
+      7 + (kind === "calfSeat" ? a * 7 : heel * 7) + march * 22,
       chair ? 8 : 0,
     ];
     const knee: Point = [
@@ -108,11 +258,26 @@ export function pose(
       knee[1] = (y + ankle[1]) / 2 - (dz * h) / dist;
       knee[2] = (z + ankle[2]) / 2 + (dy * h) / dist;
     }
+    if (kind === "wide") knee[0] = s * 22;
+    if (kind === "abduction") {
+      ankle[0] += s * lift * 27;
+      knee[0] += s * lift * 14;
+      ankle[1] += 6 * lift;
+    }
+    if (kind === "extension") {
+      ankle[2] -= lift * 29;
+      knee[2] -= lift * 14;
+      ankle[1] += 7 * lift;
+    }
+    if (kind === "altLeg") {
+      ankle[1] = 48 - 41 * Math.cos(lift * 1.35);
+      ankle[2] = knee[2] - 41 * Math.sin(lift * 1.35);
+    }
     if (kind === "legcurl" && s === 1) {
       ankle[1] = 48 - 41 * Math.cos(a * 1.45);
       ankle[2] = knee[2] - 41 * Math.sin(a * 1.45);
     }
-    if (["tap", "extend", "ankle"].includes(kind) && s === 1) {
+    if (["tap", "extend", "ankle", "singleExt"].includes(kind) && s === 1) {
       const angle =
         kind === "ankle" ? 0.85 : kind === "tap" ? a * 0.45 : a * 1.35;
       ankle[1] = 48 - 41 * Math.cos(angle);
@@ -154,15 +319,53 @@ export function pose(
       toe[1] = ankle[1] + 13 * Math.sin(angle);
       toe[2] = ankle[2] + 13 * Math.cos(angle);
     }
+    if (kind === "toeRaise") toe[1] += a * 8;
+    if (kind === "calfSeat" || kind === "squatCalf") toe[1] = 4;
     const shoulder: Point = [
-      s * (16 + level * 1.25),
-      chest[1] + (kind === "roll" ? wave * 4 : 0),
+      chest[0] + s * (16 + level * 1.25),
+      chest[1] +
+        (kind === "roll"
+          ? wave * 4
+          : kind === "shrug"
+            ? a * 6
+            : kind === "bend"
+              ? -s * wave * 5
+              : 0),
       chest[2] + (kind === "roll" ? 4 * Math.cos(tau) : 0),
     ];
     let upper = 0.05,
       lower = 0.15,
       side = 0.09;
     switch (kind) {
+      case "altCurl":
+        lower = 0.12 + 2.25 * lift;
+        break;
+      case "altFront":
+        upper = lower = 0.1 + 1.42 * lift;
+        break;
+      case "altRow":
+        upper = -1.48 * lift;
+        lower = 0.05;
+        break;
+      case "straightpull":
+        upper = lower = 1.51 - 1.27 * a;
+        break;
+      case "squeeze":
+        upper = 0.35 - 0.94 * a;
+        lower = 1.57;
+        break;
+      case "jack":
+        side = 0.08 + 1.44 * Math.abs(wave);
+        upper = lower = 0;
+        break;
+      case "scaption":
+        side = 0.05 + 0.72 * a;
+        upper = lower = 1.5 * a;
+        break;
+      case "circles":
+        side = 1.35 + 0.17 * wave;
+        upper = lower = Math.cos(tau);
+        break;
       case "pushdown":
         lower = 1.75 - 1.52 * a;
         break;
@@ -223,6 +426,9 @@ export function pose(
         upper = -s * wave * 0.68;
         lower = 1.3 - s * wave * 0.6;
         break;
+      case "wide":
+      case "mini":
+      case "squatCalf":
       case "squat":
         upper = 0.6;
         lower = 2.65;
@@ -250,7 +456,17 @@ export function pose(
       elbow,
       26,
       lower,
-      ["pec", "reversepec", "lateral", "fly", "pull", "circle"].includes(kind)
+      [
+        "jack",
+        "circles",
+        "scaption",
+        "pec",
+        "reversepec",
+        "lateral",
+        "fly",
+        "pull",
+        "circle",
+      ].includes(kind)
         ? side
         : 0,
     );

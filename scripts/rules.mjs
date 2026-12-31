@@ -420,7 +420,7 @@ test("machine routines require explicit equipment and loop smoothly", () => {
     ),
   );
   const machines = samples.filter((e) => e.equipment === "machine");
-  assert.equal(machines.length, 16);
+  assert.equal(machines.length, 22);
   for (const move of machines) {
     const frame = (t) =>
       pose(patterns[move.title], t, 2, move.seated).limbs.flatMap((l) =>
@@ -436,6 +436,30 @@ test("machine routines require explicit equipment and loop smoothly", () => {
     assert.ok(
       start.every((v, i) => Math.abs(v - end[i]) < 0.001),
       move.title,
+    );
+  }
+});
+
+test("catalogue has distinct identities and continuous animated guides", () => {
+  for (const key of ["id", "title"])
+    assert.equal(new Set(samples.map((e) => e[key])).size, samples.length);
+  assert.equal(samples.filter((e) => e.pattern !== "rest").length, 106);
+  for (const e of samples) {
+    const frame = (t) =>
+      pose(patterns[e.title], t, 2, e.seated).limbs.flatMap((l) =>
+        Object.values(l).flat(),
+      );
+    const start = frame(0),
+      end = frame(1);
+    assert.ok(
+      start.every((x, i) => Math.abs(x - end[i]) < 0.001),
+      e.title,
+    );
+    assert.ok(
+      [0.25, 0.5, 0.75].some((t) =>
+        frame(t).some((v, i) => Math.abs(v - start[i]) > 1),
+      ),
+      e.title,
     );
   }
 });

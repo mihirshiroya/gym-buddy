@@ -1,5 +1,7 @@
-import {machines} from "./machines.ts";
-export {machines};
+import { expanded } from "./expanded.ts";
+export { expanded };
+import { machines } from "./machines.ts";
+export { machines };
 export type Exercise = {
   id: string;
   title: string;
@@ -277,7 +279,7 @@ const examples: [string, string, string, string, boolean, string][] = [
 ];
 export const samples: Exercise[] = examples.map(
   ([title, cue, region, pattern, seated, equipment], i) => ({
-    id: i < 9 ? String(i+1) : "gym-"+(i+1),
+    id: i < 9 ? String(i + 1) : "gym-" + (i + 1),
     title,
     cue,
     caption: cue,
@@ -292,6 +294,42 @@ export const samples: Exercise[] = examples.map(
   }),
 );
 
-for (const [title, motion,region,seated,,cue] of machines) samples.push({
- id:"machine-"+motion,title,region,seated,cue,caption:cue,licence:"Original development text",equipment:"machine",pattern:"strength",impact:"low",published:true,regression:"Start with the lowest resistance and ask a trainer to check the setup."
-});
+for (const [title, motion, region, seated, , cue] of machines)
+  samples.push({
+    id: "machine-" + motion,
+    title,
+    region,
+    seated,
+    cue,
+    caption: cue,
+    licence: "Original development text",
+    equipment: "machine",
+    pattern: "strength",
+    impact: "low",
+    published: true,
+    regression:
+      "Start with the lowest resistance and ask a trainer to check the setup.",
+  });
+
+for (const [title, , equipment, region, pattern, seated, , cue] of expanded)
+  samples.push({
+    id: "plus-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    title,
+    region,
+    seated,
+    cue,
+    caption: cue,
+    licence: "Original development text",
+    equipment,
+    pattern,
+    impact: "low",
+    published: true,
+    regression:
+      equipment === "band"
+        ? "Check the band for wear and use lighter tension or practise without it."
+        : equipment === "machine"
+          ? "Use the lowest resistance and ask a trainer to check your setup."
+          : equipment === "weights"
+            ? "Rehearse the movement without weights before adding light resistance."
+            : "Shorten the range, take breaks or stop if uncomfortable.",
+  });

@@ -10,7 +10,7 @@ import Svg, {
   LinearGradient,
   Stop,
 } from "react-native-svg";
-import { pose, patterns, type Point } from "../../packages/engine/rig";
+import { onMat, pose, patterns, type Point } from "../../packages/engine/rig";
 import { muscleTargets } from "../../packages/engine/activity";
 
 type XY = [number, number];
@@ -41,10 +41,12 @@ export function Anatomy({
   const active = (...areas: string[]) => areas.some((x) => targets.includes(x));
   const yaw = Math.cos(angle),
     depth = Math.sin(angle);
-  const zoom = chair ? 1.14 : 1;
+  const mat = onMat(kind);
+  const zoom = mat ? 1.06 : chair ? 1.14 : 1;
+  const floor = mat ? 170 : 218;
   const p = ([x, y, z]: Point): XY => [
     150 + (x * yaw + z * depth) * zoom,
-    218 - (y - 0.075 * (z * yaw - x * depth)) * zoom,
+    floor - (y - 0.075 * (z * yaw - x * depth)) * zoom,
   ];
   const back = yaw < 0;
   const [left, right] = limbs;
@@ -142,7 +144,7 @@ export function Anatomy({
               " " +
               y +
               ") rotate(" +
-              (name === "Hammer curl" ? 90 : 0) +
+              (name.toLowerCase().includes("hammer curl") ? 90 : 0) +
               ")"
             }
           >
@@ -189,7 +191,7 @@ export function Anatomy({
               />
               <Path
                 d="M7 40 L16 32 Q11 64 13 74 L7 80Z"
-                fill={active("upper-back") ? blue : "#B4C2D3"}
+                fill={active("upper-back", "obliques") ? blue : "#B4C2D3"}
               />
               {[38, 52, 66].map((y) => (
                 <Rect
@@ -228,10 +230,19 @@ export function Anatomy({
     </G>
   );
   const a = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
-  const frontTower = ["curl", "front", "pushdown", "cablerow"].includes(kind);
+  const frontTower = [
+    "curl",
+    "front",
+    "pushdown",
+    "cablerow",
+    "shrug",
+    "hinge",
+    "straightpull",
+  ].includes(kind);
   const tower = frontTower ? 65 : chair ? -65 : -42;
   const tall = chair ? 168 : 210;
-  const high = kind === "pushdown" || kind === "pulldown";
+  const high =
+    kind === "straightpull" || kind === "pushdown" || kind === "pulldown";
   const bar: Point = [0, left.hand[1], left.hand[2]];
   const pivot: Point = [
     0,
@@ -239,7 +250,7 @@ export function Anatomy({
     tower,
   ];
   const fly = kind === "pec" || kind === "reversepec";
-  const foot = left.ankle;
+  const foot = kind === "singleExt" ? right.ankle : left.ankle;
   const gear = (
     <G>
       {chair && (
@@ -252,7 +263,9 @@ export function Anatomy({
       )}
       {kind === "wall" && rail([0, 0, 64], [0, 181, 64], 6, light)}
       {equipment === "band" &&
-        (kind === "curl" ? (
+        (kind === "bridgeBand" || kind === "abduction" ? (
+          rail(left.knee, right.knee, 4, blue)
+        ) : kind !== "pull" ? (
           <>
             {rail(left.hand, left.ankle, 2, blue)}
             {rail(right.hand, right.ankle, 2, blue)}
@@ -336,7 +349,9 @@ export function Anatomy({
                     )}
                   </>
                 )}
-                {(kind === "machinecurl" || kind === "legextension") && (
+                {(kind === "singleExt" ||
+                  kind === "machinecurl" ||
+                  kind === "legextension") && (
                   <>
                     {rail([s * 19, 4, 8], [s * 19, 48, 8])}
                     {dot([s * 19, 48, 8], 5, pad)}
@@ -403,8 +418,14 @@ export function Anatomy({
           </LinearGradient>
         ))}
       </Defs>
-      <Ellipse cx={150} cy={220} rx={95} ry={11} fill="#EAF0F6" />
-      <Ellipse cx={150} cy={220} rx={52} ry={6} fill="#DDE6F0" />
+      <Ellipse
+        cx={150}
+        cy={floor + 2}
+        rx={mat ? 125 : 95}
+        ry={11}
+        fill="#EAF0F6"
+      />
+      <Ellipse cx={150} cy={floor + 2} rx={52} ry={6} fill="#DDE6F0" />
       {gear}
       {arm(far)}
       {leg(far)}

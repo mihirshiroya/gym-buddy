@@ -11,7 +11,7 @@ import { Text } from "./Type";
 import { ui } from "./ui";
 import { palette as c } from "./theme";
 import { Anatomy } from "./Anatomy";
-import { patterns } from "../../packages/engine/rig";
+import { onMat, patterns } from "../../packages/engine/rig";
 import { muscleNames } from "../../packages/engine/activity";
 
 export function MotionGuide({
@@ -26,6 +26,12 @@ export function MotionGuide({
   const kind = patterns[name],
     targets = muscleNames(name);
   const frontal = [
+    "abduction",
+    "jack",
+    "circles",
+    "bend",
+    "scaption",
+    "wide",
     "abduct",
     "adduct",
     "lateral",
@@ -36,9 +42,11 @@ export function MotionGuide({
     "palm",
     "circle",
   ].includes(kind);
-  const views = frontal
-    ? [0.16, 1.04, Math.PI - 0.22]
-    : [0.99, 0.12, Math.PI - 0.67];
+  const views = onMat(kind)
+    ? [1.28, 0.58, 2.24]
+    : frontal
+      ? [0.16, 1.04, Math.PI - 0.22]
+      : [0.99, 0.12, Math.PI - 0.67];
   const [camera, rotate] = useState(0),
     [slow, speed] = useState(false),
     [playing, play] = useState(false);
@@ -101,7 +109,9 @@ export function MotionGuide({
         </Text>
         <Text style={ui.small}>
           {
-            ["Three-quarter", "Front", "Back"][
+            (onMat(kind)
+              ? ["Side", "Oblique", "Reverse"]
+              : ["Three-quarter", "Front", "Back"])[
               camera === 2 ? 2 : frontal ? 1 - camera : camera
             ]
           }
