@@ -1,11 +1,11 @@
 import { Intro } from "./ui";
 import { muscleNames, muscleKeywords } from "../../packages/engine/activity";
-import { Buddy } from "./Buddy";
+import { MotionGuide } from "./MotionGuide";
 import { Dumbbell } from "lucide-react-native";
 import { Action, ui, Tile } from "./ui";
 import React, { useState } from "react";
 import { Text, TextInput } from "./Type";
-import { Pressable } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 import { type Exercise, valid } from "../../packages/contracts/catalogue";
 import { palette as c } from "./theme";
 export function Library({
@@ -22,10 +22,12 @@ export function Library({
   const [selected, preview] = useState<Exercise>();
   const [query, search] = useState(initialQuery),
     [seated, toggle] = useState(false);
+  const [filter, setFilter] = useState("");
   const results = catalogue.filter(
     (e) =>
       valid(e) &&
       e.published &&
+      (!filter || filter === e.equipment) &&
       (!seated || e.seated) &&
       [e.title, e.region, e.equipment, e.pattern, muscleKeywords(e.title)]
         .join(" ")
@@ -35,11 +37,15 @@ export function Library({
   if (selected)
     return (
       <>
-        <Intro section={selected.pattern} title={selected.title} />
-        <Text style={ui.label}>
-          {muscleNames(selected.title).join(" · ") || selected.region}
-        </Text>
-        <Buddy
+        <Intro
+          section={
+            selected.pattern +
+            " · " +
+            (selected.equipment === "none" ? "Bodyweight" : selected.equipment)
+          }
+          title={selected.title}
+        />
+        <MotionGuide
           name={selected.title}
           equipment={selected.equipment}
           seated={selected.seated}
@@ -67,6 +73,40 @@ export function Library({
         value={query}
         onChangeText={search}
       />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 6 }}
+      >
+        {[
+          ["", "All"],
+          ["machine", "Machines"],
+          ["weights", "Weights"],
+          ["band", "Bands"],
+          ["none", "Bodyweight"],
+        ].map(([id, label]) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: filter === id }}
+            style={{
+              backgroundColor: id === filter ? c.slate : c.surface,
+              borderRadius: 22,
+              padding: 13,
+            }}
+            onPress={() => setFilter(id)}
+          >
+            <Text
+              style={{
+                fontSize: 13,
+                color: id === filter ? c.surface : c.text,
+              }}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: seated }}

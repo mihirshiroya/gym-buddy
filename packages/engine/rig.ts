@@ -64,7 +64,8 @@ export function pose(
   level: number,
   seated = false,
 ) {
-  if (kind === "smith") kind = "squat";
+  const smith = kind === "smith";
+  if (smith) kind = "squat";
   const tau = phase * 2 * Math.PI,
     wave = Math.sin(tau),
     a = (1 - Math.cos(tau)) / 2;
@@ -270,7 +271,31 @@ export function pose(
       hand[1] = chest[1] - 8;
       hand[2] = chest[2] + 26;
     }
-    if (kind === "wall") hand[2] = 61;
+    if (smith) {
+      hand[0] = s * 33;
+      hand[1] = chest[1] + 4;
+      hand[2] = 0;
+      elbow[0] = s * 31;
+      elbow[1] = chest[1] - 20;
+      elbow[2] = -10;
+    }
+    if (kind === "circle") {
+      elbow[1] = chest[1] - 22;
+      elbow[2] = chest[2] + 14;
+      hand[0] = s * (20 + 3 * wave);
+      hand[1] = elbow[1] + 4 + 3 * Math.cos(tau);
+      hand[2] = elbow[2] + 25;
+    }
+    if (kind === "wall") {
+      hand[2] = 61;
+      hand[1] = 136;
+      const dz = 61 - shoulder[2],
+        dy = 136 - shoulder[1],
+        d = Math.hypot(dz, dy);
+      const h = Math.sqrt(Math.max(0, 26.8 ** 2 - (d / 2) ** 2));
+      elbow[1] = shoulder[1] + dy / 2 - (h * dz) / d;
+      elbow[2] = shoulder[2] + dz / 2 + (h * dy) / d;
+    }
     return {
       ankle,
       knee,

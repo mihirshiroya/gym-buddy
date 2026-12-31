@@ -2,7 +2,7 @@ import { Intro } from "./ui";
 import { Group } from "./ui";
 import { Activity as BodyActivity } from "./Activity";
 import { Adapt } from "./Adapt";
-import { Buddy } from "./Buddy";
+import { MotionGuide } from "./MotionGuide";
 import { evolution } from "../../packages/engine/rig";
 import { api as sendUsage } from "./cloud";
 import { nextTarget } from "../../packages/engine/recovery";
@@ -820,7 +820,7 @@ export default function App({
                         {buddy.xp} XP
                       </Text>
                       <Text style={ui.small}>
-                        Buddy · Level {buddy.level + 1}
+                        Training · Level {buddy.level + 1}
                       </Text>
                     </View>
                   </View>
@@ -864,23 +864,17 @@ export default function App({
                   {loggedCount} {loggedCount === 1 ? "session" : "sessions"}
                 </Text>
               </View>
-              {["Progress", "Complete"].includes(screen) && (
-                <View style={ui.box}>
-                  <Text style={ui.head}>
-                    Meet Buddy · Level {buddy.level + 1}
-                  </Text>
-                  <Buddy level={buddy.level} />
-                  <Text style={ui.label}>
-                    {buddy.xp} XP ·{" "}
-                    {buddy.next
-                      ? buddy.next - buddy.xp + " to next level"
-                      : "Top level"}
-                  </Text>
-                  <Text style={ui.small}>
-                    10 XP per active day, plus 2 for each different move logged,
-                    up to five. Rest days keep your progress.
-                  </Text>
-                </View>
+              {screen === "Complete" && (
+                <BodyActivity
+                  logs={logs.slice(0, 1)}
+                  dates={[logs[0]?.date ?? date(today)]}
+                  sessionOnly
+                  browse={(muscle) => {
+                    filterMoves(muscle);
+                    go("Library");
+                  }}
+                  go={go}
+                />
               )}
               {screen !== "Complete" &&
                 (!logs.length ? (
@@ -1084,12 +1078,11 @@ export default function App({
                     title={move.title}
                     detail={move.cue}
                   />
-                  <Buddy
+                  <MotionGuide
                     key={move.id}
                     name={move.title}
                     seated={move.seated}
                     equipment={move.equipment}
-                    level={buddy.level}
                   />
                   {screen === "Details" && (
                     <>

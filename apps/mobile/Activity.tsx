@@ -18,11 +18,13 @@ const regions: Slug[] =
 const colors = ["#C9DFF5", "#88BFF2", "#428FE0"];
 export function Activity({
   logs,
+  sessionOnly = false,
   browse,
   dates,
   go,
 }: {
   logs: ActivityLog[];
+  sessionOnly?: boolean;
   browse: (muscle: string) => void;
   dates: string[];
   go: (s: string) => void;
@@ -51,40 +53,42 @@ export function Activity({
   }
   return (
     <>
-      <View
-        style={[
-          ui.row,
-          {
-            backgroundColor: c.surface,
-            marginHorizontal: -12,
-            marginTop: -11,
-            paddingHorizontal: 12,
-          },
-        ]}
-      >
-        {["Overview", "Workouts", "Achievements"].map((t) => (
-          <Pressable
-            key={t}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: t === tab }}
-            onPress={() => choose(t)}
-            style={{
-              paddingVertical: 13,
-              borderBottomWidth: 2,
-              borderColor: t === tab ? c.accent : "transparent",
-            }}
-          >
-            <Text
+      {!sessionOnly && (
+        <View
+          style={[
+            ui.row,
+            {
+              backgroundColor: c.surface,
+              marginHorizontal: -12,
+              marginTop: -11,
+              paddingHorizontal: 12,
+            },
+          ]}
+        >
+          {["Overview", "Workouts", "Achievements"].map((t) => (
+            <Pressable
+              key={t}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: t === tab }}
+              onPress={() => choose(t)}
               style={{
-                fontSize: width < 355 ? 13 : 15,
-                color: t === tab ? c.text : c.muted,
+                paddingVertical: 13,
+                borderBottomWidth: 2,
+                borderColor: t === tab ? c.accent : "transparent",
               }}
             >
-              {t}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+              <Text
+                style={{
+                  fontSize: width < 355 ? 13 : 15,
+                  color: t === tab ? c.text : c.muted,
+                }}
+              >
+                {t}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {tab === "Overview" ? (
         <View style={[ui.box, { padding: 0, overflow: "hidden", gap: 0 }]}>
           <Text
@@ -96,46 +100,48 @@ export function Activity({
               fontFamily: "Bold",
             }}
           >
-            Body Activity
+            {sessionOnly ? "Muscles trained" : "Body Activity"}
           </Text>
           <View style={{ padding: 16, gap: 16 }}>
-            <View
-              style={{
-                backgroundColor: c.raised,
-                borderRadius: 30,
-                flexDirection: "row",
-                marginHorizontal: 5,
-              }}
-            >
-              {[30, 7].map((n) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: n === days }}
-                  key={n}
-                  onPress={() => {
-                    setDays(n);
-                    select("");
-                  }}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 14,
-                    borderRadius: 30,
-                    backgroundColor: n === days ? c.slate : "transparent",
-                  }}
-                >
-                  <Text
+            {!sessionOnly && (
+              <View
+                style={{
+                  backgroundColor: c.raised,
+                  borderRadius: 30,
+                  flexDirection: "row",
+                  marginHorizontal: 5,
+                }}
+              >
+                {[30, 7].map((n) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: n === days }}
+                    key={n}
+                    onPress={() => {
+                      setDays(n);
+                      select("");
+                    }}
                     style={{
-                      textAlign: "center",
-                      fontSize: 11,
-                      letterSpacing: 1.2,
-                      color: n === days ? c.surface : c.muted,
+                      flex: 1,
+                      paddingVertical: 14,
+                      borderRadius: 30,
+                      backgroundColor: n === days ? c.slate : "transparent",
                     }}
                   >
-                    LAST {n} DAYS
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+                    <Text
+                      style={{
+                        textAlign: "center",
+                        fontSize: 11,
+                        letterSpacing: 1.2,
+                        color: n === days ? c.surface : c.muted,
+                      }}
+                    >
+                      LAST {n} DAYS
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             <View style={{ flexDirection: "row", justifyContent: "center" }}>
               {(["front", "back"] as const).map((side) => (
                 <Body
@@ -222,7 +228,9 @@ export function Activity({
             ) : (
               <>
                 <Text style={[ui.label, { textAlign: "center" }]}>
-                  No mapped sets in the last {days} days
+                  {sessionOnly
+                    ? "No mapped sets in this session"
+                    : "No mapped sets in the last " + days + " days"}
                 </Text>
                 <Action label="Find a workout" onPress={() => go("Workout")} />
               </>
