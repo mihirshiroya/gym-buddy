@@ -36,11 +36,13 @@ export function generate(p: Profile, list: Exercise[], s: Screen) {
     : [];
   const rank = (e: Exercise) =>
     e.pattern === p.goal
-      ? e.equipment === "weights"
-        ? -2
-        : e.equipment === "band"
-          ? -1
-          : 0
+      ? e.equipment === "machine"
+        ? -3
+        : e.equipment === "weights"
+          ? -2
+          : e.equipment === "band"
+            ? -1
+            : 0
       : e.pattern === "mobility"
         ? 1
         : 2;

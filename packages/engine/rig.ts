@@ -1,3 +1,4 @@
+import { machines } from "../contracts/catalogue.ts";
 // World coordinates in centimetre-like units. Y points up, Z faces the camera.
 export type Point = [number, number, number];
 export const patterns: Record<string, string> = {
@@ -33,6 +34,7 @@ export const patterns: Record<string, string> = {
   "Overhead reach": "reach",
   "Standing leg curl": "legcurl",
 };
+for (const [name, motion] of machines) patterns[name] = motion;
 export function evolution(
   logs: {
     date: string;
@@ -62,6 +64,7 @@ export function pose(
   level: number,
   seated = false,
 ) {
+  if (kind === "smith") kind = "squat";
   const tau = phase * 2 * Math.PI,
     wave = Math.sin(tau),
     a = (1 - Math.cos(tau)) / 2;
@@ -114,6 +117,23 @@ export function pose(
       ankle[1] = 48 - 41 * Math.cos(angle);
       ankle[2] = 8 + 41 * Math.sin(angle);
     }
+    if (kind === "legextension" || kind === "machinecurl") {
+      const angle = 0.1 + 1.34 * (kind === "machinecurl" ? 1 - a : a);
+      ankle[1] = 48 - 41 * Math.cos(angle);
+      ankle[2] = 8 + 41 * Math.sin(angle);
+    }
+    if (kind === "legpress") {
+      const angle = 0.68 - 0.53 * a;
+      knee[1] = 48 + 41 * Math.sin(angle);
+      knee[2] = -32 + 41 * Math.cos(angle);
+      ankle[1] = 48;
+      ankle[2] = -32 + 82 * Math.cos(angle);
+    }
+    if (kind === "abduct" || kind === "adduct") {
+      const angle = 0.03 + 0.68 * (kind === "abduct" ? a : 1 - a);
+      ankle[0] = knee[0] = s * (10 + 40 * Math.sin(angle));
+      ankle[2] = knee[2] = -32 + 40 * Math.cos(angle);
+    }
     const toe: Point = [
       ankle[0] + (kind === "ankle" && s === 1 ? wave * 6 : 0),
       kind === "calf"
@@ -121,6 +141,18 @@ export function pose(
         : ankle[1] - 2 + (kind === "ankle" && s === 1 ? 5 * Math.cos(tau) : 0),
       ankle[2] + 13,
     ];
+    if (
+      kind === "legpress" ||
+      kind === "legextension" ||
+      kind === "machinecurl"
+    ) {
+      const angle =
+        kind === "legpress"
+          ? 1.57
+          : 0.1 + 1.34 * (kind === "machinecurl" ? 1 - a : a);
+      toe[1] = ankle[1] + 13 * Math.sin(angle);
+      toe[2] = ankle[2] + 13 * Math.cos(angle);
+    }
     const shoulder: Point = [
       s * (16 + level * 1.25),
       chest[1] + (kind === "roll" ? wave * 4 : 0),
@@ -130,6 +162,25 @@ export function pose(
       lower = 0.15,
       side = 0.09;
     switch (kind) {
+      case "pushdown":
+        lower = 1.75 - 1.52 * a;
+        break;
+      case "chestpress":
+      case "cablerow": {
+        const t = kind === "cablerow" ? 1 - a : a;
+        upper = 0.3 + t * 1.1;
+        lower = 2.6 - t * 1.1;
+        break;
+      }
+      case "pulldown":
+        side = 2.8 - 1.77 * a;
+        lower = Math.PI;
+        break;
+      case "pec":
+      case "reversepec":
+        side = -0.28 + 1.69 * (kind === "pec" ? 1 - a : a);
+        upper = lower = 1.5;
+        break;
       case "curl":
         lower = 0.12 + 2.25 * a;
         break;
@@ -198,8 +249,22 @@ export function pose(
       elbow,
       26,
       lower,
-      ["lateral", "fly", "pull", "circle"].includes(kind) ? side : 0,
+      ["pec", "reversepec", "lateral", "fly", "pull", "circle"].includes(kind)
+        ? side
+        : 0,
     );
+    if (kind === "pulldown") {
+      hand[0] = s * 31;
+      hand[1] = chest[1] + 49 - 48 * a;
+      hand[2] = chest[2] + 15;
+      const dx = hand[0] - shoulder[0],
+        dy = hand[1] - shoulder[1],
+        d = Math.hypot(dx, dy);
+      const h = Math.sqrt(Math.max(0, 26 ** 2 - (d / 2) ** 2));
+      elbow[0] = shoulder[0] + dx / 2 + (s * h * dy) / d;
+      elbow[1] = shoulder[1] + dy / 2 - (h * Math.abs(dx)) / d;
+      elbow[2] = chest[2] + 7;
+    }
     if (kind === "palm") {
       hand[0] = s * (4 + 4 * (1 - a));
       hand[1] = chest[1] - 8;

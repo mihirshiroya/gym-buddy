@@ -1151,7 +1151,7 @@ export default function App({
                                   .filter((e) => e.region === move.region)
                                   .map((e) => e.title),
                                 recovered === date(today),
-                                move.equipment === "weights",
+                                ["machine", "weights"].includes(move.equipment),
                               )
                             : undefined
                         }

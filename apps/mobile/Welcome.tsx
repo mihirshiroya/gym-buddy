@@ -57,8 +57,8 @@ const steps = [
   [
     "Where will you train?",
     "Choose the setup you’ll use most.",
-    ["Home · no equipment", "Home · bands", "Gym · weights"],
-    [House, Mountain, Building2],
+    ["Home · no equipment", "Home · bands", "Gym · weights", "Gym · machines"],
+    [House, Mountain, Building2, Dumbbell],
   ],
   [
     "How many days a week?",
@@ -90,7 +90,12 @@ export function Welcome({ finish }: { finish: (plan?: Profile) => void }) {
     goal: goal === "consistency" ? "cardio" : goal,
     experience: level === 2 ? "regular" : "new",
     level: (["new", "returning", "regular"] as const)[level],
-    equipment: [["none"], ["none", "band"], ["none", "weights"]][equipment],
+    equipment: [
+      ["none"],
+      ["none", "band"],
+      ["none", "weights"],
+      ["none", "machine"],
+    ][equipment],
     days: days + 2,
     minutes: [10, 20, 30, 45][length],
   };

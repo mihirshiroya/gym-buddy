@@ -113,6 +113,11 @@ export function Plan({
         )}
       </View>
       {choice("Seated only", p.seated, { seated: !p.seated })}
+      {choice("Gym machines available", p.equipment.includes("machine"), {
+        equipment: p.equipment.includes("machine")
+          ? p.equipment.filter((x) => x !== "machine")
+          : [...p.equipment, "machine"],
+      })}
       {choice("Gym weights available", p.equipment.includes("weights"), {
         equipment: p.equipment.includes("weights")
           ? p.equipment.filter((x) => x !== "weights")

@@ -1,3 +1,5 @@
+import {machines} from "./machines.ts";
+export {machines};
 export type Exercise = {
   id: string;
   title: string;
@@ -289,3 +291,7 @@ export const samples: Exercise[] = examples.map(
     published: true,
   }),
 );
+
+for (const [title, motion,region,seated,,cue] of machines) samples.push({
+ id:"machine-"+motion,title,region,seated,cue,caption:cue,licence:"Original development text",equipment:"machine",pattern:"strength",impact:"low",published:true,regression:"Start with the lowest resistance and ask a trainer to check the setup."
+});

@@ -51,9 +51,9 @@ export const profile = z.strictObject({
   goal: z.enum(["strength", "cardio", "mobility"]),
   seated: z.boolean(),
   equipment: z
-    .array(z.enum(["none", "band", "weights"]))
+    .array(z.enum(["none", "band", "weights", "machine"]))
     .min(1)
-    .max(3),
+    .max(4),
   avoid: z.array(text).max(100),
   days: z.number().int().min(2).max(5),
 });

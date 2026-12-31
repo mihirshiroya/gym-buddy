@@ -1,3 +1,4 @@
+import { machines } from "../contracts/catalogue.ts";
 const targets = new Map<string, string[]>([
   ["Easy march", ["quadriceps", "calves"]],
   ["Shoulder rolls", ["trapezius"]],
@@ -30,6 +31,10 @@ const targets = new Map<string, string[]>([
   ["Overhead reach", ["deltoids"]],
   ["Standing leg curl", ["hamstring"]],
 ]);
+for (const [title, , , , groups] of machines) targets.set(title, [...groups]);
+export function muscleTargets(title: string): readonly string[] {
+  return targets.get(title) ?? [];
+}
 export type ActivityLog = {
   date: string;
   outcome?: string;

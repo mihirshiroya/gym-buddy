@@ -403,3 +403,39 @@ test("library indexes anatomical and everyday muscle names", () => {
     assert.ok(squat.includes(term));
   assert.equal(muscleKeywords("unknown"), "");
 });
+
+test("machine routines require explicit equipment and loop smoothly", () => {
+  const profile = {
+    goal: "strength",
+    equipment: ["none", "machine"],
+    days: 3,
+    avoid: [],
+    seated: false,
+  };
+  const plan = generate(profile, samples, clear);
+  assert.equal(plan.moves[0].equipment, "machine");
+  assert.ok(
+    !generate({ ...profile, travel: true }, samples, clear).eligible.some(
+      (m) => m.equipment === "machine",
+    ),
+  );
+  const machines = samples.filter((e) => e.equipment === "machine");
+  assert.equal(machines.length, 16);
+  for (const move of machines) {
+    const frame = (t) =>
+      pose(patterns[move.title], t, 2, move.seated).limbs.flatMap((l) =>
+        Object.values(l).flat(),
+      );
+    const start = frame(0),
+      mid = frame(0.5),
+      end = frame(1);
+    assert.ok(
+      start.some((v, i) => Math.abs(v - mid[i]) > 3),
+      move.title,
+    );
+    assert.ok(
+      start.every((v, i) => Math.abs(v - end[i]) < 0.001),
+      move.title,
+    );
+  }
+});

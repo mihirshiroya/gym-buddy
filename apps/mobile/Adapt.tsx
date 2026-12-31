@@ -10,6 +10,7 @@ const setups = [
   { name: "Home · no equipment", icon: House, equipment: ["none"] },
   { name: "Home · bands", icon: Activity, equipment: ["none", "band"] },
   { name: "Gym · weights", icon: Dumbbell, equipment: ["none", "weights"] },
+  { name: "Gym · machines", icon: Dumbbell, equipment: ["none", "machine"] },
 ];
 
 export function Adapt({
